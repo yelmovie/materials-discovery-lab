@@ -48,3 +48,10 @@
 - 지도 위쪽 끝의 메달은 연구원 위치에 따라 위쪽 메뉴 밑에 가려질 수 있다. 이름표, 오른쪽 아래 활동 시작 버튼, 지도 끌기, 키보드로는 그대로 갈 수 있다.
 - `tools/check-student-flow.py`와 `.tmp/finale-once-20261122/finale.mjs`는 이번 변경 전(`ee210c3`, `56a0060`)부터 현재 화면과 맞지 않는다. 이번에는 고치지 않았다.
 - 이제 쓰지 않는 `.map-direction-pad` 스타일과 `bindDirectionPad`(여러 게임 공통 사본)는 남겨 두었다.
+
+## 배포 기록 · 2026-11-30
+
+- 앱 코드 커밋 `94b2c70`을 기존 Workers `materials-discovery-lab`에 배포했다(`KEEP_DOCS=1 deploy.sh 09 "9 things" worker-cfg materials-discovery-lab`, 버전 `e725af5b-384b-4bd9-8f6d-460fed14443e`).
+- 운영 주소 https://materials-discovery-lab.yelsam.workers.dev/ 에서 index·스타일·서비스워커·메달·앨범 그림·악당 음성·카드 그림의 SHA-256이 빌드와 같고, 영상 Range 요청은 206으로 답했다.
+- 운영 주소에서 같은 헤드리스 확인을 다시 돌려 50항목, 콘솔 오류·404 없음, 겹침 없음(화면 크기 5종 × 저장 3상태)을 확인했다.
+- 실제 태블릿 기기에서는 확인하지 못했다.
