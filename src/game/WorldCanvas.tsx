@@ -10,9 +10,10 @@ const mapTones:Record<'swing'|'exit'|'contact'|'appear'|'victory',MapSound>={swi
 
 import Phaser from 'phaser';
 import {drawWorkshopChange} from './workshop-change';
-import {MAP_WIDTH,MAP_HEIGHT,worldDestinations,worldLights,roadNodes,routeBetween,walkRoad,doorAt,pathLength,pointAlong,type MapDirection,type MapPoint} from '../domain/worldMap';
+import {MAP_WIDTH,MAP_HEIGHT,worldDestinations,worldLights,roadNodes,roadEdges,roadRoute,routeBetween,walkRoad,doorAt,pathLength,pointAlong,type MapDirection,type MapPoint} from '../domain/worldMap';
+import {mapScene,type MapNodeView} from '../map-scene';
 export const destinations=worldDestinations;
-interface Props {clearStage?:string|null;encounterIds:string[];mapHits:Record<string,number>;onMapHit:(id:string,hits:number)=>void;target:number|null;nextStage:number;recovered:number;coreComplete:boolean;reduced:boolean;direction?:MapDirection|null;paused?:boolean;overview?:boolean;hand?:boolean;reveal?:number|null;onMoveStart?:()=>void;onLeave?:()=>void;onFollow?:()=>void;onSelect:(i:number)=>void;onArrive:(i:number)=>void;onCamera?:(x:number,y:number,zoom:number,friend:MapPoint)=>void;onPan?:()=>void;onRevealEnd?:()=>void;onReady?:()=>void;onFailure?:()=>void}
+interface Props {clearStage?:string|null;encounterIds:string[];mapHits:Record<string,number>;onMapHit:(id:string,hits:number)=>void;target:number|null;nextStage:number;recovered:number;coreComplete:boolean;reduced:boolean;direction?:MapDirection|null;paused?:boolean;overview?:boolean;hand?:boolean;reveal?:number|null;onMoveStart?:()=>void;onLeave?:()=>void;onFollow?:()=>void;onSelect:(i:number)=>void;onArrive:(i:number)=>void;onCamera?:(x:number,y:number,zoom:number,friend:MapPoint)=>void;onPan?:()=>void;onRevealEnd?:()=>void;onReady?:()=>void;onFailure?:()=>void;walkTo?:{x:number;y:number;id:number}|null;onWalkEnd?:(id:number)=>void}
 // Zoom past "cover" so the map always fills the screen and shows a close, walkable area like the sibling games.
 const ZOOM_OVER_COVER=1.45,DRAG_THRESHOLD=10,WALK_SPEED=250,ROUTE_SPEED=340,FOLLOW_GAP=52;
 const DUSK=.42,DUSK_SCALE=.25,REVEAL_LIGHT=1200,REVEAL_TRAVEL=1500,REVEAL_END=3000;
@@ -22,6 +23,12 @@ const VECTORS:Record<MapDirection,MapPoint>={up:{x:0,y:-1},down:{x:0,y:1},left:{
 // Frames come from scripts/prepare-walk-sprites.mjs: <direction>-<1..4>.webp on one shared canvas per character.
 const WALKERS={researcher:{height:96},companion:{height:78}} as const;
 const OUTLINE_PAD=5;
+// Play-layer art (public/assets/map-play): medals the walker stands on, their badges, the golden path beads and effect pieces.
+// width is the drawn width in map pixels; oy puts the medal's disc (not its icon) on the node.
+const NODE_ART:Record<MapNodeView['kind'],{key:string;width:number;oy:number}>={place:{key:'medal-place',width:80,oy:.62},core:{key:'medal-core',width:84,oy:.68},foe:{key:'medal-foe',width:62,oy:.65},chest:{key:'medal-chest',width:72,oy:.62},rest:{key:'medal-rest',width:70,oy:.62},gem:{key:'gem',width:38,oy:1.1},trophy:{key:'trophy',width:56,oy:.97}};
+const PLAY_ART=['medal-place','medal-core','medal-foe','medal-chest','medal-rest','badge-check','badge-lock','gem','bead','sparkle','rays','trophy','prop-rubber'];
+const BEAD_GAP=22;
+interface NodeSprite {view:MapNodeView;medal:Phaser.GameObjects.Image;badge?:Phaser.GameObjects.Image;glow?:Phaser.GameObjects.Image;scale:number;phase:number}
 function outlineActor(texture:Phaser.Textures.TextureManager,key:string){
  const outlined=key+'-map-outline';
  if(texture.exists(outlined))return outlined;
@@ -60,7 +67,10 @@ export default function WorldCanvas(props:Props){
    glows:{image:Phaser.GameObjects.Image;stage:number;phase:number}[]=[];motes:{dot:Phaser.GameObjects.Arc;x:number;y:number;phase:number}[]=[];
    reveal:{stage:number;time:number;route:MapPoint[];length:number}|null=null;
    lastReveal:number|null|undefined=null;
+   // A tapped map node: walk the road there, then report arrival once (any other move cancels the report).
+   walkId=0;walkGoal:number|null=null;
    upgrades:{before:Phaser.GameObjects.Image;after:Phaser.GameObjects.Image}[]=[];
+   nodeSprites=new Map<string,NodeSprite>();nodeVersion=-1;nodesDrawn=false;beads!:Phaser.Textures.CanvasTexture;fxId=0;hop={lift:0};
    preload(){
     // The bundled atlas is optional: existing walk art remains the fallback.
     if(live.current.encounterIds.length)for(const [actor,url] of Object.entries(import.meta.glob<string>('/public/assets/map-encounter/map-*-reaction.webp',{eager:true,import:'default',query:'?url'}))){
@@ -69,6 +79,7 @@ export default function WorldCanvas(props:Props){
     }
 
     this.load.image('island','/assets/generated/workshop-island.webp');
+    for(const name of PLAY_ART)this.load.image('mp-'+name,`/assets/map-play/${name}.webp`);
     this.load.image('researcher','/assets/generated/researcher.webp');
     this.load.image('companion','/assets/generated/companion.webp');
     this.load.image('fallback-researcher','/assets/characters/tori.webp');
@@ -82,6 +93,9 @@ export default function WorldCanvas(props:Props){
     if(this.textures.exists('island'))this.makeUpgrades();
     this.createDusk();this.createLights();
     this.overlay=this.add.graphics().setDepth(3.5);
+    for(const name of PLAY_ART)if(this.textures.exists('mp-'+name))this.textures.get('mp-'+name).setFilter(Phaser.Textures.FilterMode.LINEAR);
+    this.fxId=mapScene.fx?.id??0;
+    this.beads=this.textures.createCanvas('beads',MAP_WIDTH,MAP_HEIGHT)!;this.beads.setFilter(Phaser.Textures.FilterMode.LINEAR);this.add.image(0,0,'beads').setOrigin(0).setDepth(3.3);
     worldDestinations.forEach((destination,i)=>{
      const area=buildingCenter(i);
      this.add.zone(area.x,area.y,200,190).setInteractive().on('pointerup',()=>{if(!this.isPaused()&&!live.current.hand&&this.drag&&!this.drag.moved&&!this.pinch)live.current.onSelect(i);});
@@ -104,7 +118,7 @@ export default function WorldCanvas(props:Props){
     // One finger drags immediately; two fingers zoom around a world point.
     const gesture=()=>{const [a,b]=this.fingers.values();return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,gap:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};};
     const snapshot=(id:number,x:number,y:number,moved=false)=>({id,x,y,center:{...this.center},moved});
-    const beginPan=()=>{this.keys.clear();this.path=[];this.doorPath=false;host.current?.classList.add('dragging');live.current.onPan?.();};
+    const beginPan=()=>{this.keys.clear();this.path=[];this.doorPath=false;this.walkGoal=null;host.current?.classList.add('dragging');live.current.onPan?.();};
     this.input.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{
      if(this.isPaused()||pointer.button!==0)return;
      this.fingers.set(pointer.id,{x:pointer.x,y:pointer.y});
@@ -124,7 +138,7 @@ export default function WorldCanvas(props:Props){
     });
     const finish=(pointer:Phaser.Input.Pointer,objects:Phaser.GameObjects.GameObject[]=[],allowWalk=false)=>{
      this.fingers.delete(pointer.id);const drag=this.drag;
-     if(allowWalk&&drag?.id===pointer.id&&!drag.moved&&!this.pinch&&!objects.length&&!this.isPaused()&&!live.current.hand){this.doorPath=false;live.current.onMoveStart?.();live.current.onFollow?.();this.path=routeBetween(this.pos,camera.getWorldPoint(pointer.x,pointer.y));if(live.current.reduced)this.teleport();}
+     if(allowWalk&&drag?.id===pointer.id&&!drag.moved&&!this.pinch&&!objects.length&&!this.isPaused()&&!live.current.hand){this.doorPath=false;this.walkGoal=null;live.current.onMoveStart?.();live.current.onFollow?.();this.path=routeBetween(this.pos,camera.getWorldPoint(pointer.x,pointer.y));if(live.current.reduced)this.teleport();}
      if(this.fingers.size<2)this.pinch=null;
      if(!this.fingers.size){this.drag=null;host.current?.classList.remove('dragging');}
     };
@@ -135,7 +149,7 @@ export default function WorldCanvas(props:Props){
      this.zoomAt(camera.zoom/this.normalZoom()*Math.exp(-dy*.0015),point,pointer);host.current?.classList.remove('dragging');
     });
     const keyboard=this.input.keyboard;
-    keyboard?.on('keydown',(event:KeyboardEvent)=>{if(this.isPaused()||this.typing()||event.ctrlKey||event.altKey||event.metaKey)return;if(this.directionFor(event.code)){event.preventDefault();if(!event.repeat){this.cancelGesture();this.path=[];this.doorPath=false;live.current.onMoveStart?.();live.current.onFollow?.();}this.keys.add(event.code);}});
+    keyboard?.on('keydown',(event:KeyboardEvent)=>{if(this.isPaused()||this.typing()||event.ctrlKey||event.altKey||event.metaKey)return;if(this.directionFor(event.code)){event.preventDefault();if(!event.repeat){this.cancelGesture();this.path=[];this.doorPath=false;this.walkGoal=null;live.current.onMoveStart?.();live.current.onFollow?.();}this.keys.add(event.code);}});
     keyboard?.on('keyup',(event:KeyboardEvent)=>this.keys.delete(event.code));
     const clear=()=>{this.keys.clear();this.cancelGesture();};window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
     // game.destroy() sends the scene 'destroy', not 'shutdown': remove on both, or every map visit leaves these listeners (and the scene they hold) behind.
@@ -232,7 +246,7 @@ export default function WorldCanvas(props:Props){
    walk(delta:number){
     const p=live.current,dt=Math.min(delta,50)/1000,held=this.heldVector(p.direction),from=this.pos;
     if(held){
-     if(!this.manualOn){this.manualOn=true;this.cancelGesture();this.path=[];this.doorPath=false;p.onMoveStart?.();p.onFollow?.();}
+     if(!this.manualOn){this.manualOn=true;this.cancelGesture();this.path=[];this.doorPath=false;this.walkGoal=null;p.onMoveStart?.();p.onFollow?.();}
      this.moveTo(walkRoad(this.pos,held,WALK_SPEED*dt));
     }else{
      this.manualOn=false;
@@ -241,6 +255,7 @@ export default function WorldCanvas(props:Props){
       if(distance<=step){this.moveTo({...next});this.path.shift();}
       else this.moveTo({x:this.pos.x+(next.x-this.pos.x)/distance*step,y:this.pos.y+(next.y-this.pos.y)/distance*step});
      }
+     if(!this.path.length&&this.walkGoal!==null){const id=this.walkGoal;this.walkGoal=null;this.arrive();p.onWalkEnd?.(id);}
     }
     return Math.hypot(this.pos.x-from.x,this.pos.y-from.y)>.3;
    }
@@ -254,9 +269,113 @@ export default function WorldCanvas(props:Props){
    watchTarget(){
     const p=live.current;if(p.target===this.lastTarget)return;
     this.lastTarget=p.target;if(p.target===null){if(this.doorPath)this.path=[];this.doorPath=false;this.announced=-1;return;}
-    const door=worldDestinations[p.target];this.doorPath=true;
+    const door=worldDestinations[p.target];this.doorPath=true;this.walkGoal=null;
     if(this.doorLatch===p.target){this.path=[];if(this.announced!==p.target){this.announced=p.target;p.onArrive(p.target);}return;}
     this.path=routeBetween(this.pos,door);if(p.reduced)this.teleport();
+   }
+   watchWalk(){
+    const w=live.current.walkTo;if(!w||w.id===this.walkId)return;
+    this.walkId=w.id;this.cancelGesture();this.keys.clear();this.doorPath=false;this.path=routeBetween(this.pos,w);this.walkGoal=w.id;
+    live.current.onFollow?.();this.pressNode(w);if(live.current.reduced)this.teleport();
+   }
+   // ---- play layer: medals, golden path, sparkles ----
+   lockedArt(key:string){
+    // The canvas renderer has no tint: locked medals get their own grey, darker copy.
+    const locked=key+'-locked';if(this.textures.exists(locked))return locked;
+    const source=this.textures.get(key).getSourceImage() as HTMLImageElement,canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;
+    const ctx=canvas.getContext('2d');if(!ctx)return key;ctx.drawImage(source,0,0);
+    const data=ctx.getImageData(0,0,canvas.width,canvas.height),d=data.data;
+    for(let i=0;i<d.length;i+=4){const grey=(d[i]*.3+d[i+1]*.55+d[i+2]*.15)*.62;d[i]=grey*.92;d[i+1]=grey;d[i+2]=grey*1.08;}
+    ctx.putImageData(data,0,0);this.textures.addCanvas(locked,canvas)?.setFilter(Phaser.Textures.FilterMode.LINEAR);return locked;
+   }
+   syncNodes(){
+    if(mapScene.version===this.nodeVersion)return;
+    const first=!this.nodesDrawn,calm=live.current.reduced;this.nodeVersion=mapScene.version;
+    const next=new Map(mapScene.nodes.map(n=>[n.id,n]));
+    for(const [id,sprite] of this.nodeSprites){
+     const n=next.get(id);if(n&&n.kind===sprite.view.kind&&n.state===sprite.view.state&&n.x===sprite.view.x&&n.y===sprite.view.y)continue;
+     if(!n&&sprite.view.kind==='gem'&&!first)this.burst(sprite.view.x,sprite.view.y-18,!calm);
+     sprite.medal.destroy();sprite.badge?.destroy();sprite.glow?.destroy();this.nodeSprites.delete(id);
+    }
+    for(const n of mapScene.nodes){
+     if(this.nodeSprites.has(n.id))continue;
+     const art=NODE_ART[n.kind],base='mp-'+art.key;if(!this.textures.exists(base))continue;
+     const sorted=n.kind==='gem'||n.kind==='trophy',medal=this.add.image(n.x,n.y,n.state==='locked'?this.lockedArt(base):base).setOrigin(.5,art.oy),scale=art.width/medal.width;
+     medal.setScale(scale).setDepth(sorted?5+n.y/10000:3.6+n.y/100000);
+     const sprite:NodeSprite={view:n,medal,scale,phase:(n.x+n.y)%7};
+     const lively=n.state==='current'||n.kind==='gem'||n.kind==='chest'&&n.state==='open'||n.kind==='trophy';
+     if(lively)sprite.glow=this.add.image(n.x,n.y-(sorted?24:6),'glow').setBlendMode(Phaser.BlendModes.ADD).setScale(art.width/64*(sorted?1.5:1.15)).setDepth(sorted?4.9:3.55);
+     const badge=n.state==='done'&&!sorted?'mp-badge-check':n.state==='locked'?'mp-badge-lock':'';
+     if(badge&&this.textures.exists(badge)){const b=this.add.image(n.x+art.width*.36,n.y-art.width*.34,badge);sprite.badge=b.setScale(28/b.width).setDepth(3.9);}
+     this.nodeSprites.set(n.id,sprite);
+     if(!first&&!calm){
+      medal.setScale(0);this.tweens.add({targets:medal,scale,duration:420,ease:'Back.easeOut'});
+      if(sprite.badge){const b=sprite.badge,to=b.scale;b.setScale(0);this.tweens.add({targets:b,scale:to,delay:220,duration:320,ease:'Back.easeOut'});}
+      if(sorted)this.rays(n.x,n.y-26,1.1);
+     }
+    }
+    this.nodesDrawn=this.nodesDrawn||mapScene.nodes.length>0;this.bakeBeads();
+   }
+   // Golden beads follow every road; the ones leading to a place that is open now shine, the rest stay faint.
+   bakeBeads(){
+    const ctx=this.beads.context;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,MAP_WIDTH,MAP_HEIGHT);
+    if(!this.textures.exists('mp-bead')){this.beads.refresh();return;}
+    const bead=this.textures.get('mp-bead').getSourceImage() as HTMLImageElement,gold=new Set<string>(),edge=(a:string,b:string)=>a<b?a+'|'+b:b+'|'+a;
+    for(const n of mapScene.nodes)if(n.road&&n.state!=='locked'&&n.road!=='spawn'){let prev='spawn';for(const id of roadRoute('spawn',n.road)){gold.add(edge(prev,id));prev=id;}}
+    let carry=0,last='';
+    for(const [a,b] of roadEdges){
+     if(a!==last)carry=BEAD_GAP/2;last=b;
+     const from=roadNodes[a],to=roadNodes[b],length=Math.hypot(to.x-from.x,to.y-from.y),on=gold.has(edge(a,b)),size=on?18:11;
+     ctx.globalAlpha=on?1:.38;
+     let d=carry;for(;d<=length;d+=BEAD_GAP){const x=from.x+(to.x-from.x)*d/length,y=from.y+(to.y-from.y)*d/length;ctx.drawImage(bead,x-size/2,y-size/2,size,size);}
+     carry=d-length;
+    }
+    ctx.globalAlpha=1;this.beads.refresh();
+   }
+   drawNodes(time:number){
+    this.syncNodes();if(live.current.reduced)return;
+    for(const s of this.nodeSprites.values()){
+     if(!s.glow||this.tweens.isTweening(s.medal))continue;
+     const wave=Math.sin(time/380+s.phase),kind=s.view.kind;
+     if(kind==='gem'){s.medal.y=s.view.y+wave*4;s.medal.setAngle(wave*7);}
+     else if(kind!=='trophy')s.medal.setScale(s.scale*(1+wave*.035));
+     s.glow.setAlpha(.5+wave*.28);
+    }
+   }
+   pressNode(point:MapPoint){
+    if(live.current.reduced)return;
+    for(const s of this.nodeSprites.values())if(s.view.kind!=='trophy'&&Math.hypot(s.view.x-point.x,s.view.y-point.y)<4&&!this.tweens.isTweening(s.medal))
+     this.tweens.add({targets:s.medal,scale:s.scale*.86,duration:90,yoyo:true,ease:'Sine.easeOut'});
+   }
+   rays(x:number,y:number,size=1){
+    if(!this.textures.exists('mp-rays'))return;
+    const ring=this.add.image(x,y,'mp-rays').setDepth(5.5).setBlendMode(Phaser.BlendModes.ADD),to=110*size/ring.width;
+    ring.setScale(to*.25);this.tweens.add({targets:ring,scale:to,angle:40,alpha:0,duration:650,ease:'Cubic.easeOut',onComplete:()=>ring.destroy()});
+   }
+   // A sparkle is picked up: light bursts, small stars fly out, then it is gone.
+   burst(x:number,y:number,lively:boolean){
+    if(!lively)return;this.rays(x,y,1.3);
+    if(this.textures.exists('mp-sparkle'))for(let i=0;i<7;i++){
+     const angle=-Math.PI/2+(i-3)*.42,star=this.add.image(x,y,'mp-sparkle').setDepth(5.6);star.setScale(22/star.width);
+     this.tweens.add({targets:star,x:x+Math.cos(angle)*(52+i%3*14),y:y+Math.sin(angle)*(58+i%2*18),angle:180,alpha:0,scale:star.scale*.4,duration:620+i*35,ease:'Quad.easeOut',onComplete:()=>star.destroy()});
+    }
+    if(this.textures.exists('mp-gem')){const gem=this.add.image(x,y,'mp-gem').setDepth(5.7);gem.setScale(36/gem.width);this.tweens.add({targets:gem,y:y-70,scale:gem.scale*1.5,alpha:0,duration:560,ease:'Back.easeIn',onComplete:()=>gem.destroy()});}
+   }
+   // The walker reaches a tapped medal: a ring of light on the ground and a small ripple.
+   arrive(){if(live.current.reduced)return;this.ripple(this.pos.x,this.pos.y-4);this.rays(this.pos.x,this.pos.y-18,.8);}
+   // Rubber pad under the walker: pressed flat, then back to its own shape, and the walker bounces up with it.
+   playFx(){
+    const fx=mapScene.fx;if(!fx||fx.id===this.fxId)return;this.fxId=fx.id;
+    if(live.current.reduced||!this.textures.exists('mp-prop-rubber'))return;
+    const pad=this.add.image(fx.x,fx.y+10,'mp-prop-rubber').setOrigin(.5,.86).setDepth(4.2),s=72/pad.width;pad.setScale(0);
+    this.tweens.add({targets:pad,scale:s,duration:220,ease:'Back.easeOut'});
+    this.tweens.add({targets:pad,scaleY:s*.5,scaleX:s*1.14,delay:330,duration:280,ease:'Sine.easeIn'});
+    this.tweens.add({targets:this.hop,lift:-7,delay:330,duration:280,ease:'Sine.easeIn'});
+    this.tweens.add({targets:pad,scaleY:s,scaleX:s,delay:640,duration:520,ease:'Elastic.easeOut'});
+    this.tweens.add({targets:this.hop,lift:54,delay:640,duration:300,ease:'Quad.easeOut'});
+    this.tweens.add({targets:this.hop,lift:0,delay:940,duration:300,ease:'Quad.easeIn',onComplete:()=>{this.dust(fx.x-10,fx.y);this.dust(fx.x+10,fx.y);}});
+    this.time.delayedCall(660,()=>this.rays(fx.x,fx.y-20,1));
+    this.tweens.add({targets:pad,alpha:0,delay:1600,duration:280,onComplete:()=>pad.destroy()});
    }
    // A frame swap keeps feet on the road: every frame shares a canvas and a bottom-centre origin.
    pose(image:Phaser.GameObjects.Image,name:keyof typeof WALKERS,direction:MapDirection,frame:number,breath=0){
@@ -267,7 +386,7 @@ export default function WorldCanvas(props:Props){
    }
    drawCharacters(time:number,walking:boolean){
     const p=live.current,animate=!p.reduced,step=this.elapsed/125,frame=walking&&animate?Math.floor(step)%4+1:2,lift=walking&&animate?Math.abs(Math.sin(step*Math.PI/2))*2:0;
-    this.avatar.setPosition(this.pos.x,this.pos.y-lift);this.pose(this.avatar,'researcher',this.facing,frame,animate&&!walking?Math.sin(time/520)*1.2:0);
+    this.avatar.setPosition(this.pos.x,this.pos.y-lift-this.hop.lift);this.pose(this.avatar,'researcher',this.facing,frame,animate&&!walking?Math.sin(time/520)*1.2:0);
     this.shadow.setPosition(this.pos.x,this.pos.y-2);
     const gap=this.trail.length>1?pointAlong(this.trail,FOLLOW_GAP):this.friendPos,dx=gap.x-this.friendPos.x,dy=gap.y-this.friendPos.y,follow=p.reduced?1:.2;
     const friendWalking=Math.hypot(dx,dy)>1;this.friendFacing=facingFor(dx,dy,this.friendFacing);this.friendPos={x:this.friendPos.x+dx*follow,y:this.friendPos.y+dy*follow};
@@ -277,12 +396,8 @@ export default function WorldCanvas(props:Props){
     if(walking&&animate&&time>this.dustAt){this.dustAt=time+260;this.dust(this.pos.x+Phaser.Math.Between(-9,9),this.pos.y-2);}
    }
    drawOverlay(time:number){
-    const p=live.current,g=this.overlay,goal=p.target??p.nextStage;g.clear();
+    const p=live.current,g=this.overlay;g.clear();
     if(p.overview){const edge=4/this.cameras.main.zoom;g.lineStyle(edge,0xf6e3ad,.95);g.strokeRect(0,0,MAP_WIDTH,MAP_HEIGHT);}
-    if(goal<=5&&!this.reveal){
-     const door=worldDestinations[goal],pulse=p.reduced?.5:Math.sin(time/320)*.5+.5;
-     g.fillStyle(0xffe68a,.3);g.fillEllipse(door.x,door.y+2,54,22);g.lineStyle(3,0xfff1a8,.92);g.strokeEllipse(door.x,door.y+2,62+pulse*16,26+pulse*7);
-    }
     if(!this.path.length)return;
     const line=[this.pos,...this.path],total=pathLength(line),spacing=26,offset=p.reduced?0:(time/30)%spacing;
     for(let distance=offset+18;distance<total-8;distance+=spacing){const dot=pointAlong(line,distance);g.fillStyle(0x24463a,.34);g.fillCircle(dot.x,dot.y+2,6);g.fillStyle(0xfff5bd,.96);g.fillCircle(dot.x,dot.y,4);}
@@ -378,10 +493,10 @@ export default function WorldCanvas(props:Props){
     const paused=this.isPaused();let walking=false;
     if(this.reveal)this.stepReveal(delta);
     else if(paused){this.keys.clear();}
-    else{this.watchTarget();walking=this.walk(delta);if(walking)this.elapsed+=delta;this.watchDoors();}
+    else{this.watchWalk();this.watchTarget();walking=this.walk(delta);if(walking)this.elapsed+=delta;this.watchDoors();}
     // Footsteps only while the position changes: not against a wall, not while a dialog, a card or the reveal pauses the map.
     if(walking&&time>=this.stepAt){this.stepAt=(time-this.stepAt<50?this.stepAt:time)+STEP;playMove('step');}
-    this.paintDusk();this.drawLights(time);this.drawOverlay(time);this.drawCharacters(time,walking);this.updateCamera(delta);this.drawReactions();
+    this.paintDusk();this.drawLights(time);this.drawNodes(time);this.playFx();this.drawOverlay(time);this.drawCharacters(time,walking);this.updateCamera(delta);this.drawReactions();
    }
   }
   // Own canvas + Scale.NONE: Phaser pools canvases, and a lab game torn down before boot could keep restyling a recycled one.
@@ -394,5 +509,5 @@ export default function WorldCanvas(props:Props){
   const observer=new ResizeObserver(()=>{const next=size();if(next.width!==game.scale.width||next.height!==game.scale.height)game.scale.resize(next.width,next.height);});observer.observe(host.current);
   return()=>{observer.disconnect();encounters?.destroy();dropTurnLine('villain');game.destroy(true);if(phaserVisibility)document.removeEventListener('visibilitychange',phaserVisibility);};
  },[]);
- return <div ref={host} className="world-canvas" role="region" aria-label="연구원과 모루가 함께 걷는 숲속 공방 지도. 방향판이나 방향키를 누르고 있으면 길을 따라 걷고, 땅이나 건물 이름을 누르면 그곳까지 걸어가요. 손으로 끌면 둘러볼 수 있어요."/>;
+ return <div ref={host} className="world-canvas" role="region" aria-label="연구원과 모루가 함께 걷는 숲속 공방 지도. 길 위의 동그라미나 건물 이름을 누르면 그곳까지 걸어가요. 방향키로도 걸을 수 있어요. 손으로 끌면 둘러볼 수 있어요."/>;
 }

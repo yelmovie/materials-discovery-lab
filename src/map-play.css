@@ -1,0 +1,110 @@
+/* Map play layer (2026-11-30): the canvas draws the medals, path and sparkles (assets/map-play); this sheet places their
+   buttons, the ability effects, the ability bar and the album book. CSS here only places, moves and lights the art. */
+.map-node, .map-ability-fx {
+  position: absolute; left: calc(var(--x) * var(--zoom) - var(--cam-x)); top: calc(var(--y) * var(--zoom) - var(--cam-y));
+}
+/* Hit area over a canvas medal: as large as the medal, never smaller than a fingertip. */
+.map-node {
+  width: max(48px, calc(var(--size) * var(--zoom))); height: max(48px, calc(var(--size) * var(--zoom) * .8)); margin: 0; padding: 0;
+  transform: translate(-50%,-56%); border-radius: 50%; pointer-events: auto; cursor: pointer; touch-action: manipulation;
+}
+.map-node.is-gem { transform: translate(-50%,-90%); }
+#root .route-world .map-node, #root .route-world .map-node:is(:hover,:active,:focus) { background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+#root .route-world .map-node:focus-visible { outline: 4px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 8px #1d5d4f; }
+/* The rest medal now opens Moru's guide, so the floating "…" over Moru is not shown twice. */
+#root .route-world .map-guide > button { display: none !important; }
+
+/* Ability bar: bottom-left corner the direction pad used to hold. */
+.map-ability-bar {
+  position: absolute; left: var(--map-left, 22px); bottom: var(--map-bottom, 24px); z-index: 8; pointer-events: auto;
+  display: flex; align-items: center; gap: 6px; padding: 12px 22px 14px 20px;
+  background: url(/assets/map-play/bar.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 8px #10281f55);
+}
+#root .route-world .map-ability, #root .route-world .map-ability:is(:hover,:active,:focus) { background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+.map-ability { position: relative; display: grid; place-items: center; width: 66px; height: 66px; min-height: 66px; padding: 0; border-radius: 50%; transition: transform .12s ease; }
+.map-ability > img:first-child { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 3px 2px #3b2a0f66); }
+.map-ability.is-ready > img:first-child { filter: drop-shadow(0 3px 2px #3b2a0f66) drop-shadow(0 0 7px #ffd75a); }
+.map-ability.is-locked > img:first-child { filter: grayscale(1) brightness(.72) contrast(.9); opacity: .8; }
+.map-ability-badge { position: absolute; right: -3px; bottom: -3px; width: 28px; height: 28px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 1px #0006); }
+.map-ability:active { transform: translateY(3px) scale(.95); }
+#root .route-world .map-ability:focus-visible { outline: 3px solid #1d5d4f; outline-offset: 2px; }
+@keyframes map-ability-ready { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes map-ability-play { 0% { transform: scale(1); } 35% { transform: scale(1.22) rotate(-8deg); } 70% { transform: scale(.94) rotate(5deg); } 100% { transform: scale(1); } }
+:root:not([data-reduced="true"]) .map-ability.is-ready > img:first-child { animation: map-ability-ready 1.8s ease-in-out infinite; }
+:root:not([data-reduced="true"]) .map-ability.is-playing > img:first-child { animation: map-ability-play .6s ease-out; }
+.map-gem-count { display: flex; align-items: center; gap: 2px; margin-left: 4px; color: #5b3a05; font: 800 20px/1 "NanumSquareNeo",sans-serif; text-shadow: 0 1px 0 #fff8; }
+.map-gem-count img { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 2px 1px #0005); }
+@media (max-width: 760px), (max-height: 560px) {
+  .map-ability-bar { gap: 3px; padding: 8px 14px 9px 12px; }
+  .map-ability { width: 50px; height: 50px; min-height: 50px; }
+  .map-ability-badge { width: 22px; height: 22px; }
+  .map-gem-count { font-size: 16px; } .map-gem-count img { width: 26px; height: 26px; }
+}
+
+/* Ability effects, 1.9 s in three beats: the prop pops in, the property shows, light bursts where the sparkle is. */
+.map-ability-fx { --u: calc(1px * var(--zoom)); width: calc(170 * var(--u)); height: calc(170 * var(--u)); transform: translate(-50%,-88%); pointer-events: none; z-index: 2; animation: fx-leave .3s 1.6s ease-in forwards; }
+.map-ability-fx > img { position: absolute; }
+.fx-prop { left: 50%; bottom: 0; width: 72%; transform: translateX(-50%); transform-origin: 50% 100%; filter: drop-shadow(0 6px 5px #0005); animation: fx-pop .38s cubic-bezier(.3,1.6,.5,1) both; }
+.fx-before { animation: fx-pop .38s cubic-bezier(.3,1.6,.5,1) both, fx-out .45s .75s ease-in forwards; }
+.fx-after { opacity: 0; animation: fx-in .45s .75s ease-out forwards; }
+.fx-gem { left: 50%; bottom: 30%; width: 26%; margin-left: -13%; opacity: 0; filter: drop-shadow(0 0 6px #ffe680); animation: fx-gem-show .5s 1.15s cubic-bezier(.3,1.6,.5,1) forwards; }
+.fx-rays { left: 50%; bottom: 14%; width: 96%; margin-left: -48%; opacity: 0; mix-blend-mode: screen; animation: fx-rays .7s 1.15s ease-out forwards; }
+.fx-spark { width: 16%; opacity: 0; animation: fx-spark .6s ease-out forwards; }
+.fx-spark.s1 { left: 12%; bottom: 62%; animation-delay: 1.2s; } .fx-spark.s2 { left: 70%; bottom: 70%; animation-delay: 1.3s; } .fx-spark.s3 { left: 44%; bottom: 86%; animation-delay: 1.4s; }
+@keyframes fx-pop { from { opacity: 0; transform: translateX(-50%) scale(.2); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+@keyframes fx-out { to { opacity: 0; transform: translate(-50%,-14%) scale(.96); } }
+@keyframes fx-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fx-gem-show { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
+@keyframes fx-rays { 0% { opacity: 0; transform: scale(.3) rotate(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.15) rotate(40deg); } }
+@keyframes fx-spark { 0% { opacity: 0; transform: scale(.2) rotate(0); } 40% { opacity: 1; transform: scale(1.1) rotate(60deg); } 100% { opacity: 0; transform: scale(.6) rotate(120deg) translateY(-30%); } }
+@keyframes fx-leave { to { opacity: 0; } }
+/* Umbrella: the cloth springs open over the walker and shakes as the drops run off it. */
+.map-ability-fx.fx-umbrella { transform: translate(-50%,-120%); }
+.fx-umbrella .fx-prop { width: 100%; animation: fx-pop .42s cubic-bezier(.3,1.6,.5,1) both, fx-shake .5s .55s ease-in-out 2; }
+@keyframes fx-shake { 0%,100% { transform: translateX(-50%) rotate(0); } 30% { transform: translateX(-50%) rotate(-5deg) translateY(2%); } 70% { transform: translateX(-50%) rotate(4deg); } }
+.fx-umbrella .fx-rays { bottom: 30%; }
+/* Glass: the opaque wood board hides the sparkle; behind the clear pane it shows. The sparkle is there from the start. */
+.fx-glass .fx-gem { bottom: 34%; opacity: 1; animation: none; z-index: 0; }
+.fx-glass .fx-after { z-index: 1; } .fx-glass .fx-before { z-index: 2; }
+.fx-glass .fx-rays { bottom: 20%; z-index: 3; }
+/* Water: the same water leaves the wide basin and stands higher in the narrow jar; the sparkle rides up on it. */
+.fx-water .fx-basin { left: 30%; width: 62%; }
+.fx-water .fx-jar { left: 80%; width: 34%; }
+.fx-water .fx-gem { left: 30%; bottom: 14%; opacity: 1; animation: fx-ride .7s .75s ease-in-out forwards; }
+@keyframes fx-ride { to { transform: translate(calc(85 * var(--u)), calc(-58 * var(--u))); } }
+.fx-water .fx-rays { left: 80%; bottom: 40%; width: 70%; margin-left: -35%; }
+/* Air: the flat pouch fills, its air takes up space and lifts the lid; the sparkle under it rolls out. */
+.fx-air .fx-gem { bottom: 8%; left: 78%; }
+.fx-air .fx-rays { left: 78%; bottom: 0; width: 70%; margin-left: -35%; }
+
+:root[data-reduced="true"] :is(.map-ability-fx,.map-ability-fx *) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { :is(.map-ability-fx,.map-ability-fx *,.map-ability > img) { animation: none !important; } }
+
+/* Album as a book: the generated open book is the panel, three cards a page, the empty slots show the card's own silhouette. */
+.rc-album .rc-album-panel { position: relative; padding: 46px 64px 58px; border: 0; border-radius: 0; background: url(/assets/map-play/album.webp) center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 20px 26px #0009); }
+:root:not([data-reduced="true"]) .rc-album .rc-album-panel { animation: rc-book-open .6s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rc-book-open { 0% { transform: perspective(1400px) rotateX(55deg) scale(.5); opacity: 0; } 60% { transform: perspective(1400px) rotateX(-4deg) scale(1.02); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.rc-album .rc-album-head { margin-bottom: 10px; }
+.rc-album .rc-album-head span { background: #fff6dccc; }
+.rc-album .rc-album-row { --mh: min(32vh, 240px, calc((min(94vw, 1060px) - 190px - 5 * 12px) / 6 * 1.5)) !important; }
+.rc-album .rc-album-item:nth-child(3) { margin-right: 22px; }
+.rc-album .rc-album-item:nth-child(4) { margin-left: 22px; }
+.rc-album .rc-album-item.is-locked .rc-locked { background-size: cover; background-position: center; background-blend-mode: luminosity; }
+.rc-album .rc-album-item.is-locked:nth-child(1) .rc-locked { background-image: linear-gradient(#e9dcbccc,#e9dcbccc), url(/assets/reward-cards/thumb-1-materials.webp); }
+.rc-album .rc-album-item.is-locked:nth-child(2) .rc-locked { background-image: linear-gradient(#e9dcbccc,#e9dcbccc), url(/assets/reward-cards/thumb-2-properties.webp); }
+.rc-album .rc-album-item.is-locked:nth-child(3) .rc-locked { background-image: linear-gradient(#e9dcbccc,#e9dcbccc), url(/assets/reward-cards/thumb-3-states.webp); }
+.rc-album .rc-album-item.is-locked:nth-child(4) .rc-locked { background-image: linear-gradient(#e9dcbccc,#e9dcbccc), url(/assets/reward-cards/thumb-4-air.webp); }
+.rc-album .rc-album-item.is-locked:nth-child(5) .rc-locked { background-image: linear-gradient(#e9dcbccc,#e9dcbccc), url(/assets/reward-cards/thumb-5-invention.webp); }
+.rc-album .rc-album-item.is-locked:nth-child(6) .rc-locked { background-image: linear-gradient(#e9dcbccc,#e9dcbccc), url(/assets/reward-cards/thumb-6-core.webp); }
+/* Full set: the gold ribbon lies across the top of the book. */
+.rc-album .rc-album-panel:not(:has(.is-locked))::after {
+  content: '완성'; position: absolute; left: 50%; top: -34px; width: 330px; height: 72px; transform: translateX(-50%); display: grid; place-items: center; padding: 0 0 6px 74px; box-sizing: border-box;
+  background: url(/assets/map-play/ribbon.webp) center / contain no-repeat; color: #5b3a05; font: 900 24px/1 "NanumSquareNeo",sans-serif; letter-spacing: 74px; /* one letter on each side of the wax seal */ text-shadow: 0 1px 0 #fff9; filter: drop-shadow(0 4px 3px #0006);
+}
+@media (max-width: 760px), (max-height: 560px) { .rc-album .rc-album-panel { padding: 26px 40px 34px; } .rc-album .rc-album-item:nth-child(3) { margin-right: 10px; } .rc-album .rc-album-item:nth-child(4) { margin-left: 10px; } .rc-album .rc-album-panel:not(:has(.is-locked))::after { width: 220px; height: 48px; top: -22px; font-size: 17px; letter-spacing: 50px; padding-left: 50px; } }
+
+/* While a card, the album or a dialog is up, the map's name signs and chips do not show through. */
+#root[inert] .route-world :is(.map-label,.map-goal,.workshop-return,.map-ability-bar,.map-next-stack), .app.route-world:has(dialog[open]) :is(.map-label,.map-goal,.workshop-return) { visibility: hidden; }
+/* The restoration bench opener is one icon in the top-left row, after Home and Back, instead of a floating chip. */
+.route-world .workshop-return { left: 140px; top: 16px; width: 50px; height: 50px; min-height: 50px; padding: 10px; border-radius: 14px; }
+.demo-mode.route-world .workshop-return { top: 66px; }

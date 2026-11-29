@@ -1,4 +1,4 @@
-export type IconName='home'|'back'|'sound'|'muted'|'settings'|'book'|'close'|'star'|'crystal'|'building'|'hand'|'next'|'prev'|'map'|'lock'|'unlock'|'check'|'locate';
+export type IconName='home'|'back'|'sound'|'muted'|'settings'|'book'|'close'|'star'|'crystal'|'building'|'hand'|'next'|'prev'|'map'|'lock'|'unlock'|'check'|'locate'|'tool';
 export function Icon({name}:{name:IconName}){
  const paths={
  home:<><path d="m3 11 9-8 9 8"/><path d="M5 10v11h5v-7h4v7h5V10"/></>,
@@ -18,6 +18,7 @@ export function Icon({name}:{name:IconName}){
  lock:<><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></>,
  unlock:<><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></>,
  check:<path d="m4 13 5 5L20 6"/>,
+ tool:<path d="M14.6 5.4a4.6 4.6 0 0 0-6.1 5.8L3 16.7V21h4.3l5.5-5.5a4.6 4.6 0 0 0 5.8-6.1l-3 3-2.6-.5-.5-2.6Z"/>,
  locate:<><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></>,
  };
  return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
