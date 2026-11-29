@@ -106,5 +106,6 @@
 /* While a card, the album or a dialog is up, the map's name signs and chips do not show through. */
 #root[inert] .route-world :is(.map-label,.map-goal,.workshop-return,.map-ability-bar,.map-next-stack), .app.route-world:has(dialog[open]) :is(.map-label,.map-goal,.workshop-return) { visibility: hidden; }
 /* The restoration bench opener is one icon in the top-left row, after Home and Back, instead of a floating chip. */
-.route-world .workshop-return { left: 140px; top: 16px; width: 50px; height: 50px; min-height: 50px; padding: 10px; border-radius: 14px; }
-.demo-mode.route-world .workshop-return { top: 66px; }
+.topbar .workshop-return { position: static; min-height: 0; padding: 10px; }
+/* The wide basin sits clear of the walker's feet. */
+.map-ability-fx.fx-water { transform: translate(-30%,-88%); }

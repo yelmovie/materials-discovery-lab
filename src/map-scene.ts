@@ -11,7 +11,7 @@ if(typeof window!=='undefined')(window as unknown as {__mapNodes?:()=>MapNodeVie
 // Material abilities: one per restored workshop, each showing only a property the learner observed there (S01–S10).
 // Each one is used at a fixed road spot and uncovers one hidden sparkle.
 export const mapAbilities:{id:string;name:string;road:string;at:MapPoint;sound:Sound}[]=[
- {id:'umbrella',name:'우산 천 펼치기 · 천이 펼쳐져 물방울을 받아 내요',road:'westEnd',at:roadNodes.westEnd,sound:'drop'},
+ {id:'umbrella',name:'우산 천 펼치기 · 물방울이 천 위로 흘러 아래로 새지 않아요',road:'westEnd',at:roadNodes.westEnd,sound:'drop'},
  {id:'glass',name:'투명 유리 대 보기 · 나무판은 뒤가 안 보이고 유리는 뒤가 보여요',road:'ne2',at:roadNodes.ne2,sound:'experiment'},
  {id:'water',name:'물 옮겨 담기 · 좁은 병에 옮기면 물의 양은 같아도 물높이가 높아져요',road:'eastBridge1',at:roadNodes.eastBridge1,sound:'pour'},
  {id:'air',name:'공기 불어 넣기 · 공기가 주머니 안의 공간을 차지해요',road:'se1',at:roadNodes.se1,sound:'air'},
