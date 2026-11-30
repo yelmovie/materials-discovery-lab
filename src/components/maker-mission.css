@@ -10,17 +10,10 @@
 .maker-condition-button { display:inline-flex; align-items:center; justify-content:center; min-height:48px; min-width:48px; flex:none; margin-left:auto; padding:6px 14px; background:#eef6e9; border:1px solid #a4baae; }
 .maker-layout { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr); grid-template-rows:minmax(0,1fr); gap:8px; min-width:0; min-height:0; }
 .maker-scene { position:relative; display:grid; grid-template-rows:minmax(0,1fr) auto; min-width:0; min-height:0; overflow:hidden; border:1px solid #fff; border-radius:16px; background:linear-gradient(0deg,#e5d2b8aa 0%,#eee4cf88 28%,transparent 29%),radial-gradient(ellipse at 50% 40%,#fffdf4,#e6eddd 78%,#d5e0ce); }
-.maker-apparatus { position:relative; grid-row:1; width:100%; height:100%; min-height:0; pointer-events:none; }
+.maker-apparatus { position:relative; grid-row:1; grid-column:1; width:100%; height:100%; min-height:0; pointer-events:none; }
 .maker-trial { position:absolute; top:5px; right:8px; z-index:1; color:#147a91; font-size:27px; line-height:1; text-shadow:0 2px 4px white; pointer-events:none; }
 .trial-pass .maker-trial { color:#10774a; }
 .trial-fail .maker-trial { color:#a95825; }
-.maker-sockets { position:relative; grid-row:2; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:5px; padding:4px; }
-.maker-socket { display:grid; grid-template-columns:auto minmax(0,1fr); align-content:center; column-gap:6px; row-gap:1px; min-width:0; min-height:52px; padding:4px 6px; border:2px dashed #638987; border-radius:10px; background:#fffffff2; color:#214c50; text-align:left; line-height:1.2; }
-.maker-socket b { grid-column:2; font-size:clamp(14px,1vw,18px); }
-.maker-socket i { display:grid; place-items:center; grid-column:1; grid-row:1/span 2; width:26px; height:26px; align-self:center; border:1px solid #7a9f9a; border-radius:6px; font-style:normal; }
-.maker-socket span { grid-column:2; min-width:0; font-size:clamp(14px,.95vw,18px); }
-.maker-socket.fitted { border-style:solid; }
-.maker-socket.needs-fix { border-color:#ba6731; background:#fff4e6; }
 .maker-controls { display:flex; flex-direction:column; align-self:start; gap:10px; min-width:0; min-height:0; max-height:100%; padding:10px; border-radius:16px; background:#f9fffbe8; }
 .maker-fields { display:grid; align-content:start; gap:8px; min-width:0; min-height:0; }
 .maker-controls fieldset { min-inline-size:0; border:0; padding:0; margin:0; }
@@ -88,16 +81,12 @@
  .maker-actions .secondary { grid-column:3; grid-row:3; }
  .maker-failure-compact { flex-direction:column; align-items:stretch; gap:3px; }
  .maker-failure-compact p { font-size:13px; line-height:1.2; }
- .maker-socket { min-height:44px; padding:4px; column-gap:3px; }
- .maker-socket i { width:18px; height:20px; }
- .maker-socket b,.maker-socket span { font-size:13px; }
  .maker-choice-row { grid-template-columns:minmax(2.6em,.44fr) repeat(2,minmax(0,1fr)); gap:3px; }
  .maker-choice-row button { padding:3px 4px; }
  .maker-choice-row button i { width:12px; }
 }
 
 @media (min-width:1500px) and (min-height:850px) {
- .maker-socket span { font-size:18px; }
 }
 @media (max-height:460px) {
  .modal.maker-detail-dialog>.modal-content { padding:14px 18px; }
@@ -110,3 +99,26 @@
 .maker-choice-row button .maker-choice-art { display: block; width: 100%; max-width: 150px; height: clamp(40px, 7vh, 76px); object-fit: contain; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(40, 58, 40, .25)); }
 .maker-choice-row button:has(.maker-choice-art) { flex-direction: column; gap: 3px; padding: 6px; }
 @media (max-height: 520px) { .maker-choice-row button .maker-choice-art { height: 30px; } }
+
+/* 2026-11-30 그림 속 부품 자리: 아래 칸 대신 그림의 지붕·받침·컵 자리를 누르거나 재료를 끌어다 놓는다. */
+.maker-hotspots { position:relative; z-index:2; grid-row:1; grid-column:1; width:100%; height:100%; min-height:0; overflow:visible; }
+.maker-socket { cursor:pointer; outline:none; }
+.maker-socket-hit { fill:transparent; pointer-events:all; }
+.maker-socket-area { fill:transparent; stroke:transparent; stroke-width:3; stroke-dasharray:9 7; pointer-events:all; transition:fill .2s, stroke .2s; }
+.maker-socket:not(.fitted) .maker-socket-area { stroke:#5f8a86b0; fill:#ffffff30; }
+.maker-socket.is-target .maker-socket-area, .maker-scene.is-drop-ready .maker-socket.is-target .maker-socket-area { stroke:#d89a2b; stroke-width:4; fill:#fff1bf66; animation:maker-socket-glow 1s ease-in-out infinite; }
+.maker-socket.needs-fix .maker-socket-area { stroke:#ba6731; fill:#ffe6cf55; }
+.maker-socket:focus-visible .maker-socket-area { stroke:#1f6f8b; stroke-width:4; }
+.maker-socket.just-placed .maker-socket-area { animation:maker-socket-pop .7s ease-out; }
+.maker-socket-tag { pointer-events:none; transition:opacity .2s; }
+.maker-socket-tag rect { fill:#fffef6f2; stroke:#5f8a86; stroke-width:1.5; }
+.maker-socket-tag text { font-size:16px; font-weight:800; fill:#214c50; }
+.maker-socket.is-target .maker-socket-tag rect { fill:#fff4c9; stroke:#d89a2b; }
+.maker-socket.fitted:not(.is-target):not(.needs-fix) .maker-socket-tag { opacity:0; }
+.maker-choice-row button { touch-action:none; }
+.maker-drag-ghost { position:fixed; z-index:1000; pointer-events:none; display:flex; align-items:center; gap:7px; padding:6px 12px 6px 6px; border:2px solid #d89a2b; border-radius:14px; background:#fffdf4f5; box-shadow:0 12px 26px #24403a55; color:#214c50; font-weight:800; transform:translate(-50%,-75%) rotate(-4deg) scale(1.06); }
+.maker-drag-ghost i { display:block; width:38px; height:38px; border:1px solid #7a9f9a; border-radius:9px; }
+@keyframes maker-socket-glow { 50% { fill:#ffe79a88; } }
+@keyframes maker-socket-pop { 0% { stroke:#4fae74; stroke-width:9; fill:#dfffe4aa; } 100% { stroke:transparent; stroke-width:3; fill:transparent; } }
+@media (prefers-reduced-motion:reduce) { .maker-socket-area { animation:none!important; } }
+html[data-reduced=true] .maker-socket-area { animation:none!important; }

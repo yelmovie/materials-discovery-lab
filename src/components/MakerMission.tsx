@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {makerOrders,evaluateOrder,type MakerOrder} from '../domain/maker';
 import {canCompleteInvestigation,type Screen} from '../domain/model';
 import {useGame} from '../state/GameContext';
@@ -21,13 +22,22 @@ function Bench({order,onGuide}:{order:MakerOrder;onGuide?:Guide}){
  const [phase,setPhase]=useState<'build'|'running'|'result'>(old?'result':'build');
  const [attempts,setAttempts]=useState(old?.attempts??0),[delivered,setDelivered]=useState(!!old);
  const [detail,setDetail]=useState<'conditions'|'result'|null>(null);
+ // 재료 카드를 손가락으로 끌어 그림 위 아무 데나 놓으면 그 재료의 자리에 끼워진다(터치·마우스 공통 pointer 끌기).
+ const [drag,setDrag]=useState<{slot:string;id:string;x:number;y:number}|null>(null),[pop,setPop]=useState<string|null>(null);
+ const grabbed=useRef<{slot:string;id:string;x:number;y:number;moved:boolean}|null>(null),suppressClick=useRef(false),popTimer=useRef(0);
+ useEffect(()=>()=>clearTimeout(popTimer.current),[]);
+ function grabChoice(e:React.PointerEvent<HTMLButtonElement>,slot:string,id:string){if(running||e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);grabbed.current={slot,id,x:e.clientX,y:e.clientY,moved:false};}
+ function moveChoice(e:React.PointerEvent){const g=grabbed.current;if(!g)return;if(!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<8)return;g.moved=true;setDrag({slot:g.slot,id:g.id,x:e.clientX,y:e.clientY});}
+ function dropChoice(e:React.PointerEvent){const g=grabbed.current;grabbed.current=null;if(!g?.moved)return;setDrag(null);suppressClick.current=true;
+  if(document.elementFromPoint(e.clientX,e.clientY)?.closest('.maker-scene'))place(g.slot,g.id);}
+ function activate(slot:string){if(running)return;if(selected?.slot===slot)place(slot,selected.id);else{setSelected(null);setLookingAt(slot);}}
  const results=evaluateOrder(order,parts),failed=results.filter(r=>!r.pass),pass=failed.length===0;
  const missing=order.slots.filter(s=>!parts[s.id]).length,ready=missing===0,running=phase==='running';
  const canDeliver=canCompleteInvestigation(save,order.screen as Screen),pending=useRef(false);
  const chosenSlot=order.slots.find(s=>s.id===selected?.slot)?.label;
  const nextChoice=order.slots.find(s=>s.id===(lookingAt??(phase==='result'&&!pass?failed[0]?.id:undefined)))??order.slots.find(s=>!parts[s.id]);
  // One instruction for the whole bench; it is shown in the activity footer's single guide row.
- const guide:{text:string;focus?:string}=running?{text:order.watch}:chosenSlot?{text:`그림 아래 ${chosenSlot} 자리를 눌러 끼워 봐.`,focus:`${chosenSlot} 자리`}:phase==='result'&&pass&&!lookingAt?(delivered?{text:'주민에게 전달했어! 이제 새 의뢰에서 써 봐.',focus:'새 의뢰'}:!canDeliver?{text:`${order.success} 탐구 기록을 먼저 완성해 줘.`}:{text:`${order.success} 「주민에게 전달하기」를 눌러.`,focus:'주민에게 전달하기'}):phase==='result'&&!pass&&!lookingAt&&nextChoice?{text:`결과를 읽고 ${nextChoice.label} 재료를 바꿔 봐.`,focus:nextChoice.label}:nextChoice?{text:`${nextChoice.label}에 쓸 재료를 먼저 골라 봐.`,focus:nextChoice.label}:{text:`부품을 다 끼웠어. 「${order.trial}」을 눌러 봐.`,focus:order.trial};
+ const guide:{text:string;focus?:string}=running?{text:order.watch}:chosenSlot?{text:`그림 속 ${chosenSlot} 자리를 눌러 끼워 봐.`,focus:`${chosenSlot} 자리`}:phase==='result'&&pass&&!lookingAt?(delivered?{text:'주민에게 전달했어! 이제 새 의뢰에서 써 봐.',focus:'새 의뢰'}:!canDeliver?{text:`${order.success} 탐구 기록을 먼저 완성해 줘.`}:{text:`${order.success} 「주민에게 전달하기」를 눌러.`,focus:'주민에게 전달하기'}):phase==='result'&&!pass&&!lookingAt&&nextChoice?{text:`결과를 읽고 ${nextChoice.label} 재료를 바꿔 봐.`,focus:nextChoice.label}:nextChoice?{text:`${nextChoice.label}에 쓸 재료를 그림 위로 끌어다 놓아 봐.`,focus:nextChoice.label}:{text:`부품을 다 끼웠어. 「${order.trial}」을 눌러 봐.`,focus:order.trial};
  useEffect(()=>{onGuide?.(guide.text,guide.focus);},[guide.text,guide.focus,onGuide]);
  useEffect(()=>{
   if(!running)return;
@@ -40,6 +50,7 @@ function Bench({order,onGuide}:{order:MakerOrder;onGuide?:Guide}){
   setLookingAt(null);
   if(parts[slot]===id)return;
   const next={...parts,[slot]:id};setParts(next);setPhase('build');setDelivered(false);playSound('drop');
+  setPop(slot);clearTimeout(popTimer.current);popTimer.current=window.setTimeout(()=>setPop(null),700);
   dispatch({type:'makerDraft',screen:order.screen,parts:next});
  }
  function run(){if(!ready||selected||running||pending.current)return;pending.current=true;setLookingAt(null);setAttempts(n=>n+1);setPhase('running');playSound('experiment');}
@@ -55,22 +66,36 @@ function Bench({order,onGuide}:{order:MakerOrder;onGuide?:Guide}){
    <button className="maker-condition-button" onClick={()=>setDetail('conditions')}>시험 조건</button>
   </header>
   <div className="maker-layout">
-   <div className={`maker-scene ${running?'is-testing':''} ${phase==='result'?(pass?'trial-pass':'trial-fail'):''}`}>
+   <div className={`maker-scene ${drag?'is-drop-ready':''} ${running?'is-testing':''} ${phase==='result'?(pass?'trial-pass':'trial-fail'):''}`}>
     <Apparatus order={order} parts={parts} active={phase!=='build'}/>
     {phase!=='build'&&<div className="maker-trial" aria-hidden="true">{running?'⋮':pass?'✓':'↻'}</div>}
-    <div className="maker-sockets">{order.slots.map(s=>{
-     const part=s.choices.find(c=>c.id===parts[s.id]),result=results.find(r=>r.id===s.id)!;
-     return <button key={s.id} className={`maker-socket ${part?'fitted':''} ${phase==='result'&&!result.pass?'needs-fix':''}`} disabled={running} data-next-action={selected?.slot===s.id||undefined} aria-label={`${s.label} 자리${part?': '+part.label:''}`} onClick={()=>{if(selected?.slot===s.id)place(s.id,selected.id);else{setSelected(null);setLookingAt(s.id);}}} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const [slot,id]=e.dataTransfer.getData('text/plain').split(':');if(slot===s.id)place(slot,id);}}><b>{s.label}</b><i style={part?chipStyle(s.id,part.id,part.color):{background:'transparent'}} aria-hidden="true">{phase==='result'&&!result.pass?'!':part?'✓':'＋'}</i>{!part&&<span>재료 놓기</span>}</button>;
-    })}</div>
+    <svg className="maker-hotspots" viewBox="0 0 500 260" aria-label="그림 속 부품 자리">{order.slots.map(s=>{
+     const part=s.choices.find(c=>c.id===parts[s.id]),result=results.find(r=>r.id===s.id)!,spot=HOTSPOTS[order.screen]?.[s.id]??{rects:[[60,30,380,200]] as Rect[],tag:[250,30] as [number,number]};
+     const target=!running&&(selected?.slot===s.id||drag?.slot===s.id),tag=target?`${s.label}에 놓기`:`${s.label} ${part?'✓':'＋'}`;
+     return <g key={s.id} data-slot={s.id} className={`maker-socket ${part?'fitted':''} ${phase==='result'&&!result.pass?'needs-fix':''} ${target?'is-target':''} ${pop===s.id?'just-placed':''}`} role="button" tabIndex={running?-1:0} aria-disabled={running||undefined} data-next-action={selected?.slot===s.id||undefined} aria-label={`${s.label} 자리${part?': '+part.label:''}`} onClick={()=>activate(s.id)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(s.id);}}}>
+      {spot.hit&&<rect className="maker-socket-hit" x={spot.hit[0]} y={spot.hit[1]} width={spot.hit[2]} height={spot.hit[3]}/>}
+      {spot.rects.map(([x,y,w,h])=><rect key={`${x},${y}`} className="maker-socket-area" x={x} y={y} width={w} height={h} rx="14"/>)}
+      <g className="maker-socket-tag" transform={`translate(${spot.tag[0]} ${spot.tag[1]})`}><rect x={-(tag.length*8+16)} y="-15" width={tag.length*16+32} height="30" rx="15"/><text textAnchor="middle" dy="6">{tag}</text></g>
+     </g>;
+    })}</svg>
    </div>
    <div className="maker-controls">
-    <div className="maker-fields">{order.slots.map(s=><fieldset key={s.id}><legend className="sr-only">{s.label}</legend><div className="maker-choice-row" data-choose={!running&&!selected&&nextChoice?.id===s.id||undefined}><span className="maker-choice-label" aria-hidden="true">{s.label}</span>{s.choices.map(c=><button key={c.id} data-fitted={parts[s.id]===c.id||undefined} draggable={!running} disabled={running} aria-pressed={selected?.slot===s.id&&selected.id===c.id} onDragStart={e=>e.dataTransfer.setData('text/plain',`${s.id}:${c.id}`)} onClick={()=>{setLookingAt(s.id);setSelected(current=>current?.slot===s.id&&current.id===c.id?null:{slot:s.id,id:c.id});}}>{order.screen==='S02'&&choiceArt[`${s.id}:${c.id}`]?<img className="maker-choice-art" src={choiceArt[`${s.id}:${c.id}`]} alt="" aria-hidden="true" draggable={false}/>:<i style={chipStyle(s.id,c.id,c.color)} aria-hidden="true"/>}<span>{c.label}</span>{parts[s.id]===c.id&&<b className="maker-fitted-mark" aria-label="끼움">✓</b>}</button>)}</div></fieldset>)}{phase==='result'&&!pass&&<div className="maker-fix-list" aria-live="polite">{resultDetails}<div className="maker-failure-compact"><p>고칠 부품 {failed.length}개</p><button onClick={()=>setDetail('result')}>원인 보기</button></div></div>}</div>
+    <div className="maker-fields">{order.slots.map(s=><fieldset key={s.id}><legend className="sr-only">{s.label}</legend><div className="maker-choice-row" data-choose={!running&&!selected&&nextChoice?.id===s.id||undefined}><span className="maker-choice-label" aria-hidden="true">{s.label}</span>{s.choices.map(c=><button key={c.id} data-fitted={parts[s.id]===c.id||undefined} disabled={running} aria-pressed={selected?.slot===s.id&&selected.id===c.id} onPointerDown={e=>grabChoice(e,s.id,c.id)} onPointerMove={moveChoice} onPointerUp={dropChoice} onPointerCancel={()=>{grabbed.current=null;setDrag(null);}} onClick={()=>{if(suppressClick.current){suppressClick.current=false;return;}setLookingAt(s.id);setSelected(current=>current?.slot===s.id&&current.id===c.id?null:{slot:s.id,id:c.id});}}>{order.screen==='S02'&&choiceArt[`${s.id}:${c.id}`]?<img className="maker-choice-art" src={choiceArt[`${s.id}:${c.id}`]} alt="" aria-hidden="true" draggable={false}/>:<i style={chipStyle(s.id,c.id,c.color)} aria-hidden="true"/>}<span>{c.label}</span>{parts[s.id]===c.id&&<b className="maker-fitted-mark" aria-label="끼움">✓</b>}</button>)}</div></fieldset>)}{phase==='result'&&!pass&&<div className="maker-fix-list" aria-live="polite">{resultDetails}<div className="maker-failure-compact"><p>고칠 부품 {failed.length}개</p><button onClick={()=>setDetail('result')}>원인 보기</button></div></div>}</div>
     <div className="maker-actions">{phase==='result'&&pass?<button className="primary maker-deliver" disabled={delivered||!canDeliver||!!selected} data-next-action={!delivered&&canDeliver&&!selected&&!lookingAt||undefined} onClick={deliver}>{delivered?'주민에게 납품했어 ✓':!canDeliver?'먼저 탐구 기록을 완성해 줘':'주민에게 전달하기 →'}</button>:<button className="primary" disabled={!ready||running||!!selected} data-next-action={ready&&phase==='build'&&!selected&&!lookingAt||undefined} onClick={run}>{running?'시험 중…':order.trial}</button>}<button className="secondary" disabled={running||(!selected&&missing===order.slots.length)} onClick={()=>{setParts({});setPhase('build');setDelivered(false);setSelected(null);setLookingAt(null);}}>부품 비우기</button></div>
    </div>
   </div>
+  {drag&&createPortal(<div className="maker-drag-ghost" style={{left:drag.x,top:drag.y}} aria-hidden="true">{(()=>{const c=order.slots.find(x=>x.id===drag.slot)!.choices.find(x=>x.id===drag.id)!;return <><i style={chipStyle(drag.slot,c.id,c.color)}/><span>{c.label}</span></>;})()}</div>,document.body)}
   {detail&&<Modal title={detail==='conditions'?'의뢰와 시험 조건':'시험 결과'} className="maker-detail-dialog" onClose={()=>setDetail(null)}><h2>{detail==='conditions'?'의뢰와 시험 조건':'시험 결과'}</h2>{detail==='conditions'?<><p>{order.request}</p><p>{order.watch}</p><p>{order.note}</p></>:resultDetails}<button className="primary full" onClick={()=>setDetail(null)}>작업대로 돌아가기</button></Modal>}
  </section>;
 }
+
+type Rect=[number,number,number,number];
+// 그림(viewBox 500×260) 속 부품 자리: 끼울 곳을 그림에서 바로 누르거나 재료를 끌어다 놓는다. tag는 자리 이름표 위치.
+const HOTSPOTS:Record<string,Record<string,{rects:Rect[];tag:[number,number];hit?:Rect}>>={
+ S02:{roof:{rects:[[100,24,300,104]],tag:[250,18]},support:{rects:[[124,108,54,118],[324,108,54,118]],tag:[151,238],hit:[124,124,254,102]}},
+ S06:{tray:{rects:[[105,174,290,70]],tag:[250,248]},cup:{rects:[[186,24,128,162]],tag:[250,16]}},
+ S08:{tube:{rects:[[92,36,116,180]],tag:[150,236]},aim:{rects:[[226,20,224,164]],tag:[370,236]}},
+};
 
 // Painted swatches for choices that are real materials. Neutral A/B choices (cups, tubes) stay plain so the picture does not give the answer away.
 const choiceArt:Record<string,string>={'roof:cloth':'/assets/generated/cards/maker-cloth.webp','roof:plastic':'/assets/generated/cards/maker-plastic.webp','support:rubber':'/assets/generated/cards/maker-rubber.webp','support:metal':'/assets/generated/cards/maker-metal.webp','tray:solid':'/assets/generated/materials/wood_raw.webp'};

@@ -43,7 +43,7 @@ const CHOICE_ART:Record<string,Record<string,string>>={
  'S02-c':{clip:'/assets/generated/cards/clip.webp',nail:'/assets/generated/cards/nail.webp',chopsticks:'/assets/generated/cards/chopsticks.webp',gloves:'/assets/generated/cards/gloves.webp'},
 };
 // 문제 옆 큰 그림(고르기 문제). 없으면 공방 의뢰 그림을 크게 쓴다. 분류 문제는 카드 자체가 그림이라 옆 그림을 두지 않는다.
-const HERO_ART:Record<string,string>={'S01-d':'/assets/generated/cards/squeegee.webp','S04-c':'/assets/generated/cards/boots.webp'};
+const HERO_ART:Record<string,string>={'S01-d':'/assets/generated/cards/squeegee.webp','S01-e':'/assets/generated/cards/squeegee.webp','S04-c':'/assets/generated/cards/boots.webp'};
 export interface ChallengeControls {label:string;enabled:boolean;action:()=>void;cue?:string;awaitingWrapUp:boolean}
 export function ChallengePanel({screen,onControlsChange}:{screen:Screen;onControlsChange?:(controls:ChallengeControls)=>void}){
  const {save,dispatch}=useGame();const list=challengesFor(screen),done=list.filter(c=>save.challengeResults.some(r=>r.id===c.id));
