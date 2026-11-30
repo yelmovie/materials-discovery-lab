@@ -122,3 +122,69 @@
 @keyframes maker-socket-pop { 0% { stroke:#4fae74; stroke-width:9; fill:#dfffe4aa; } 100% { stroke:transparent; stroke-width:3; fill:transparent; } }
 @media (prefers-reduced-motion:reduce) { .maker-socket-area { animation:none!important; } }
 html[data-reduced=true] .maker-socket-area { animation:none!important; }
+
+/* 2026-11-30 S06 운반대: 실험 그림을 배경 가운데 둥근 작업대 위에 크게 놓고, 오른쪽 패널은 재료 고르기만 한다.
+   받침·컵 두 물음(.s06-checks)이 그림 위에 떠 있다가 시험 뒤 ✓/✗와 까닭으로 바뀌므로 오른쪽 결과 목록은 숨긴다. */
+.maker-mission[data-screen=S06] .maker-layout { grid-template-columns:minmax(0,1fr) minmax(280px,340px); }
+.maker-mission[data-screen=S06] .maker-scene { grid-column:1/-1; grid-row:1; padding-bottom:10vh; }
+.maker-mission[data-screen=S06] .maker-controls { position:relative; z-index:4; grid-column:2; grid-row:1; }
+.maker-mission[data-screen=S06] :is(.maker-fix-list,.maker-trial) { display:none; }
+/* 물음 줄은 오른쪽 재료 패널(최대 340px)과 겹치지 않는 왼쪽 빈 곳 가운데에 둔다. */
+.s06-checks { position:absolute; z-index:3; top:6px; left:8px; right:356px; display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:0; padding:0; list-style:none; pointer-events:none; }
+.s06-checks li { display:flex; align-items:center; gap:6px; min-width:0; padding:4px 12px 4px 5px; border:2px solid #c9b77f; border-radius:999px; background:#fffdf4f2; color:#2d4a45; font-size:clamp(14px,1.35vw,20px); font-weight:800; line-height:1.25; box-shadow:0 3px 8px #2a403a26; }
+.s06-checks b { display:grid; place-items:center; width:1.5em; height:1.5em; flex:none; border-radius:50%; background:#f2e3a8; color:#7a5a12; }
+.s06-checks .pass { border-color:#5c9c6c; background:#eefaeaf2; color:#155f3b; }
+.s06-checks .pass b { background:#2f8a55; color:#fff; }
+.s06-checks .fix { border-color:#d08a52; background:#fff1e3f2; color:#8b421b; }
+.s06-checks .fix b { background:#c8662c; color:#fff; }
+/* 시험: 손이 받침을 들어 오른쪽 방울이 앞까지 옮긴다. 결과 때도 도착한 자리에 두고, 그림 속 부품 자리도 함께 옮긴다. */
+.s06-load, .maker-mission[data-screen=S06] .maker-socket { transition:transform .5s ease-in-out; }
+.is-testing .s06-load.carry { animation:s06-carry 2.6s ease-in-out both; }
+:is(.trial-pass,.trial-fail) .s06-load.carry,
+.maker-mission[data-screen=S06] :is(.trial-pass,.trial-fail)[data-parts~=tray-solid] .maker-socket { transform:translate(130px,0); }
+.s06-hand { opacity:0; }
+.is-testing .s06-load .s06-hand { animation:s06-hands 2.6s ease-in-out both; }
+.s06-water { transform-box:fill-box; transform-origin:50% 100%; }
+.is-testing .s06-water.leak { animation:s06-drain 2.6s ease-in both; }
+.trial-fail .s06-water.leak { transform:scaleY(.42); }
+.s06-drip { opacity:0; }
+.is-testing .s06-drip { animation:s06-drip .6s ease-in .4s infinite; }
+.is-testing .s06-drip.late { animation-delay:.7s; }
+.s06-spill { opacity:0; transform-box:fill-box; transform-origin:50% 50%; }
+.is-testing .s06-spill { animation:s06-spill 2.6s ease-in both; }
+.trial-fail .s06-spill { opacity:.85; }
+/* 물 받침: 놓으면 퍼지고, 시험하면 손이 들어 올려도 물은 손에서 흘러내려 그대로 남는다. */
+.s06-puddle { transform-box:fill-box; transform-origin:50% 60%; animation:s06-spread .8s ease-out both; }
+:is(.is-testing,.trial-fail) .s06-puddle { animation:none; }
+.s06-grab-fail { opacity:0; }
+.s06-grab-fail .s06-hand { opacity:1; }
+.is-testing .s06-grab-fail { animation:s06-grab-fail 2.6s ease-in-out both; }
+.s06-friend { transform-box:fill-box; transform-origin:50% 100%; }
+.trial-pass .s06-friend { animation:s06-hop .5s ease-out 2; }
+.s06-cheer path { transform-box:fill-box; transform-origin:50% 50%; animation:s06-twinkle 1.2s ease-in-out infinite alternate; }
+@keyframes s06-twinkle { from { opacity:.45; scale:.7; } to { opacity:1; scale:1; } }
+@keyframes s06-carry { 0%,14% { transform:translate(0,0); } 26% { transform:translate(0,-18px); } 76% { transform:translate(130px,-18px); } 88%,100% { transform:translate(130px,0); } }
+@keyframes s06-hands { 0% { opacity:0; } 10%,90% { opacity:1; } 100% { opacity:0; } }
+@keyframes s06-drain { 0%,18% { transform:scaleY(1); } 100% { transform:scaleY(.42); } }
+@keyframes s06-drip { 0% { opacity:0; transform:translateY(0); } 20% { opacity:1; } 100% { opacity:0; transform:translateY(16px); } }
+@keyframes s06-spill { 0%,20% { opacity:0; transform:scaleX(.2); } 100% { opacity:.85; transform:scaleX(1); } }
+@keyframes s06-spread { from { transform:scale(.25,.6); } to { transform:none; } }
+@keyframes s06-grab-fail { 0% { opacity:0; transform:translateY(0); } 14%,32% { opacity:1; transform:translateY(0); } 72% { opacity:1; transform:translateY(-44px); } 100% { opacity:0; transform:translateY(-44px); } }
+@keyframes s06-hop { 50% { transform:translateY(-12px); } }
+@media (max-width:650px) {
+ .maker-mission[data-screen=S06] .maker-layout { grid-template-columns:minmax(0,1fr); }
+ .maker-mission[data-screen=S06] .maker-controls { grid-column:1; grid-row:2; }
+ .s06-checks { right:4px; }
+}
+@media (max-height:460px) and (min-width:651px) {
+ .maker-mission[data-screen=S06] { grid-template-columns:minmax(120px,.45fr) minmax(0,1.3fr) minmax(230px,.9fr); }
+ .maker-mission[data-screen=S06] .maker-fields { align-content:center; }
+ .maker-mission[data-screen=S06] .maker-choice-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .maker-mission[data-screen=S06] .maker-choice-label { grid-column:1/-1; }
+ .maker-mission[data-screen=S06] .maker-scene { grid-column:2; grid-row:1/4; }
+ .maker-mission[data-screen=S06] .maker-fields { grid-column:3; grid-row:1/4; }
+ .maker-mission[data-screen=S06] .maker-actions .primary { grid-column:1; grid-row:2; align-self:end; }
+ .maker-mission[data-screen=S06] .maker-actions .secondary { grid-column:1; grid-row:3; }
+ .s06-checks { right:4px; left:4px; }
+ .s06-checks li { padding:2px 8px 2px 3px; font-size:13px; }
+}

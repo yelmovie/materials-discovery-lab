@@ -41,7 +41,7 @@ function Bench({order,onGuide}:{order:MakerOrder;onGuide?:Guide}){
  useEffect(()=>{onGuide?.(guide.text,guide.focus);},[guide.text,guide.focus,onGuide]);
  useEffect(()=>{
   if(!running)return;
-  const timer=setTimeout(()=>{setPhase('result');pending.current=false;playSound(pass?'success':'retry');},save.settings.reducedMotion?450:1600);
+  const timer=setTimeout(()=>{setPhase('result');pending.current=false;playSound(pass?'success':'retry');},save.settings.reducedMotion?450:order.screen==='S06'?2600:1600);
   return()=>{clearTimeout(timer);pending.current=false;};
  },[running,pass,save.settings.reducedMotion]);
  function place(slot:string,id:string){
@@ -59,15 +59,15 @@ function Bench({order,onGuide}:{order:MakerOrder;onGuide?:Guide}){
   dispatch({type:'deliver',screen:order.screen,parts,attempts});setDelivered(true);playSound('success');
  }
  const resultDetails=<div className="maker-result-list">{results.map(r=><p key={r.id} className={r.pass?'pass':'fix'}><b>{order.slots.find(s=>s.id===r.id)!.label}</b><span>{r.feedback}</span></p>)}</div>;
- return <section className="maker-mission" aria-label="주문 제작 작업대">
+ return <section className="maker-mission" data-screen={order.screen} aria-label="주문 제작 작업대">
   <header className="maker-order">
    <img src={order.npc==='moru'?'/assets/generated/companion.webp':`/assets/characters/${order.npc}.webp`} alt=""/>
    <h2>{order.title}{delivered&&<span className="maker-delivered-mark"> · 납품 ✓</span>}</h2>
    <button className="maker-condition-button" onClick={()=>setDetail('conditions')}>시험 조건</button>
   </header>
   <div className="maker-layout">
-   <div className={`maker-scene ${drag?'is-drop-ready':''} ${running?'is-testing':''} ${phase==='result'?(pass?'trial-pass':'trial-fail'):''}`}>
-    <Apparatus order={order} parts={parts} active={phase!=='build'}/>
+   <div className={`maker-scene ${drag?'is-drop-ready':''} ${running?'is-testing':''} ${phase==='result'?(pass?'trial-pass':'trial-fail'):''}`} data-parts={Object.entries(parts).map(([k,v])=>`${k}-${v}`).join(' ')}>
+    <Apparatus order={order} parts={parts} active={phase!=='build'} phase={phase}/>
     {phase!=='build'&&<div className="maker-trial" aria-hidden="true">{running?'⋮':pass?'✓':'↻'}</div>}
     <svg className="maker-hotspots" viewBox="0 0 500 260" aria-label="그림 속 부품 자리">{order.slots.map(s=>{
      const part=s.choices.find(c=>c.id===parts[s.id]),result=results.find(r=>r.id===s.id)!,spot=HOTSPOTS[order.screen]?.[s.id]??{rects:[[60,30,380,200]] as Rect[],tag:[250,30] as [number,number]};
@@ -93,7 +93,7 @@ type Rect=[number,number,number,number];
 // 그림(viewBox 500×260) 속 부품 자리: 끼울 곳을 그림에서 바로 누르거나 재료를 끌어다 놓는다. tag는 자리 이름표 위치.
 const HOTSPOTS:Record<string,Record<string,{rects:Rect[];tag:[number,number];hit?:Rect}>>={
  S02:{roof:{rects:[[100,24,300,104]],tag:[250,18]},support:{rects:[[124,108,54,118],[324,108,54,118]],tag:[151,238],hit:[124,124,254,102]}},
- S06:{tray:{rects:[[105,174,290,70]],tag:[250,248]},cup:{rects:[[186,24,128,162]],tag:[250,16]}},
+ S06:{tray:{rects:[[34,166,212,74]],tag:[140,252]},cup:{rects:[[88,58,104,140]],tag:[140,50]}},
  S08:{tube:{rects:[[92,36,116,180]],tag:[150,236]},aim:{rects:[[226,20,224,164]],tag:[370,236]}},
 };
 
@@ -101,7 +101,7 @@ const HOTSPOTS:Record<string,Record<string,{rects:Rect[];tag:[number,number];hit
 const choiceArt:Record<string,string>={'roof:cloth':'/assets/generated/cards/maker-cloth.webp','roof:plastic':'/assets/generated/cards/maker-plastic.webp','support:rubber':'/assets/generated/cards/maker-rubber.webp','support:metal':'/assets/generated/cards/maker-metal.webp','tray:solid':'/assets/generated/materials/wood_raw.webp'};
 const chipStyle=(slot:string,id:string,color:string)=>{const src=choiceArt[`${slot}:${id}`];return src?{background:`${color} url(${src}) center/cover`}:{background:color};};
 
-function Apparatus({order,parts,active}:{order:MakerOrder;parts:Record<string,string>;active:boolean}){
+function Apparatus({order,parts,active,phase}:{order:MakerOrder;parts:Record<string,string>;active:boolean;phase:string}){
  const art=(slot:string)=>choiceArt[`${slot}:${parts[slot]}`];
  const color=(slot:string)=>order.slots.find(s=>s.id===slot)?.choices.find(c=>c.id===parts[slot])?.color??'#eff7ed';
  const star='M250 125 L259 147 L283 149 L265 165 L270 189 L250 177 L230 189 L235 165 L217 149 L241 147Z';
@@ -127,15 +127,35 @@ function Apparatus({order,parts,active}:{order:MakerOrder;parts:Record<string,st
   </svg>;
  }
  if(order.screen==='S06'){
-  const leaks=active&&parts.cup==='hole',plate=parts.tray!=='liquid';
-  return <svg className="maker-apparatus" viewBox="0 0 500 260" role="img" aria-label="받침 위에 놓인 투명한 물컵과 물이 새는 자리">
-   <ellipse cx="250" cy="230" rx="172" ry="16" fill="#557d5a" opacity=".16"/>
-   {plate?<image href="/assets/generated/maker/tray.webp" x="110" y="176" width="280" height="66" preserveAspectRatio="none" opacity={parts.tray?1:.42}/>:<path d="M120 226 Q159 213 216 220 Q269 217 326 221 Q355 214 383 226 Q320 246 250 236 Q175 246 120 226Z" fill="#71c6e5" stroke="#4597bf" strokeWidth="3"/>}
-   {parts.cup&&<path d={leaks?'M205 151 Q250 145 295 151 V177 Q250 192 205 177Z':'M205 101 Q250 95 295 101 V177 Q250 192 205 177Z'} fill="#66bedf"/>}
-   <image href="/assets/generated/lab-glass.webp" x="194" y="30" width="112" height="160" opacity={parts.cup?1:.42}/>
-   {parts.cup==='hole'&&<ellipse cx="250" cy="186" rx="5" ry="2" fill="#477478"/>}
-   {leaks&&<><path className="maker-flow-line" d="M250 189 V224" stroke="#50add6" strokeWidth="6" strokeDasharray="7 6"/><ellipse cx="250" cy="227" rx="30" ry="5" fill="#52badb"/></>}
-  </svg>;
+  // 2026-11-30 운반대 다시 설계: 받침 위에 물컵을 올려 오른쪽의 방울이에게 옮긴다. 시험하면 장갑 낀 손이 받침을 들어 옮긴다.
+  // 물 받침은 퍼져서 들 수 없고(손에서 흘러내림), 컵 A는 바닥으로 물이 새서 물높이가 내려간다. 돋보기는 컵 바닥을 보여 준다.
+  // 받침·컵 두 가지 물음은 그림 위에 늘 떠 있다가 시험 뒤 ✓/✗와 한 줄 까닭으로 바뀐다.
+  const liquid=parts.tray==='liquid',hole=parts.cup==='hole',carry=parts.tray==='solid',base=liquid?232:202,results=evaluateOrder(order,parts);
+  const hand=(x:number,y:number,flip:boolean)=><image className="s06-hand" href="/assets/generated/cards/gloves.webp" x="-23" y="-25" width="46" height="50" transform={`translate(${x} ${y}) scale(${flip?-1:1} 1) rotate(62)`}/>;
+  return <>
+   <svg className="maker-apparatus" viewBox="0 0 500 260" role="img" aria-label="받침 위의 물컵을 오른쪽의 방울이에게 옮기는 운반대">
+    <ellipse cx="250" cy="238" rx="236" ry="17" fill="#557d5a" opacity=".14"/>
+    <path d="M160 250 H300" stroke="#7d9b86" strokeWidth="4" strokeDasharray="2 10" strokeLinecap="round"/><path d="M296 243 L310 250 L296 257Z" fill="#7d9b86"/>
+    <ellipse cx="270" cy="238" rx="104" ry="11" fill="#fff8dc" fillOpacity=".55" stroke="#c9a85c" strokeWidth="2" strokeDasharray="6 6"/>
+    <image className="s06-friend" href="/assets/characters/banguli.webp" x="390" y="120" width="94" height="116"/>
+    {phase==='result'&&results.every(r=>r.pass)&&<g className="s06-cheer" fill="#f3c74f" stroke="#b58a25" strokeWidth="1.5">{[[378,142,1],[494,150,.8],[490,196,1.1]].map(([x,y,k])=><path key={x} transform={`translate(${x} ${y}) scale(${k})`} d="M0 -11 Q2 -2 11 0 Q2 2 0 11 Q-2 2 -11 0 Q-2 -2 0 -11Z"/>)}</g>}
+    {liquid&&<g className="s06-liquid-base"><path className="s06-puddle" d="M22 232 Q60 218 120 224 Q170 216 226 223 Q262 222 262 233 Q228 246 150 242 Q70 248 22 232Z" fill="#71c6e5" fillOpacity=".85" stroke="#4597bf" strokeWidth="2.5"/>
+     <g className="s06-grab-fail">{hand(22,222,false)}{hand(258,222,true)}<circle className="s06-drip" cx="26" cy="214" r="3.5" fill="#4faed8"/><circle className="s06-drip late" cx="252" cy="214" r="3.5" fill="#4faed8"/></g></g>}
+    <g className={`s06-load ${carry?'carry':''}`}>
+     {!liquid&&<image href="/assets/generated/maker/tray.webp" x="40" y="174" width="200" height="63" preserveAspectRatio="none" opacity={parts.tray?1:.38}/>}
+     {carry&&hole&&<ellipse className="s06-spill" cx="140" cy="200" rx="58" ry="5" fill="#5fb9dd"/>}
+     {carry&&<>{hand(30,196,false)}{hand(250,196,true)}</>}
+     <g transform={`translate(140 ${base})`}>
+      {parts.cup&&<path className={`s06-water ${hole?'leak':''}`} d="M-37 -72 Q0 -76 37 -72 V-12 Q0 -2 -37 -12Z" fill="#66bedf" fillOpacity=".9"/>}
+      <image href="/assets/generated/lab-glass.webp" x="-46" y="-131" width="92" height="131" opacity={parts.cup?1:.38}/>
+      {hole&&<circle className="s06-drip" cx="0" cy="-4" r="3.5" fill="#4faed8"/>}
+      {parts.cup&&<g className="s06-lens" aria-hidden="true"><path d="M-30 -10 L-66 -36" stroke="#8aa9a4" strokeWidth="2" strokeDasharray="3 4"/><circle cx="-82" cy="-48" r="27" fill="#fffdf6" stroke="#5f8a86" strokeWidth="4"/><path d="M-101 -29 L-114 -16" stroke="#5f8a86" strokeWidth="7" strokeLinecap="round"/><circle cx="-82" cy="-48" r="17" fill="#d8eef0" stroke="#89b9bd" strokeWidth="3"/><path d="M-92 -56 Q-86 -62 -78 -61" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round"/>{hole&&<circle cx="-80" cy="-46" r="3.4" fill="#33585c"/>}</g>}
+     </g>
+    </g>
+   </svg>
+   <ul className="s06-checks" aria-live="polite" aria-label={phase==='result'?'시험 결과':'시험으로 알아볼 것'}>{order.slots.map(s=>{const r=results.find(x=>x.id===s.id)!,done=phase==='result';
+    return <li key={s.id} className={done?(r.pass?'pass':'fix'):''}><b aria-hidden="true">{done?(r.pass?'✓':'✗'):phase==='running'?'…':'?'}</b><span>{done?r.feedback:s.ask}</span></li>;})}</ul>
+  </>;
  }
  if(order.screen==='S08'){
   const fan=parts.aim==='fan',blocked=parts.tube==='blocked',spin=active&&!blocked&&parts.tube==='open'&&fan;

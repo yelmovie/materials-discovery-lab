@@ -1,5 +1,5 @@
 export interface MakerChoice {id:string;label:string;color:string}
-export interface MakerSlot {id:string;label:string;choices:MakerChoice[];accept:string[];observed:string;failure:string}
+export interface MakerSlot {id:string;label:string;ask?:string;choices:MakerChoice[];accept:string[];observed:string;failure:string}
 export interface MakerOrder {screen:string;title:string;npc:string;request:string;trial:string;watch:string;success:string;note:string;slots:MakerSlot[]}
 const c=(id:string,label:string,color:string):MakerChoice=>({id,label,color});
 
@@ -16,14 +16,14 @@ export const makerOrders:MakerOrder[]=[
   ]
  },
  {
-  screen:'S06',title:'물을 옮기는 운반대',npc:'banguli',
-  request:'받침의 모양을 유지하고, 물을 흘리지 않고 옮겨 줘.',
-  trial:'물 옮기기 시험',watch:'받침 모양과 컵 아래를 봐. 물이 떨어지나요?',
-  success:'받침 모양이 그대로였고 컵 밖으로 물이 새지 않았어.',
-  note:'물은 담긴 용기에 따라 모양이 바뀌어요. 흘리지도 더하지도 않으면 물의 양은 같아요.',
+  screen:'S06',title:'물을 쏟지 않는 운반대',npc:'banguli',
+  request:'물이 든 컵을 쏟지 않고 나한테 옮겨 줄래? 받침과 컵을 골라 운반대를 만들어 줘.',
+  trial:'물 옮기기 시험',watch:'운반대를 들고 옮기는 중이야. 받침과 컵 바닥을 잘 봐!',
+  success:'받침은 모양 그대로, 컵의 물도 그대로 도착했어!',
+  note:'나무판 같은 고체는 모양이 그대로라 컵을 받칠 수 있어요. 물 같은 액체는 담는 그릇에 따라 모양이 바뀌어요. 흘리지 않으면 물의 양은 그대로예요.',
   slots:[
-   {id:'tray',label:'받침',choices:[c('solid','나무판','#bc8d59'),c('liquid','물만 놓기','#75c9ed')],accept:['solid'],observed:'받침이 모양을 그대로 유지했어.',failure:'물은 바닥에 퍼져 받침 모양을 유지하지 못했어. 다른 받침을 시험해 봐.'},
-   {id:'cup',label:'용기',choices:[c('hole','컵 A','#d6e7df'),c('closed','컵 B','#94cdd2')],accept:['closed'],observed:'컵 밑으로 물이 떨어지지 않았어.',failure:'컵 밑 구멍으로 물이 새었어. 다른 컵도 같은 양으로 시험해 봐.'}
+   {id:'tray',label:'받침',ask:'받침이 모양을 지킬까?',choices:[c('solid','나무판','#bc8d59'),c('liquid','물만 놓기','#75c9ed')],accept:['solid'],observed:'나무판은 고체라 모양이 그대로야.',failure:'물은 액체라 퍼져서 들 수 없어.'},
+   {id:'cup',label:'용기',ask:'컵에서 물이 새지 않을까?',choices:[c('hole','컵 A','#d6e7df'),c('closed','컵 B','#94cdd2')],accept:['closed'],observed:'컵 B는 물이 새지 않았어.',failure:'컵 A는 바닥으로 물이 샜어.'}
   ]
  },
  {
