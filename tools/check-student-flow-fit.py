@@ -174,6 +174,8 @@ def solve(page, screen):
                     source.click()
                     target.click()
         else:
+            if page.locator('.marble-bowl').count():  # S05-a: 쇠구슬을 옮겨야 보기가 나온다
+                page.locator('.marble-bowl').click(); page.locator('.challenge-options').wait_for()
             for answer in task['answer']:
                 label = next(o['label'] for o in task['options'] if o['id'] == answer)
                 page.locator('.challenge-options .choice').filter(has=page.get_by_text(label, exact=True)).click()

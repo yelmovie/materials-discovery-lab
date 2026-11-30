@@ -71,6 +71,7 @@ def solve(page,item,drag=False):
     a=source.bounding_box();b=target.bounding_box();page.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2);page.mouse.down();page.mouse.move(b['x']+b['width']/2,b['y']+b['height']/2,steps=8);page.mouse.up()
    else:source.click();target.click()
  else:
+  if page.locator('.marble-bowl').count():page.locator('.marble-bowl').click();page.locator('.challenge-options').wait_for()  # S05-a: 쇠구슬 먼저 옮기기
   for answer in item['answer']:
    page.locator('.challenge-options .choice',has_text=labels[answer]).first.click()
  page.wait_for_selector('.challenge-feedback.success',timeout=5000)

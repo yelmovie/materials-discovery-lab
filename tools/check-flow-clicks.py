@@ -78,6 +78,8 @@ def challenges(page, screen, refs):
                 tap(page.locator('.challenge-classify .drag-token', has_text=labels[oid]))
                 tap(page.locator(f'.challenge-classify [data-drop-slot="{g}"]'))
         else:
+            if page.locator('.marble-bowl').count():  # S05-a: 쇠구슬을 그릇에 옮겨야 보기가 나온다
+                tap(page.locator('.marble-bowl'), 'marble bowl'); page.locator('.challenge-options').wait_for(timeout=5000)
             for a in c['answer']:
                 tap(page.locator('.challenge-options .choice', has_text=labels[a]))
         page.wait_for_selector('.challenge-feedback.success', timeout=5000)

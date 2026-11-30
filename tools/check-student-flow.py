@@ -20,6 +20,7 @@ def solve(page,screen):
     source=page.locator('.challenge-classify .drag-token').filter(has_text=re.compile('^'+re.escape(token)+'$'))
     target=page.locator('.challenge-classify .drop-slot').filter(has=page.get_by_text(group,exact=True));drag(page,source,target)
   else:
+   if page.locator('.marble-bowl').count():page.locator('.marble-bowl').click();page.locator('.challenge-options').wait_for()  # S05-a: 쇠구슬 먼저 옮기기
    for ans in task['answer']:
     label=next(o['label'] for o in task['options'] if o['id']==ans)
     page.locator('.challenge-options .choice').filter(has=page.get_by_text(label,exact=True)).click()

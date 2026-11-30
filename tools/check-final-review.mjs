@@ -74,7 +74,10 @@ async function finish(p,id,dir,run){
   }
   if(c.mode==='classify'){
    for(const a of c.answer){const [token,slot]=a.split(':');await tap(p.locator('.challenge-classify .drag-token').filter({hasText:label(token)}));await tap(p.locator('.challenge-classify [data-drop-slot="'+slot+'"]'));}
-  }else for(const a of c.answer)await tap(p.locator('.challenge-options .choice').filter({hasText:label(a)}));
+  }else{
+   if(await p.locator('.marble-bowl').count()){await tap(p.locator('.marble-bowl'));await p.locator('.challenge-options').waitFor();} // S05-a: 쇠구슬을 옮겨야 보기가 나온다
+   for(const a of c.answer)await tap(p.locator('.challenge-options .choice').filter({hasText:label(a)}));
+  }
   await p.locator('.challenge-feedback.success').waitFor();
   if((id==='S01'||id==='S02'||id==='S06')&&i===0){
    await p.waitForTimeout(3000);check(await p.locator('#challenge-title').textContent()===c.title,'correct answer advanced automatically');
