@@ -93,5 +93,5 @@ html[data-reduced=true] :is(.marble-ball-btn.is-rolling, .marble-ball-btn.is-rol
   .marble-lab .lab-metric { padding: 0; border: 0; background: none; }
   .marble-lab .marble-reset { min-height: 44px; padding: 2px 10px; font-size: 14px; }
   /* 실험 칸 옆이라 좁아진 카드: 보기 셋을 한 줄에 놓아 아래가 잘리지 않게 한다. */
-  .app .live-activity .challenge-body.marble-ready .challenge-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .app .live-activity .challenge-body.marble-ready .challenge-options[data-next-action] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
