@@ -10,14 +10,18 @@
   border: 1px solid rgba(201, 184, 135, .55); box-shadow: 0 10px 28px rgba(40, 58, 40, .16);
 }
 .app .live-activity .transfer-workspace.has-hero:not(.transfer-complete) { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: clamp(14px, 3vw, 48px); }
-.app .live-activity .transfer-workspace.has-hero > .challenge-hero { flex: none; width: clamp(170px, 26vw, 420px); max-width: none; max-height: 82%; margin: 0; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(40, 58, 40, .28)); }
+.app .live-activity .transfer-workspace.has-hero > .challenge-hero { flex: none; width: clamp(170px, 26vw, 420px); max-width: none; max-height: 82%; margin: 0; object-fit: contain;
+  /* 2026-11-30 복잡한 공방 배경에 그림이 묻히지 않게 오른쪽 문제 카드와 같은 판 위에 올린다 */
+  box-sizing: border-box; padding: clamp(10px, 1.6vw, 24px); border-radius: 24px;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 250, .97), rgba(246, 248, 236, .92) 70%); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(201, 184, 135, .55); box-shadow: 0 10px 28px rgba(40, 58, 40, .2); }
 /* Align the four existing parts as a whole pencil in the first S01 request. */
 .challenge-pencil-parts { display: flex; justify-content: space-between; align-items: center; transform: rotate(-14deg) translateX(-9.6%) scale(1.18); }
 .challenge-pencil-parts img { flex: none; height: auto; }
 .app .live-activity .transfer-workspace.has-hero > .challenge-body { flex: 0 1 auto; width: auto; max-width: min(780px, 100%); margin: 0; }
-:root[data-low-power=true] .app .live-activity .transfer-workspace .challenge-body { background: #fffdf3; backdrop-filter: none; -webkit-backdrop-filter: none; }
-@media (prefers-reduced-transparency: reduce) { .app .live-activity .transfer-workspace .challenge-body { background: #fffdf3; backdrop-filter: none; -webkit-backdrop-filter: none; } }
+:root[data-low-power=true] .app .live-activity .transfer-workspace :is(.challenge-body, .challenge-hero) { background: #fffdf3; backdrop-filter: none; -webkit-backdrop-filter: none; }
+@media (prefers-reduced-transparency: reduce) { .app .live-activity .transfer-workspace :is(.challenge-body, .challenge-hero) { background: #fffdf3; backdrop-filter: none; -webkit-backdrop-filter: none; } }
 @media (max-height: 520px) {
-  .app .live-activity .transfer-workspace.has-hero > .challenge-hero { width: clamp(96px, 15vw, 160px); }
+  .app .live-activity .transfer-workspace.has-hero > .challenge-hero { width: clamp(96px, 15vw, 160px); padding: 6px; border-radius: 16px; }
   .app .live-activity .transfer-workspace .challenge-body { padding: 8px 12px; border-radius: 16px; }
 }
