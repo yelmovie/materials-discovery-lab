@@ -16,15 +16,18 @@ export function SolidLab({container,visited,enabled,onMove}:{container:number;vi
  </div>;
 }
 
+// 물속에 넣은 컵의 top(%): 컵 입구가 물통 바닥 유리에 가리지 않는 깊이
+const CUP_DOWN=40;
+
 export function AirLab({down,vent,show,enabled,onLower,onVent}:{down:boolean;vent:boolean;show:boolean;enabled:boolean;onLower:()=>void;onVent?:()=>void}){
  const [depth,setDepth]=useState<number|null>(null),start=useRef<{y:number;top:number}|null>(null);
- const top=depth??(down||onVent?54:0);
+ const top=depth??(down||onVent?CUP_DOWN:0);
  return <div className={`matter-lab air-lab ${show?'air-highlight':''}`}>
   <p className="lab-instruction">{onVent?vent?'물과 휴지가 어떻게 달라졌나요?':'배출구를 열어 비교해요.':down?'휴지와 공기 공간을 관찰해요.':enabled?'컵을 끌거나 눌러 물속에 넣어요.':'먼저 마른 휴지를 확인해요.'}</p>
   <div className="matter-scene air-scene">
   <div className="water-tank"><div className="tank-water"/><span className="water-line">물 표면</span></div>
   <div className={`air-cup ${down?'submerged':''} ${vent?'vented':''} ${show?'show-air':''}`} style={{top:`min(${top}%, max(0px, calc(100% - 48px)))`}}>
-   <img className="air-cup-art" src={`${import.meta.env.BASE_URL}assets/generated/lab-glass.webp`} alt="" draggable={false}/><button className="cup-drag-handle" aria-label="컵을 아래로 끌어 물속에 넣기" disabled={!enabled||!!onVent} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);start.current={y:e.clientY,top};}} onPointerMove={e=>{if(start.current){const h=e.currentTarget.closest('.air-scene')!.getBoundingClientRect().height;setDepth(Math.max(0,Math.min(54,start.current.top+(e.clientY-start.current.y)/h*100)));}}} onPointerUp={()=>{if(!start.current)return;start.current=null;if((depth??top)>25){onLower();playSound('air');}setDepth(null);}} onPointerCancel={()=>{start.current=null;setDepth(null);}} onLostPointerCapture={()=>{start.current=null;setDepth(null);}} onClick={()=>{if(enabled&&!onVent)onLower();}}><span className="tissue">{vent?'젖은 휴지':'마른 휴지'}</span></button>
+   <img className="air-cup-art" src={`${import.meta.env.BASE_URL}assets/generated/lab-glass.webp`} alt="" draggable={false}/><button className="cup-drag-handle" aria-label="컵을 아래로 끌어 물속에 넣기" disabled={!enabled||!!onVent} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);start.current={y:e.clientY,top};}} onPointerMove={e=>{if(start.current){const h=e.currentTarget.closest('.air-scene')!.getBoundingClientRect().height;setDepth(Math.max(0,Math.min(CUP_DOWN,start.current.top+(e.clientY-start.current.y)/h*100)));}}} onPointerUp={()=>{if(!start.current)return;start.current=null;if((depth??top)>25){onLower();playSound('air');}setDepth(null);}} onPointerCancel={()=>{start.current=null;setDepth(null);}} onLostPointerCapture={()=>{start.current=null;setDepth(null);}} onClick={()=>{if(enabled&&!onVent)onLower();}}><span className="tissue"><img className="tissue-art" src={`${import.meta.env.BASE_URL}assets/generated/dry-tissue.webp`} alt="" draggable={false}/><span className="sr-only">{vent?'젖은 휴지':'마른 휴지'}</span></span></button>
    <div className="cup-water"/>{show&&!vent&&<span className="air-space"><i aria-hidden="true"/>공기 공간</span>}
    {onVent?<button className={`vent-switch ${vent?'open':''}`} aria-label="컵의 공기 배출구 열기" aria-pressed={vent} onClick={()=>{onVent();playSound('air');}}>{vent?'열림 ✓':'배출구 열기'}</button>:<span className="vent-plug"/>}
    {vent&&<div className="air-bubbles" aria-hidden="true"><i/><i/><i/></div>}

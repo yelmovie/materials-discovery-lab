@@ -158,6 +158,7 @@
   position:absolute;
   inset:-3% -4%;
   width:108%;
+  max-width:none;
   height:106%;
   transform:rotate(180deg);
   z-index:2;
@@ -173,7 +174,7 @@
   box-shadow:inset 6px 0 #ffffff66,0 3px 0 #8baca322;
 }
 .matter-lab .tank-water {
-  top:37%;
+  top:20%;
   border-top:3px solid #55a8be;
   background:linear-gradient(#86cfdfb8,#60b4cda8);
 }
@@ -186,7 +187,7 @@
   border-radius:50%;
 }
 .matter-lab .water-line {
-  top:calc(37% + 5px);
+  top:calc(20% + 5px);
   bottom:auto;
   /* 유리 물통 그림(.water-tank::before, z-index 3)의 오른쪽 벽 안쪽에, 그림 위로 놓는다. */
   right:calc(8% + 2px);
@@ -201,36 +202,33 @@
 .matter-lab .air-cup {
   left:50%;
   transform:translateX(-50%);
-  width:clamp(96px,30cqw,190px);
-  height:40%;
+  width:clamp(100px,27cqw,196px);
+  height:38%;
   min-height:0;
-  border-width:3px;
-  border-color:#6c969735;
-  border-radius:12px 12px 0 0;
-  background:#f5f8ee;
+  border:0;
+  border-radius:30px 30px 10px 10px / 22px 22px 8px 8px;
+  /* 컵 속 공기: 뒤가 살짝 비치는 옅은 물빛이라 흰 휴지가 묻히지 않는다 */
+  background:linear-gradient(#dcebedd9,#eef6f5cc);
   box-shadow:none;
 }
-.matter-lab .air-cup.show-air { background:#ffe3a6; }
+.matter-lab .air-cup.show-air { background:#ffe3a6e6; }
 .matter-lab .cup-drag-handle { min-width:0; min-height:0; background:transparent; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
 .matter-lab .tissue {
-  top:10%;
+  top:8%;
   left:8%;
   right:8%;
   display:grid;
-  place-content:center;
+  place-items:center;
   min-height:0;
-  height:clamp(18px,12cqh,35px);
-  padding:1px 2px;
-  border:1px solid #ada98d;
-  border-radius:3px 5px 3px 4px;
-  background:repeating-linear-gradient(0deg,#fffef5 0 4px,#f2f0e3 4px 5px);
-  box-shadow:1px 2px 0 #7c886d1a;
-  color:#4c6754;
-  font-size:clamp(12px,1.05vw,21px);
-  line-height:1.1;
-  white-space:normal;
+  height:clamp(20px,14cqh,42px);
+  padding:0;
+  border:0;
+  background:none;
+  box-shadow:none;
 }
-.matter-lab .vented .tissue { background:repeating-linear-gradient(0deg,#a9dce4 0 4px,#99cdd8 4px 5px); }
+.matter-lab .tissue-art { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 2px 2px #3d4f4a66); pointer-events:none; }
+/* 젖은 휴지: 같은 그림을 물빛으로 어둡고 납작하게 */
+.matter-lab .vented .tissue-art { filter:sepia(.35) hue-rotate(150deg) saturate(1.6) brightness(.82) drop-shadow(0 1px 1px #2f6f7f55); transform:scaleY(.82); }
 .matter-lab .cup-water { z-index:2; background:linear-gradient(#8acdddba,#64b3cce6); border-top:2px solid #a9e3ec; }
 .matter-lab .air-cup:not(.submerged) .cup-water { border-top-width:0; }
 .matter-lab .air-space {
@@ -246,8 +244,9 @@
 }
 .matter-lab .air-space i { width:7px; height:7px; border-radius:50%; background:#d8a452; border:1px solid #ab7c39; }
 .matter-lab .vent-switch {
-  top:0;
-  bottom:auto;
+  /* 오른쪽 벽의 「물 표면」 글씨와 겹치지 않게 컵 옆 아래쪽에 둔다 */
+  top:auto;
+  bottom:6%;
   left:calc(100% + 8px);
   transform:none;
   width:clamp(76px,25cqw,140px);
@@ -265,7 +264,8 @@
 .matter-lab .air-flow {
   position:absolute;
   z-index:4;
-  inset:16% auto 10% 8%;
+  /* 컵 바로 왼쪽: 위로 빠지는 공기, 아래로 들어오는 물 */
+  inset:36% calc(50% + clamp(100px,27cqw,196px) / 2 + 8px) 24% auto;
   display:flex;
   flex-direction:column;
   justify-content:space-between;
@@ -284,9 +284,11 @@
   .matter-lab .vessel-label { font-size:13px; }
   .matter-lab .vessel-label small { display:none; }
   .matter-lab.solid-lab .lab-metric span,.matter-lab.air-lab:not(.air-highlight) .lab-metric span { display:none; }
-  .matter-lab .tissue { height:18px; font-size:12px; }
+  .matter-lab .tissue { height:20px; }
   .matter-lab .air-space { font-size:12px; }
   .matter-lab .vent-switch { font-size:13px; }
+  /* 납작한 화면: 오른쪽은 배출구 단추 자리라 「물 표면」을 왼쪽 벽으로 */
+  .matter-lab .water-line { right:auto; left:calc(8% + 2px); }
 }
 @container matter (max-height:170px) {
   .matter-lab .lab-instruction { font-size:13px; }
