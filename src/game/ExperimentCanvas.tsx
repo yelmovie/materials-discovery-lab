@@ -1,4 +1,4 @@
-import {useEffect,useRef,useId,type CSSProperties} from 'react';
+import {useEffect,useRef,useId,useState,type CSSProperties} from 'react';
 import Phaser from 'phaser';
 import {materials,sampleColors,shortNames,type Experiment} from '../domain/model';
 import './experiment-stage.css';
@@ -11,11 +11,11 @@ export default function ExperimentCanvas(props:ExperimentProps){
  return <CanvasExperiment {...props}/>;
 }
 
-function SampleExperiment({sample='rubber_soft',experiment='elastic_return',active=false,moving=false,reduced=false}:ExperimentProps){
+function SampleExperiment({sample='rubber_soft',experiment='elastic_return',active=false,moving=false,reduced=false,onAction}:ExperimentProps){
  const m=materials.find(item=>item.id===sample)??materials[0],uid=useId().replace(/:/g,''),color=sampleColors[m.id];
  const mechanical=experiment==='elastic_return'||experiment==='compression_recovery';
  const state=!active?'ready':moving?'running':'observed';
- const instructions={elastic_return:'양쪽에서 당긴 다음 손을 놓아요.',compression_recovery:'같은 힘으로 누른 다음 손을 떼어요.',light_transmission:'시료 뒤의 표시까지 빛이 가는지 살펴봐요.',water_absorption:'같은 크기의 물방울을 떨어뜨려요.'};
+ const instructions={elastic_return:'집게를 잡아 바깥으로 당겼다가 손을 놓아요.',compression_recovery:'같은 힘으로 누른 다음 손을 떼어요.',light_transmission:'시료 뒤의 표시까지 빛이 가는지 살펴봐요.',water_absorption:'같은 크기의 물방울을 떨어뜨려요.'};
  const width=experiment==='elastic_return'&&moving&&m.cushioning?270:200;
  const height=experiment==='compression_recovery'&&moving&&m.cushioning?38:70;
  const sx=300-width/2,sy=153-height/2;
@@ -44,7 +44,7 @@ function SampleExperiment({sample='rubber_soft',experiment='elastic_return',acti
      <rect x="510" y="73" width="50" height="137" rx="9" fill={active&&m.transparent?'#fff8cc':'#e3e8df'} stroke="#91a69a" strokeWidth="3"/>
      <path d="m535 129 6 15 15 1-12 10 4 16-13-9-13 9 4-16-12-10 15-1Z" fill={active&&m.transparent?'#ce9c33':'#a5b3a6'} opacity={active&&!m.transparent?.28:1}/>
     </>}
-    <g className="sim-sample">
+    {experiment==='elastic_return'?<ElasticSample uid={uid} art={m.id==='wood_raw'?`${import.meta.env.BASE_URL}assets/generated/wood-sample.webp`:`${import.meta.env.BASE_URL}assets/generated/materials/${m.id}.webp`} stretchy={!!m.cushioning} transparent={!!m.transparent} idle={!active} moving={moving} reduced={reduced} onPull={onAction&&(()=>onAction(0))}/>:<g className="sim-sample">
      <rect x={sx} y={sy} width={width} height={height} rx="10" fill={`url(#${uid}-sample)`} opacity={m.transparent?.68:1} stroke="#647d77" strokeWidth="3"/>
      <image className="sample-material-art" href={m.id==='wood_raw'?`${import.meta.env.BASE_URL}assets/generated/wood-sample.webp`:`${import.meta.env.BASE_URL}assets/generated/materials/${m.id}.webp`} x={sx-width*.15} y={sy-height*.6} width={width*1.3} height={height*2.2} preserveAspectRatio={m.id==='wood_raw'?'none':'xMidYMid slice'} opacity={m.transparent?.75:1} clipPath={`url(#${uid}-clip)`}/>
      <g clipPath={`url(#${uid}-clip)`} opacity=".35" stroke="#fff" strokeWidth="3">
@@ -53,16 +53,71 @@ function SampleExperiment({sample='rubber_soft',experiment='elastic_return',acti
      {experiment==='water_absorption'&&active&&<>
       {m.waterResistant?<><path d="M300 120c-14 17-18 26 0 26s14-9 0-26Z" fill="#62badd" stroke="#318ab6" strokeWidth="2"/><path d="m294 135 3-5" stroke="white" strokeWidth="3"/></>:<><ellipse cx="300" cy="141" rx="42" ry="16" fill="#695d46" opacity=".54"/><ellipse cx="300" cy="141" rx="56" ry="21" fill="none" stroke="#6c7560" strokeWidth="2" strokeDasharray="4 5"/></>}
      </>}
-    </g>
+    </g>}
     {experiment==='water_absorption'&&<><path d="M293 42h14v31l-7 12-7-12Z" fill="#e9f3ec" stroke="#74988c" strokeWidth="2"/><path d="M289 37h22" stroke="#74988c" strokeWidth="5"/>{!active&&<path d="M300 94c-8 10-10 15 0 15s8-5 0-15Z" fill="#6bb9da"/>}</>}
     {experiment==='compression_recovery'&&<g className="sim-pressure-tool" transform={`translate(0 ${moving?sy-80:0})`}><rect x="271" y="34" width="58" height="43" rx="6" fill="#adc0ba" stroke="#59786b" strokeWidth="3"/><path d="M257 80h86" stroke="#59786b" strokeWidth="7" strokeLinecap="round"/>{moving&&<path d="M300 5v15m-8-8 8 8 8-8" fill="none" stroke="#3d7b66" strokeWidth="4"/>}</g>}
-    {experiment==='elastic_return'&&moving&&<g fill="#4d8271"><path d="M145 141h-36v-10l-22 16 22 16v-10h36Z"/><path d="M455 141h36v-10l22 16-22 16v-10h-36Z"/></g>}
    </svg>
    {experiment==='light_transmission'&&<div className="experiment-position-labels" aria-hidden="true"><span>손전등</span><span>시료</span><span>뒤쪽 표시</span></div>}
    {mechanical&&<div className="experiment-outline-key"><i aria-hidden="true"/>점선은 시험 전 시료의 윤곽이에요.</div>}
   </div>
 
  </figure>;
+}
+
+/** 당기기 시험: 집게를 직접 끌어 당기면 고무가 가운데부터 가늘어지며 늘어나고, 놓으면 출렁이며 제자리로 돌아온다.
+ * 단단한 재료는 거의 늘지 않고 집게만 버틴다. 단추(GestureButton)·자동 재생은 같은 움직임을 재생한다. */
+function ElasticSample({uid,art,stretchy,transparent,idle,moving,reduced,onPull}:{uid:string;art:string;stretchy:boolean;transparent:boolean;idle:boolean;moving:boolean;reduced:boolean;onPull?:()=>void}){
+ const [s,setS]=useState(0),[drag,setDrag]=useState(false);
+ const cur=useRef(0),anim=useRef(0),fromDrag=useRef(false),grab=useRef<{x:number;side:number;scale:number}|null>(null);
+ const set=(v:number)=>{cur.current=v;setS(v);};
+ function spring(from:number){cancelAnimationFrame(anim.current);if(reduced){set(0);return;}const t0=performance.now();
+  const step=(now:number)=>{const t=(now-t0)/1000;if(t>1.2){set(0);return;}set(from*Math.exp(-t/.17)*Math.cos(t*2*Math.PI*3.1));anim.current=requestAnimationFrame(step);};
+  anim.current=requestAnimationFrame(step);}
+ useEffect(()=>()=>cancelAnimationFrame(anim.current),[]);
+ useEffect(()=>{
+  if(fromDrag.current){fromDrag.current=false;return;}
+  if(reduced){set(moving?1:0);return;}
+  if(!moving)return;
+  const t0=performance.now();
+  const step=(now:number)=>{const t=(now-t0)/1000;if(t<.45){const k=t/.45;set(1-(1-k)*(1-k));}else if(t<.75)set(1);else{spring(1);return;}anim.current=requestAnimationFrame(step);};
+  anim.current=requestAnimationFrame(step);
+  return()=>cancelAnimationFrame(anim.current);
+ },[moving,reduced]);
+ const k=stretchy?s:s*.03,cy=153,L=200+150*k,x0=300-L/2,x1=300+L/2,mid=70*(1-.3*k);
+ const edge=(o:number)=>{const y=cy+o,m=cy+o*mid/70;return {y,c:2*m-y};};
+ const top=edge(-35),bot=edge(35);
+ const body=`M${x0} ${top.y}Q300 ${top.c} ${x1} ${top.y}L${x1} ${bot.y}Q300 ${bot.c} ${x0} ${bot.y}Z`;
+ const strained=!stretchy&&(drag?s>.25:moving);
+ function down(side:number){return (e:React.PointerEvent<SVGRectElement>)=>{if(moving||e.button!==0)return;cancelAnimationFrame(anim.current);e.currentTarget.setPointerCapture(e.pointerId);grab.current={x:e.clientX,side,scale:e.currentTarget.ownerSVGElement?.getScreenCTM()?.a||1};setDrag(true);};}
+ function move(e:React.PointerEvent){const g=grab.current;if(!g)return;const pull=Math.max(0,(e.clientX-g.x)/g.scale*g.side);set(Math.min(stretchy?1.1:1,pull/75));}
+ function up(){const g=grab.current;if(!g)return;grab.current=null;setDrag(false);const v=cur.current;
+  if(v>=(stretchy?.6:.4)&&onPull&&!moving){fromDrag.current=true;onPull();}
+  spring(v);}
+ const clamp=(x:number,side:number)=><g className="elastic-clamp" transform={`translate(${x} 0) scale(${side} 1)`}>
+  <rect x="-14" y={cy-46} width="34" height="92" rx="6" fill={`url(#${uid}-metal)`} stroke="#4f6660" strokeWidth="2.5"/>
+  <path d={`M-14 ${cy-36}h34M-14 ${cy+36}h34`} stroke="#3f5751" strokeWidth="2"/>
+  <circle cx="3" cy={cy-27} r="4" fill="#dfe8e4" stroke="#4f6660" strokeWidth="1.5"/><circle cx="3" cy={cy+27} r="4" fill="#dfe8e4" stroke="#4f6660" strokeWidth="1.5"/>
+  <rect x="20" y={cy-10} width="46" height="20" rx="10" fill="#4d8271" stroke="#335f52" strokeWidth="2"/>
+  <path d={`M30 ${cy-4}v8M38 ${cy-4}v8M46 ${cy-4}v8`} stroke="#9cc8b5" strokeWidth="2" strokeLinecap="round"/>
+  {idle&&!drag&&s===0&&<path className="elastic-hint" d={`m76 ${cy-10} 10 10-10 10m12-20 10 10-10 10`} fill="none" stroke="#2f6f5c" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>}
+  <rect className="elastic-grip" x="-22" y={cy-62} width="100" height="124" fill="transparent" onPointerDown={down(side)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up}/>
+ </g>;
+ return <g className={`sim-elastic ${drag?'is-dragging':''} ${strained?'is-straining':''}`}>
+  <defs>
+   <clipPath id={`${uid}-elastic`}><path d={body}/></clipPath>
+   <linearGradient id={`${uid}-metal`} x1="0" y1="0" x2="1" y2="0"><stop stopColor="#c8d4cf"/><stop offset=".45" stopColor="#f3f7f4"/><stop offset="1" stopColor="#97aaa3"/></linearGradient>
+  </defs>
+  <g className="elastic-body">
+   <path d={body} fill={`url(#${uid}-sample)`} opacity={transparent?.68:1}/>
+   <image className="sample-material-art" href={art} x={x0-L*.15} y={cy-35-42} width={L*1.3} height={154} preserveAspectRatio="none" opacity={transparent?.75:1} clipPath={`url(#${uid}-elastic)`}/>
+   {k>0&&<g clipPath={`url(#${uid}-elastic)`}>
+    <path d={body} fill="#fff" opacity={Math.min(.3,.3*k)}/>
+    {[-17,0,17].map(o=>{const e=edge(o);return <path key={o} d={`M${x0+18} ${e.y}Q300 ${e.c} ${x1-18} ${e.y}`} fill="none" stroke="#fff" strokeWidth="1.6" opacity={Math.min(.55,.55*k)}/>;})}
+   </g>}
+   <path d={body} fill="none" stroke="#647d77" strokeWidth="3" strokeLinejoin="round"/>
+  </g>
+  {clamp(x0,-1)}{clamp(x1,1)}
+ </g>;
 }
 
 function LiquidExperiment({volumes,reduced}:{volumes:number[];reduced?:boolean}){

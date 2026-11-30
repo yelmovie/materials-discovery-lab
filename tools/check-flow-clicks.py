@@ -286,6 +286,8 @@ def lab_samples(page, model):
         run = page.locator('.experiment-run-button')
         if run.count() and run.is_visible():
             gesture(page, run)
+        elif page.locator('.sample-simple-run:not([disabled])').count():
+            tap(page.locator('.sample-simple-run'))  # 당기기 시험은 그림 속 집게가 조작이라 떠 있는 단추가 없다
         page.wait_for_selector('.sample-answer-options .choice:not([disabled])', timeout=8000)
         sample = page.locator('.experiment-eyebrow').inner_text().strip()
         exp = names[re.sub(r'^\d+|✓', '', page.locator('.experiment-tabs [aria-pressed=true]').inner_text()).strip()]
