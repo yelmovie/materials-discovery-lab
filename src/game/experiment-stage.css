@@ -122,6 +122,14 @@
 .experiment-stage .sim-elastic.is-dragging .elastic-grip { cursor: grabbing; }
 .experiment-stage .sim-elastic.is-straining { animation: elastic-strain .09s linear infinite; }
 .experiment-stage .elastic-hint { animation: elastic-hint 1.1s ease-in-out infinite; }
+/* 공기주머니: 손잡이 눌림·되튐, 한 번 누를 때마다 부푸는 주머니 */
+.experiment-stage .pump-handle { transition: transform .38s cubic-bezier(.34, 1.56, .64, 1); }
+.experiment-stage .pump-handle.is-dragging { transition: none; }
+.experiment-stage .pump-grip { cursor: grab; touch-action: none; }
+.experiment-stage .pump-hint { animation: pump-hint 1s ease-in-out infinite; }
+.experiment-stage .air-pouch-grow { transform-box: fill-box; transform-origin: 2% 50%; transform: scale(calc(.9 + var(--pouch) * .1), var(--pouch)); animation: pouch-puff .5s .35s cubic-bezier(.34, 1.56, .64, 1) backwards; }
+@keyframes pouch-puff { from { transform: scale(calc(.88 + var(--pouch) * .1), calc(var(--pouch) - .2)); } }
+@keyframes pump-hint { 0%,100% { transform: translateY(0); opacity: .45; } 50% { transform: translateY(6px); opacity: 1; } }
 @keyframes elastic-strain { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-1.2px); } 75% { transform: translateX(1.2px); } }
 @keyframes elastic-hint { 0%,100% { transform: translateX(0); opacity: .45; } 50% { transform: translateX(7px); opacity: 1; } }
 .experiment-stage .liquid-vessels {
@@ -220,11 +228,13 @@
 @media (prefers-reduced-motion: reduce) {
   .experiment-stage .sim-sample rect,
   .experiment-stage .sim-pressure-tool { transition: none; }
-  .experiment-stage :is(.sim-elastic, .elastic-hint) { animation: none; }
+  .experiment-stage :is(.sim-elastic, .elastic-hint, .pump-hint, .air-pouch-grow) { animation: none; }
+  .experiment-stage .pump-handle { transition: none; }
 }
 .experiment-stage.motion-reduced .sim-sample rect,
 .experiment-stage.motion-reduced .sim-pressure-tool { transition: none; }
-.experiment-stage.motion-reduced :is(.sim-elastic, .elastic-hint) { animation: none; }
+.experiment-stage.motion-reduced :is(.sim-elastic, .elastic-hint, .pump-hint, .air-pouch-grow) { animation: none; }
+.experiment-stage.motion-reduced .pump-handle { transition: none; }
 
 /* Generated specimen texture follows the existing scalable observation frame. */
 .sand-observation-art { object-fit: contain; user-select: none; }

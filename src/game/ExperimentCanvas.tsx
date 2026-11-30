@@ -2,12 +2,12 @@ import {useEffect,useRef,useId,useState,type CSSProperties} from 'react';
 import Phaser from 'phaser';
 import {materials,sampleColors,shortNames,type Experiment} from '../domain/model';
 import './experiment-stage.css';
-export interface ExperimentProps {kind:'samples'|'solid'|'liquid'|'air'|'sand'|'bag';sample?:string;experiment?:Experiment;active?:boolean;moving?:boolean;solid?:number;volumes?:number[];airDown?:boolean;vent?:boolean;showAir?:boolean;inflated?:boolean;onAction?:(i:number)=>void;reduced?:boolean}
+export interface ExperimentProps {kind:'samples'|'solid'|'liquid'|'air'|'sand'|'bag';sample?:string;experiment?:Experiment;active?:boolean;moving?:boolean;solid?:number;volumes?:number[];airDown?:boolean;vent?:boolean;showAir?:boolean;inflated?:boolean;pumps?:number;onAction?:(i:number)=>void;reduced?:boolean}
 export default function ExperimentCanvas(props:ExperimentProps){
  if(props.kind==='samples')return <SampleExperiment {...props}/>;
  if(props.kind==='liquid')return <LiquidExperiment volumes={props.volumes??[1000,0,0]} reduced={props.reduced}/>;
  if(props.kind==='sand')return <SandExperiment/>;
- if(props.kind==='bag')return <BagExperiment inflated={!!props.inflated} reduced={props.reduced}/>;
+ if(props.kind==='bag')return <BagExperiment inflated={!!props.inflated} pumps={props.pumps??(props.inflated?3:0)} reduced={props.reduced} onPump={props.onAction&&(()=>props.onAction!(0))}/>;
  return <CanvasExperiment {...props}/>;
 }
 
@@ -149,18 +149,44 @@ function SandExperiment(){
  return <figure className="experiment-canvas experiment-stage sand-simulation"><figcaption className="experiment-stage-heading"><span className="experiment-eyebrow">알갱이 확대 관찰</span><strong>더미와 알갱이 하나를 구분해 봐요.</strong></figcaption><div className="sand-comparison" role="img" aria-label="모래 더미는 작은 고체 알갱이로 이루어져 있어요. 더미의 모습은 달라져도 알갱이 각각은 모양을 유지해요."><div className="sand-view"><img className="sand-observation-art" src={sandAsset} alt="" draggable={false}/><span>모래 더미</span></div><span className="sand-zoom-arrow" aria-hidden="true">→</span><div className="sand-view sand-magnified"><svg viewBox="0 0 240 190" aria-hidden="true"><defs><clipPath id={`${uid}-sand-lens`}><circle cx="113" cy="86" r="66"/></clipPath></defs><circle cx="113" cy="86" r="70" fill="#f6f5ee" stroke="#658c7b" strokeWidth="7"/><g clipPath={`url(#${uid}-sand-lens)`}><image href={sandAsset} x="-410" y="-310" width="1080" height="540" preserveAspectRatio="xMidYMid meet"/></g><path d="m164 137 45 43" stroke="#658c7b" strokeWidth="16" strokeLinecap="round"/></svg><span>모양을 유지하는 알갱이</span></div></div></figure>;
 }
 
-function BagExperiment({inflated,reduced}:{inflated:boolean;reduced?:boolean}){
- const assetBase=`${import.meta.env.BASE_URL}assets/generated/`;
+/** 공기주머니: 그림 속 펌프 손잡이를 끝까지 눌러 내리면 공기 방울이 관을 지나 주머니가 한 단계씩 부푼다.
+ * 손잡이는 끌어 내려도 되고 톡 눌러도 된다(톡 누르면 한 번 끝까지 눌렸다 올라온다). 옆 패널 단추·자동 재생도 같은 손잡이 움직임을 보여 준다. */
+function BagExperiment({inflated,pumps,reduced,onPump}:{inflated:boolean;pumps:number;reduced?:boolean;onPump?:()=>void}){
+ const assetBase=`${import.meta.env.BASE_URL}assets/generated/`,uid=useId().replace(/:/g,'');
+ const [travel,setTravel]=useState(0),[drag,setDrag]=useState(false);
+ const grab=useRef<{y:number;scale:number;counted:boolean}|null>(null),mine=useRef(false),last=useRef(pumps),timer=useRef(0);
+ const canPump=!!onPump&&pumps<3;
+ function stroke(){clearTimeout(timer.current);setTravel(1);timer.current=window.setTimeout(()=>setTravel(0),reduced?120:200);}
+ function count(){if(!canPump)return;mine.current=true;onPump!();}
+ useEffect(()=>()=>clearTimeout(timer.current),[]);
+ // SMIL begin="0s"는 문서 시작 기준이라, 새로 그린 공기 방울은 직접 출발시킨다.
+ const puff=useRef<SVGGElement>(null);
+ useEffect(()=>{puff.current?.querySelectorAll('circle').forEach(c=>c.querySelectorAll<SVGAnimationElement>('animate,animateMotion').forEach(a=>a.beginElementAt(Number(c.dataset.delay))));},[pumps]);
+ // 패널 단추·자동 재생으로 늘어난 횟수도 손잡이가 한 번 눌렸다 올라오게 한다.
+ useEffect(()=>{if(pumps>last.current&&!mine.current)stroke();mine.current=false;last.current=pumps;},[pumps]);
+ function down(e:React.PointerEvent<SVGRectElement>){if(!canPump||e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);grab.current={y:e.clientY,scale:e.currentTarget.ownerSVGElement?.getScreenCTM()?.d||1,counted:false};setDrag(true);setTravel(.12);}
+ function move(e:React.PointerEvent){const g=grab.current;if(!g)return;const t=Math.max(.12,Math.min(1,(e.clientY-g.y)/g.scale/30));setTravel(t);if(t>=.9&&!g.counted){g.counted=true;count();}}
+ function up(){const g=grab.current;if(!g)return;grab.current=null;setDrag(false);if(!g.counted){count();stroke();}else setTravel(0);}
+ const size=[0,.5,.75,1][Math.min(3,pumps)];
  return <figure className={`experiment-canvas experiment-stage bag-simulation ${reduced?'motion-reduced':''}`}>
-  <figcaption className="experiment-stage-heading"><span className="experiment-eyebrow">공기주머니 관찰</span><strong>{inflated?'공기를 넣기 전과 주머니의 모습을 비교해요.':'펌프로 주머니에 공기를 넣어 봐요.'}</strong></figcaption>
-  <div className="experiment-scene" role="img" aria-label={inflated?'호스로 연결된 주머니의 위아래가 벌어져 둥글게 부풀었어요.':'펌프와 연결된 주머니의 위아래가 붙어 납작해요.'}>
+  <figcaption className="experiment-stage-heading"><span className="experiment-eyebrow">공기주머니 관찰</span><strong>{inflated?'공기를 넣기 전과 주머니의 모습을 비교해요.':'펌프 손잡이를 꾹 눌러 주머니에 공기를 넣어 봐요.'}</strong></figcaption>
+  <div className="experiment-scene" role="img" aria-label={inflated?'호스로 연결된 주머니의 위아래가 벌어져 둥글게 부풀었어요.':pumps>0?'펌프를 누를 때마다 공기가 관을 지나 주머니가 조금씩 부풀어요.':'펌프와 연결된 주머니의 위아래가 붙어 납작해요.'}>
    <svg viewBox="0 0 600 260" aria-hidden="true">
+    <defs>
+     <clipPath id={`${uid}-rod`}><rect x="40" y="0" width="130" height="82"/></clipPath>
+     <clipPath id={`${uid}-barrel`}><rect x="40" y="80" width="130" height="180"/></clipPath>
+    </defs>
     <ellipse cx="335" cy="232" rx="210" ry="10" fill="#758a72" opacity=".1"/>
     <path d="M132 198H170Q187 198 187 164V150Q187 135 207 135H236" fill="none" stroke="#648b7c" strokeWidth="10" strokeLinecap="round"/>
     <path d="M132 196H170Q185 196 185 164V150Q185 133 207 133H236" fill="none" stroke="#b5d9cc" strokeWidth="3" strokeLinecap="round"/>
-    <image href={`${assetBase}air-pump.webp`} x="60" y="22" width="88" height="210" preserveAspectRatio="none"/>
-    <image className="air-pouch-art" href={`${assetBase}${inflated?'air-pouch-inflated':'air-pouch-flat'}.webp`} x="225" y={inflated?58:111} width="320" height={inflated?150:48} preserveAspectRatio="none"/>
+    <g clipPath={`url(#${uid}-rod)`}><image className={`pump-handle ${drag?'is-dragging':''}`} href={`${assetBase}air-pump.webp`} x="60" y="22" width="88" height="210" preserveAspectRatio="none" style={{transform:`translateY(${travel*30}px)`}}/></g>
+    <image href={`${assetBase}air-pump.webp`} x="60" y="22" width="88" height="210" preserveAspectRatio="none" clipPath={`url(#${uid}-barrel)`}/>
+    {pumps>0&&!reduced&&<g key={pumps} ref={puff} className="pump-puff">{[0,.12,.24].map(d=><circle key={d} data-delay={d} r={d?4:5.5} fill="#effcff" stroke="#5aa9c4" strokeWidth="1.5" opacity="0"><animateMotion dur=".55s" begin="indefinite" fill="freeze" path="M132 197H170Q186 197 186 164V150Q186 134 207 134H236"/><animate attributeName="opacity" dur=".55s" begin="indefinite" values="0;1;1;0" fill="freeze"/></circle>)}</g>}
+    {pumps===0?<image className="air-pouch-art" href={`${assetBase}air-pouch-flat.webp`} x="225" y="111" width="320" height="48" preserveAspectRatio="none"/>
+     :<image key={pumps} className="air-pouch-art air-pouch-grow" href={`${assetBase}air-pouch-inflated.webp`} x="225" y="58" width="320" height="150" preserveAspectRatio="none" style={{'--pouch':size} as CSSProperties}/>}
     {inflated&&<path d="M179 156v-15q0-14 16-14h15m-7-7 8 7-8 7" fill="none" stroke="#397e6d" strokeWidth="3" strokeLinecap="round"/>}
+    {canPump&&!drag&&travel===0&&<path className="pump-hint" d="M104 -2v12m-8-7 8 8 8-8" fill="none" stroke="#2f6f5c" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>}
+    {canPump&&<rect className="pump-grip" x="52" y="4" width="104" height="236" fill="transparent" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={()=>{grab.current=null;setDrag(false);setTravel(0);}}/>}
    </svg>
    <div className="experiment-position-labels" aria-hidden="true"><span>손펌프</span><span>연결관</span><span>공기주머니</span></div>
   </div>
