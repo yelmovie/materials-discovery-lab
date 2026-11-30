@@ -1,0 +1,37 @@
+/* 2026-11-30 활동 2 점선 우산: 그림 자체가 재료를 놓는 자리 */
+.umbrella-blueprint { position:relative; display:grid; place-items:center; min-width:0; min-height:0; height:100%; margin:0; padding:6px; border-radius:20px; background:radial-gradient(ellipse at 50% 42%,rgba(255,253,244,.94),rgba(238,244,230,.86) 75%); border:1px solid rgba(201,184,135,.5); box-shadow:0 8px 22px rgba(40,58,40,.12); }
+.umbrella-blueprint svg { width:100%; height:100%; max-height:100%; overflow:visible; }
+.ub-zone { cursor:pointer; outline:none; }
+.ub-zone.is-filled { cursor:default; }
+.ub-part { pointer-events:none; }
+.ub-hit { fill:transparent; stroke:transparent; stroke-width:4; pointer-events:all; transition:fill .2s, stroke .2s; }
+.ub-dash { fill:rgba(255,255,255,.45); stroke:#5c827d; stroke-width:3; stroke-dasharray:9 7; stroke-linejoin:round; stroke-linecap:round; }
+.ub-dash-thin { fill:none; stroke-width:2.5; }
+.ub-dash-thick { fill:none; stroke-width:4; }
+.ub-part.is-awaiting .ub-dash { stroke:#c98d22; animation:ub-march 1s linear infinite; }
+.ub-zone.drop-target .ub-hit, .ub-zone:focus-visible .ub-hit { fill:rgba(255,236,170,.55); stroke:#d89a2b; stroke-dasharray:none; }
+.ub-zone.drop-target .ub-hit { stroke-width:4; }
+.ub-part.is-miss, .ub-zone.is-miss .ub-tag { animation:ub-shake .42s ease-in-out; }
+.ub-part.is-miss .ub-dash { stroke:#c0602a; }
+.ub-part.is-filled > * { animation:ub-fill .55s cubic-bezier(.34,1.56,.64,1); transform-box:fill-box; transform-origin:center; }
+.ub-tag { pointer-events:none; }
+.ub-tag rect { fill:rgba(255,254,246,.96); stroke:#5c827d; stroke-width:1.5; }
+.ub-tag text { font-size:15px; font-weight:800; fill:#214c50; }
+.ub-zone.is-awaiting .ub-tag rect, .ub-zone.drop-target .ub-tag rect { fill:#fff4c9; stroke:#d89a2b; }
+.ub-zone.is-miss .ub-tag rect { fill:#fff0e3; stroke:#c0602a; }
+.ub-zone.is-filled .ub-tag rect { fill:#e8f4e2; stroke:#4f8a5f; }
+.ub-rain path { fill:#69bde0; stroke:#3d93bd; stroke-width:1; opacity:0; animation:ub-rain 1.5s ease-in 3 both; }
+.ub-done { position:absolute; top:10px; left:50%; transform:translateX(-50%); padding:4px 14px; border-radius:999px; background:#e8f4e2; border:1px solid #4f8a5f; color:#1f5a3a; font-weight:800; }
+@keyframes ub-march { to { stroke-dashoffset:-32; } }
+@keyframes ub-shake { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-6px); } 75% { transform:translateX(6px); } }
+@keyframes ub-fill { from { transform:scale(.86); opacity:.2; } }
+@keyframes ub-rain { 0% { opacity:0; transform:translate(0,0); } 12% { opacity:1; } 55% { opacity:1; transform:translate(0,var(--hit)); } 100% { opacity:0; transform:translate(var(--dx),calc(var(--hit) + 90px)); } }
+@media (prefers-reduced-motion:reduce) { .ub-part, .ub-part *, .ub-zone *, .ub-rain path { animation:none!important; } .ub-rain path { opacity:.8; } }
+html[data-reduced=true] :is(.ub-part, .ub-part *, .ub-zone *, .ub-rain path) { animation:none!important; }
+/* 그림과 재료 카드를 나란히: 그림이 곧 놓는 자리라 아래 칸 줄은 없다 */
+.app .live-activity .umbrella-assembly { grid-row:1/-1; grid-column:1/-1; display:flex; min-width:0; min-height:0; height:100%; }
+.app .live-activity .umbrella-assembly .drag-board { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(190px,.8fr); grid-template-rows:minmax(0,1fr); gap:12px; width:100%; min-height:0; }
+.app .live-activity .umbrella-assembly .manipulation-instruction { display:none; }
+.app .live-activity .umbrella-assembly .umbrella-blueprint { grid-column:1; grid-row:1; }
+.app .live-activity .umbrella-assembly .drag-tokens { grid-column:2; grid-row:1; align-self:center; }
+@media (max-width:620px) { .app .live-activity .umbrella-assembly .drag-board { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; } .app .live-activity .umbrella-assembly .drag-tokens { grid-column:1; grid-row:2; grid-template-columns:repeat(3,minmax(0,1fr)); } }

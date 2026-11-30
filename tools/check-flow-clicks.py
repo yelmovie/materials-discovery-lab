@@ -167,7 +167,7 @@ def main():
             to_next(page, 'S02')
             for mat, slot in [('천', 'canopy'), ('금속', 'frame'), ('나무', 'handle')]:
                 src = page.locator('.drag-token', has_text=mat).first.bounding_box()
-                dst = page.locator(f'.object-marker[data-drop-slot="{slot}"]').first.bounding_box()
+                dst = page.locator(f'[data-drop-slot="{slot}"]').first.bounding_box()
                 page.mouse.move(src['x'] + src['width'] / 2, src['y'] + src['height'] / 2); page.mouse.down()
                 for i in range(1, 11):
                     page.mouse.move(src['x'] + (dst['x'] + dst['width'] / 2 - src['x']) * i / 10, src['y'] + (dst['y'] + dst['height'] / 2 - src['y']) * i / 10); page.wait_for_timeout(20)
