@@ -18,8 +18,28 @@ describe('progress and evidence',()=>{
   s=reduceSave(s,{type:'challenge',id:'S02-a',answer:challengesFor('S02')[0].answer});expect(s.challengeResults).toEqual([]);
   s=reduceSave(s,{type:'challenge',id:first.id,answer:first.answer});expect(canComplete(s,'S01')).toBe(false);
   s=reduceSave(s,{type:'challenge',id:second.id,answer:['body:metal','eraser:rubber','band:wood']});expect(s.challengeResults).toHaveLength(1);
-  s=reduceSave(s,{type:'challenge',id:second.id,answer:second.answer});expect(canComplete(s,'S01')).toBe(true);
   s=reduceSave(s,{type:'challenge',id:second.id,answer:second.answer});expect(s.challengeResults).toHaveLength(2);
+  s=reduceSave(s,{type:'challenge',id:second.id,answer:second.answer});expect(s.challengeResults).toHaveLength(2);
+  // 2026-11-30 새 적용 문항: 부품 고르기(S01-d) → 근거 성질 고르기(S01-e). 건너뛰기·오답은 기록되지 않는다.
+  expect(canComplete(s,'S01')).toBe(false);
+  s=reduceSave(s,{type:'challenge',id:'S01-e',answer:['bend']});expect(s.challengeResults).toHaveLength(2);
+  s=reduceSave(s,{type:'challenge',id:'S01-d',answer:['bar']});expect(s.challengeResults).toHaveLength(2);
+  s=reduceSave(s,{type:'challenge',id:'S01-d',answer:['blade']});expect(canComplete(s,'S01')).toBe(false);
+  s=reduceSave(s,{type:'challenge',id:'S01-e',answer:['color']});expect(s.challengeResults).toHaveLength(3);
+  s=reduceSave(s,{type:'challenge',id:'S01-e',answer:['bend']});expect(canComplete(s,'S01')).toBe(true);
+  expect(decodeSave(JSON.stringify(s)).challengeResults).toEqual(s.challengeResults);
+ });
+ it('keeps material names out of the unfamiliar-object task and narrows the pencil wording to this example',()=>{
+  const [a,c,d,e]=challengesFor('S01');
+  expect([a.prompt,c.prompt].every(text=>text.includes('이 예시 연필'))).toBe(true);
+  expect(a.options.map(o=>o.id)).toEqual(['parts','color','name']);expect(a.answer).toEqual(['parts']);
+  for(const text of [d.prompt,e.prompt,...d.options.map(o=>o.label),...e.options.map(o=>o.label)])expect(text).not.toMatch(/금속|나무|고무|플라스틱|유리(?!창|에)|천|쇠|비닐|흑연/);
+  expect(d.options).toHaveLength(2);expect(e.answer).toHaveLength(1);
+  // The reason step names the part picked in the step before it.
+  expect(e.prompt).toContain(d.options.find(o=>o.id===d.answer[0])!.label.split(':')[0]);
+  // A learner who finished S01 before this task keeps the finished activity and the earlier answers.
+  const old=reduceSave(freshSave(),{type:'navigate',route:'S01'});old.completedScreens=['S01'];old.checkpoints.inspected=['canopy','frame','handle'];old.challengeResults=[a,c].map(x=>({id:x.id,answer:[...x.answer]}));
+  const restored=decodeSave(JSON.stringify(old));expect(restored.completedScreens).toEqual(['S01']);expect(restored.challengeResults).toHaveLength(2);expect(canAccess(restored,'S02')).toBe(true);
  });
  it('blocks later screens and forged URL progression',()=>{let s=freshSave();for(const route of ['S02','S05','S09','S10'] as const){expect(canAccess(s,route)).toBe(false);s=reduceSave(s,{type:'navigate',route});expect(s.lastRoute).toBe('home');}expect(canAccess(s,'S01')).toBe(true);});
  it('keeps final panels off ordinary activities, including after reload',()=>{

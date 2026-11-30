@@ -26,7 +26,7 @@ const PART_ART:Record<string,Record<string,(typeof PENCIL_PARTS)[number]>>={
 };
 
 function PencilHero(){
- return <div className="challenge-hero challenge-pencil" role="img" aria-label="지우개 달린 나무 연필">
+ return <div className="challenge-hero challenge-pencil" role="img" aria-label="예시 연필: 뾰족한 심, 긴 몸통, 띠, 끝의 지우개">
   <div className="challenge-pencil-parts">
    {PENCIL_PARTS.map(part=><img key={part.id} src={part.src} alt="" draggable={false}
     style={{width:part.basis,transform:`translateX(${part.join})`,zIndex:part.z??1}}/>)}
@@ -66,7 +66,7 @@ export function ChallengePanel({screen,onControlsChange}:{screen:Screen;onContro
  const instruction=!current?'':current.mode==='choice'?'알맞은 설명 하나를 골라요.':current.mode==='multi'?`맞는 설명 ${current.answer.length}개를 골라요.`:current.mode==='sequence'?'먼저 할 일부터 차례로 눌러요. 다시 누르면 뺄 수 있어요.':'카드를 끌어 놓거나, 카드와 칸을 차례로 눌러요.';
  const awaitingWrapUp=!!celebrate&&done.length===list.length;
  useLayoutEffect(()=>{onControlsChange?.({label:celebrate?(awaitingWrapUp?'적용 의뢰 마무리':'다음 의뢰로'):'답 고르기',enabled:!!celebrate,action:celebrate?advance:()=>{},cue:instruction,awaitingWrapUp});},[current?.id,celebrate,awaitingWrapUp,onControlsChange,instruction]);
- if(!current)return <section className="transfer-workspace transfer-complete"><MissionBurst/><h2>두 의뢰를 해결했어요!</h2></section>;
+ if(!current)return <section className="transfer-workspace transfer-complete"><MissionBurst/><h2>{list.length===2?'두 의뢰를':'의뢰를 모두'} 해결했어요!</h2></section>;
  const questArt=`/assets/generated/quests/quest-${Math.ceil(Number(screen.slice(1))/2)}.webp`;
  const pencilHero=current.id==='S01-a';
  const hero=current.mode==='classify'||pencilHero?undefined:HERO_ART[current.id]??questArt;
