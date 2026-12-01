@@ -6,6 +6,7 @@ import {useGame} from '../state/GameContext';
 import {parts,partNames,umbrellaRoles,shortNames,materials,experimentNames,requiredLinks,canComplete,canCompleteInvestigation,designReady,linkedCorrectly,currentResults,testNames,tests,comparableAir,evaluateTest,sampleColors,type Part,type Screen,type UmbrellaPart,type Test} from '../domain/model';
 import {ChallengePanel,type ChallengeControls} from '../components/ChallengePanel';
 import {challengesFor} from '../domain/challenges';
+import {prePredictions,preKey} from '../domain/prePredictions';
 import {Companion} from '../components/Companion';
 import {GestureButton,type Gesture} from '../components/GestureButton';
 import {DragBoard} from '../components/DragBoard';
@@ -45,10 +46,13 @@ function ActivityInner({screen,onFinish,onConcept,onNavigate,onMessage,back}:Act
  const [sampleView,setSampleView]=useState<'3d'|'2d'>(()=>screen==='S03'&&!back?firstSampleView(save.settings.reducedMotion,demo,canCompleteInvestigation(save,'S03')):'2d'),[runFailed,setRunFailed]=useState(false);
  function chooseSampleView(next:'3d'|'2d',failed=false){setSampleView(next);if(failed){setRunFailed(true);onMessage('3D 시험 길을 열지 못해서 기존 방식으로 이어 가요.');}else try{sessionStorage.setItem(RUN_VIEW_KEY,next);}catch{/* the choice just lasts for this visit */}}
  const runStage=screen==='S03'&&sampleView==='3d';
+ // L1: a guess before the lab where the stage had none, then "my guess → what I saw" in the footer once the lab is done.
+ const pre=prePredictions[screen],guess=pre&&save.predictions[preKey(screen)],guessFirst=!!pre&&!guess&&!baseReady&&!demo&&!back&&!save.completedScreens.includes(screen);
+ const recap=pre&&guess?`내 예상 ‘${pre.options.find(([v])=>v===guess)?.[1]??''}’ → 해 보니 ${pre.seen}`:'';
  const hasMaker=makerOrders.some(o=>o.screen===screen);
  const done=save.challengeResults.filter(r=>r.id.startsWith(screen+'-')).length,total=challengesFor(screen).length;
  const makerDone=!!save.deliveries?.[screen],offersMaker=hasMaker&&!makerDone&&view==='lab'&&baseReady&&!ready;
- const canFinish=ready&&!(screen==='S06'&&view==='challenge'&&challengeControls?.awaitingWrapUp);
+ const canFinish=ready&&!(view==='challenge'&&(screen==='S06'&&challengeControls?.awaitingWrapUp||challengeControls?.replaying));
  const nextLabel=view==='build'?(makerDone?'새 의뢰 풀기':'제작 건너뛰기'):canFinish?'개념 보고 '+(screen==='S10'?'제작소 복구':Number(screen.slice(1))%2===0?'연구 기록 받기':'다음 활동'):offersMaker?'주문 제작 시작':view==='challenge'?challengeControls?.label??'의뢰를 살펴봐':baseReady?'새 의뢰 풀기':'탐구 진행 중';
  const returning=!!back&&view==='lab'&&baseReady;
  const nextDisabled=!returning&&(!baseReady||(view==='challenge'&&!canFinish&&!challengeControls?.enabled));
@@ -60,11 +64,11 @@ function ActivityInner({screen,onFinish,onConcept,onNavigate,onMessage,back}:Act
   ?(makerCue.text?makerCue:{text:'재료를 고르고 그림 아래 자리에 끼워 봐.',focus:'재료'})
   :view==='challenge'&&!canFinish&&!challengeControls?.enabled
    ?{text:challengeControls?.cue||'의뢰를 읽고 네 생각을 골라요.'}
-   :returning&&instruction.text?instruction:baseReady?{text:''}:instruction.text?instruction:{text:guidance(save,screen)[0]};
+   :returning&&instruction.text?instruction:baseReady?{text:view==='lab'?recap:''}:instruction.text?instruction:{text:guidance(save,screen)[0]};
  function continueActivity(){if(returning){back.go();return;}if(view==='build')setView('challenge');else if(canFinish)onFinish();else if(offersMaker)setView('build');else if(view==='challenge')challengeControls?.action();else setView('challenge');}
  return <GuideContext.Provider value={setInstruction}>
   <div className="activity-toolbar"><nav className="learning-rail" aria-label="활동 순서"><button aria-label="1 직접 탐구" aria-current={view==='lab'?'step':undefined} onClick={()=>setView('lab')}><b>1</b><span className="rail-label">탐구 {baseReady?'✓':''}</span></button>{hasMaker&&<><span aria-hidden="true">→</span><button aria-label={`2 주문 제작${makerDone?' 완료':''}`} disabled={!baseReady} aria-current={view==='build'?'step':undefined} onClick={()=>setView('build')}><b>2</b><span className="rail-label">주문 제작 {makerDone?'✓':''}</span></button></>}<span aria-hidden="true">→</span><button aria-label={`${hasMaker?3:2} 새 의뢰 ${done}/${total}`} disabled={!baseReady} aria-current={view==='challenge'?'step':undefined} onClick={()=>setView('challenge')}><b>{hasMaker?3:2}</b><span className="rail-label">새 의뢰 {done===total?'✓':''}</span></button><span aria-hidden="true">→</span><button aria-label={`${hasMaker?4:3} ${CONCEPT_SECONDS}초 개념 보기`} disabled={demo?!baseReady:!ready} onClick={onConcept}><b>{hasMaker?4:3}</b><span className="rail-label">개념 보기</span></button></nav>{screen==='S03'&&view==='lab'&&!runStage&&!runFailed&&canDraw3d()&&<button type="button" className="run-view-switch" onClick={()=>chooseSampleView('3d')}>3D 시험 길로 하기</button>}{demo&&view==='lab'&&!runStage&&<PlaybackButton/>}</div>
-  {view==='build'&&baseReady?<MakerMission screen={screen} onGuide={reportMaker}/>:view==='challenge'&&baseReady?<ChallengePanel screen={screen} onControlsChange={setChallengeControls}/>:<Suspense fallback={<div className="loading">실험 도구를 준비하고 있어…</div>}>
+  {view==='build'&&baseReady?<MakerMission screen={screen} onGuide={reportMaker}/>:view==='challenge'&&baseReady?<ChallengePanel screen={screen} onControlsChange={setChallengeControls}/>:guessFirst?<PreGuess screen={screen}/>:<Suspense fallback={<div className="loading">실험 도구를 준비하고 있어…</div>}>
    {screen==='S01'||screen==='S02'?<Umbrella screen={screen} onMessage={onMessage}/>:screen==='S03'?(runStage?<SampleRun onClassic={failed=>chooseSampleView('2d',failed)}/>:<Samples detour={!!back}/>):screen==='S04'?<Assignments onMessage={onMessage}/>:screen==='S05'?<Solid/>:screen==='S06'?<Liquid prediction={<Prediction id="S06"/>} onNext={baseReady?continueActivity:undefined}/>:screen==='S07'||screen==='S08'?<Air screen={screen}/>:<Invent screen={screen} onNavigate={onNavigate}/>}
   </Suspense>}
   <footer className={`activity-footer${liquidLab?' liquid-lab-footer':''}`}><Companion key={screen} screen={screen}/><span id={guideId} className="next-step" role="status"><GuideText {...cue}/></span>{!liquidLab&&<button className={`primary ${view==='build'&&!makerDone||returning&&back.quiet?'optional-action':''}`} hidden={nextDisabled} aria-describedby={guideId} data-next-action={(!nextDisabled&&(view==='build'?makerDone:!(returning&&back.quiet)))||undefined} data-cta={(!nextDisabled&&nextLabel==='새 의뢰 풀기')||undefined} disabled={nextDisabled} onClick={continueActivity}>{returning?back.label:nextLabel} <span aria-hidden="true">→</span></button>}</footer>
@@ -93,6 +97,11 @@ function SampleRun({onClassic}:{onClassic:(failed?:boolean)=>void}){
  useActivityGuide(cue.text,cue.focus);
  const report=useCallback((text:string,focus?:string)=>setCue({text,focus}),[]);
  return <div className="activity-grid samples-stage run-stage-grid"><SampleRunStage onGuide={report} onClassic={onClassic}/></div>;
+}
+function PreGuess({screen}:{screen:Screen}){
+ const {dispatch}=useGame();const q=prePredictions[screen]!;
+ useActivityGuide('해 보기 전에 내 예상을 먼저 골라요.','내 예상');
+ return <div className="activity-grid pre-guess-stage"><section className="tool-panel prediction-inline pre-guess" data-next-action="true" aria-labelledby="pre-guess-title"><p className="pre-guess-kicker">해 보기 전에 예상해 봐요</p><h3 id="pre-guess-title">{q.question}</h3><div className="stack">{q.options.map(([value,label])=><Choice key={value} selected={false} onClick={()=>dispatch({type:'prediction',key:preKey(screen),value})}>{label}</Choice>)}</div><p className="pre-guess-note">맞히지 않아도 괜찮아요. 직접 해 보고 견주어 봐요.</p></section></div>;
 }
 const predictionText={S05:{question:'다른 용기에 넣으면 나무토막의 모양은?',options:[['same','모양과 크기가 그대로일 것 같아'],['change','용기에 맞춰 달라질 것 같아']]},S06:{question:'다른 용기로 옮기면 물의 모양과 양은?',options:[['same','모양은 달라지고 양은 같을 것 같아'],['change','모양과 양이 모두 달라질 것 같아']]}} as const;
 function Prediction({id}:{id:'S05'|'S06'}){
