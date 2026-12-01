@@ -205,6 +205,8 @@ export default function App(){
  const npcDialoguePilot=modal==='mission'||modal==='reward';
  // A placed design part still lacks a record: the sample lab is a side trip for it even after a reload.
  const designPending=canAccess(save,'S09')&&!!missingDesignEvidence(save);
+ // Once the sample lab is open for a missing record, the way back stays until it is used (also after a reload in the middle of the trip).
+ useEffect(()=>{if(route==='S03'&&designPending)setReturnToDesign(true);},[route,designPending]);
  const activityHeading=screen?<div className="activity-heading"><div><span className="stage-badge">{stage?.name}</span><span className="activity-number">활동 {screen.id.slice(1)} / 10</span><h1 tabIndex={-1}>{phase==='activity'?screen.title:{report:'연구 보고',core:'코어 재가동',ending:'공방 복구',certificate:'연구원 인증서'}[phase]}</h1></div></div>:null;
  const demoToolbar=demo&&screen?<div className="demo-toolbar"><nav className="demo-step-pad" aria-label="교사용 활동 넘기기"><button aria-label="이전 활동" disabled={demoIndex<=0} onClick={()=>demoGo(demoIndex-1)}><Icon name="back"/></button><span><b>{demoIndex+1}</b> / {demoSteps.length}<small>← → 키로 넘겨요</small></span><button aria-label="다음 활동" disabled={demoIndex>=demoSteps.length-1} onClick={()=>demoGo(demoIndex+1)}><Icon name="back"/></button></nav>
  <button className="primary demo-next-stage" aria-label={(stage?.id??0)<5?`다음 스테이지 · ${stages[stage?.id??0].name}`:'다음 단계로'} disabled={demoIndex>=demoSteps.length-1} onClick={demoNextStage}>{(stage?.id??0)<5?'다음 공방':'다음 단계'} <Icon name="next"/></button></div>:null;

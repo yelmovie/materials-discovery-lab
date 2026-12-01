@@ -43,3 +43,25 @@
 | 26 | 소리 | 맞음·기록·납품·완료가 모두 같은 `success` 한 가지다. | G | 하 | 단계 완료와 납품에 다른 소리를 붙인다(CC0 라이브러리). | 고침. 관찰 기록 `record`, 납품 `deliver`, 나무토막 `knock`, 쇠구슬 `clink`(공통 CC0 라이브러리). 3번째 함께 풀기는 `hint` 소리. |
 
 어제(2026-11-30) 손본 곳 확인: S01-d·e 창 닦개(그림·문항 통과, 메달 겹침만 14번), S02 점선 우산(조작 통과, 이름표만 5번), S05-a 구슬(통과, 낱말만 16번), S06 물 나르기(통과, ✓ 표시만 4번).
+
+## 3. 무엇을 바꿨나
+
+| 묶음 | 내용 | 코드 |
+|---|---|---|
+| 틀렸을 때의 도움 | 의뢰 22문항에 2번째 단서를 쓰고, 틀린 횟수에 따라 1번째 다시 볼 곳 → 2번째 비교 단서(틀린 선택만 되돌림) → 3번째부터 절반 함께 풀기. 벌점·실패 화면은 없다. | `src/domain/challenges.ts`(`hint2`, `helpFor`), `src/components/ChallengePanel.tsx` |
+| 맞음 표시 | 틀린 선택에는 초록 ✓ 대신 주황 ↻. 놓은 카드·끼운 부품은 채점 전까지 ✓를 달지 않는다. | `src/screens/activity-kit.tsx`(`Choice wrong`), `DragBoard.tsx`(`check`), `MakerMission.tsx` |
+| S07 탐구 | 마른 휴지 확인 → 예상 고르기 → 컵 넣기 → 본 것 고르기 → 본 것만 적은 기록. 까닭은 S07-a에서 찾는다. | `src/screens/Activities.tsx`(`Air`), `MatterLab.tsx`(`hold`) |
+| S09 ↔ S03, S10 ↔ S09 | 설계에 모자란 기록을 찾아 시험실이 그 시험·재료로 열리고, 아래 단추가 「설계로 돌아가기」/「시험하러 돌아가기」가 된다. | `src/domain/model.ts`(`missingDesignEvidence`), `src/App.tsx`(`back`), `PropertyActivities.tsx`(`Samples detour`) |
+| 답이 적힌 글 | S02 자리 이름(덮개·우산살·손잡이), S02-c 보기 이름, S06 돋보기 이름표, S01-c·S02-a 첫 힌트, S06 백분율, 「설계 n판」. | `model.ts`(`umbrellaRoles`), `challenges.ts`, `ExperimentCanvas.tsx`, `LiquidActivities.tsx`, `FinalPanels.tsx` |
+| 주문 제작 | 의뢰 한 줄을 작업대 위에, 「수건 천」, 겹친 글자와 떠 있던 표시 정리, 빗방울 그림. | `MakerMission.tsx`, `src/domain/maker.ts`, `src/activity-polish.css` |
+| 화면 | S05 나무토막 확대, 「의뢰 완료!」 메달 자리, 늦게 나온 힌트 스크롤, 연필 그림 카드 확대. | `src/activity-polish.css`(새 파일, 맨 뒤에 불러온다) |
+| 버그 | 펌프 그림의 React 목록 키가 겹쳐 콘솔 오류가 나던 것. | `ExperimentCanvas.tsx` |
+
+저장 형식은 그대로다(새 키 없음). S07의 예상과 「본 것」은 화면 상태로만 두고, 기록은 전과 같은 `checkpoints.closed`다. 이미 S07을 마친 저장은 기록 카드부터 보인다.
+
+## 4. 새 에셋과 출처
+
+- 그림 12조각(GPT 이미지 6장): `public/assets/generated/cards/balloon·bottle·ice·stone-water·raincoat·bicycle·water-height·fair-drop·cup-tissue·raindrop·rainstreak·rainsplash.webp`. 원본·프롬프트 `references/generated/cards-20261201/`, 자르기 `node scripts/prepare-picture-cards.mjs cards-20261201`. S06-b 문제 옆 그림은 기존 `sand-observation.webp`를 썼다.
+- 효과음 4개(공통 CC0 라이브러리 `_shared/sfx-library-20261117`, 이름만 바꿔 복사): `audio/record·deliver·knock·clink.mp3`. 라이브러리에 맞는 소리가 있어 ElevenLabs·Suno 생성은 하지 않았다.
+- 다시 만든 음성: 없음. 음성이 붙은 대사 154줄은 글자를 바꾸지 않았다(바꾼 문자열을 `voiceLines.ts`의 키와 대조해 0건 확인).
+- 출처 기록: `public/assets/CREDITS.md`(「2026-12-01 세부 활동 그림」, 「활동 효과음 4종」), `docs/RIGHTS-LEDGER-20261121.md`(맨 아래 「세부 활동 그림·효과음 추가」).
