@@ -20,7 +20,7 @@ export function MarbleLab({reduced,onDone}:{reduced:boolean;onDone:()=>void}){
  function locate(e:React.PointerEvent){const b=scene.current!.getBoundingClientRect();return {x:Math.max(4,Math.min(96,(e.clientX-b.left)/b.width*100)),y:Math.max(4,Math.min(92,(e.clientY-b.top)/b.height*100))};}
  function drop(){
   if(moved)return;from.current=ball.current?.getBoundingClientRect()??null;setMoved(true);setPicked(false);setDrag(null);
-  timers.current.push(setTimeout(()=>playSound('drop'),reduced?0:430),setTimeout(()=>{setSettled(true);onDone();},reduced?350:1300));
+  timers.current.push(setTimeout(()=>playSound('clink'),reduced?0:430),setTimeout(()=>{setSettled(true);onDone();},reduced?350:1300));
  }
  function reset(){clear();from.current=null;dragged.current=false;setMoved(false);setSettled(false);setPicked(false);}
  // FLIP: 놓은 자리(또는 컵)에서 그릇 바닥까지 날아올라 떨어진 뒤 또르르 굴러 자리 잡는다.

@@ -1,0 +1,19 @@
+# 그림 카드 원본 (2026-12-01, 세부 활동 고도화)
+
+- 도구: Codex CLI 기본 이미지 도구(GPT 이미지), 전역 스킬 `gpt-imagegen`(`gpt-image.sh`), ChatGPT 로그인. 공통 잠금 `gpt-image`로 한 장씩 만들었다(스크립트 `.tmp/activity-polish-20261201/gen.sh`).
+- 참고 그림(-i): `references/generated/cards-20261121/materials3.png`(같은 그림체).
+- `node scripts/prepare-picture-cards.mjs cards-20261201`로 투명한 틈을 따라 자르거나(여러 물건), 투명 여백만 잘라(장면 한 장) `public/assets/generated/cards/`에 webp로 냈다.
+- 글자는 그림에 넣지 않았다. 이름과 설명은 앱이 그린다.
+
+| 원본 | 나온 파일 | 쓰는 곳 | 프롬프트(뒤에 공통 문장이 붙는다) |
+|---|---|---|---|
+| `air4.png` | balloon · bottle · ice · stone-water | S07-c 「공기가 있다는 증거」 보기 그림 | Four separate objects in one horizontal row with wide empty gaps between them, each drawn at a similar size: (1) a round red party balloon fully inflated with a tied knot and short string, (2) an empty clear plastic PET water bottle with its blue cap screwed on tightly, standing upright, clearly empty inside, (3) a clear ice cube melting in a small puddle of water, (4) a short clear drinking glass filled with water with a grey pebble resting at the bottom. |
+| `coat-bike.png` | raincoat · bicycle | S09-c 「비옷 재료 고르기」 문제 옆 그림, S10-c 「자전거 설계 살펴보기」 제목 옆 그림 | Two separate objects in one horizontal row with a wide empty gap between them: (1) a child's bright yellow hooded raincoat hanging open-front on a wooden hanger, small water droplets beading on its smooth surface, (2) a simple child's bicycle seen from the side, with a sturdy teal metal frame, two black rubber tires, and a round front headlamp with a clear glass cover mounted on the handlebar. |
+| `water-height.png` | water-height | S06-a 「물높이의 함정」 문제 옆 그림 | One picture of two glass containers standing side by side on nothing: on the left a wide low round glass bowl holding blue water with a low water level, on the right a tall narrow glass cylinder holding the same blue water with a much higher water level. Both containers are clear glass with visible water surfaces. No arrows. |
+| `fair-drop.png` | fair-drop | S03-a 「공정하게 비교하기」 문제 옆 그림 | One picture of a fair comparison experiment: two identical small glass droppers held straight above two small flat square sample tiles placed side by side, the left tile is raw light-brown wood with visible grain, the right tile is glossy yellow opaque plastic. Each dropper releases one identical blue water drop. On the wood tile a darker wet soaked spot spreads, on the plastic tile a round water bead sits on top. |
+| `cup-tissue.png` | cup-tissue | S07-a·S07-c·S08-a 문제 옆 그림(물속에 거꾸로 넣은 컵과 마른 휴지) | One picture of a science experiment seen from the side: a rectangular clear glass water tank filled with light blue water, and a clear glass cup turned upside down pushed straight down under the water. A crumpled white tissue is stuck inside the closed top of the upside-down cup and stays dry. The upper part of the inside of the cup is empty (no water), only a little water has entered at the cup's open mouth at the bottom. |
+| `raindrops.png` | raindrop · rainstreak · rainsplash | S02 주문 제작 「비 오는 날의 작은 지붕」의 비·새는 물·고인 물(전에는 점선 막대) | Three separate small blue raindrops in one horizontal row with wide gaps: a teardrop-shaped falling raindrop, a slightly longer falling raindrop streak, and a small splash crown where a drop hits a surface. Glossy light-blue water with a white highlight. |
+
+공통 문장: "Same soft painted children's storybook game art style as the reference image, clean dark-brown outlines, gentle highlights. Plain fully transparent background, no shadow on the ground, no text, no letters, no labels, no numbers."
+
+내용 확인(2026-12-01, 직접 열어 봄): 풍선은 부풀어 있고, 페트병은 뚜껑이 닫힌 빈 병, 얼음은 녹아 물이 고임, 돌은 물컵 바닥에 가라앉음. 넓은 그릇은 물높이가 낮고 길쭉한 컵은 높음. 나무에는 젖은 자리, 플라스틱에는 물방울. 거꾸로 선 컵의 위쪽에 마른 휴지가 있고 물은 입구 쪽에만 조금 들어옴. 여섯 장 모두 투명 배경이고 글자가 없다. `fair-drop`과 `raindrops`는 Codex가 처음에 저장할 수 없다며 만들지 않아 같은 명령을 한 번 더 실행했다.

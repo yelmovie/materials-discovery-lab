@@ -18,3 +18,10 @@
 .matter-lab.solid-lab .wood-block.in-glass svg { filter: saturate(1.05) brightness(.99); }
 /* S01-a: 연필 그림 카드를 키운다. */
 .app .live-activity .transfer-workspace.has-hero > .challenge-pencil { width: clamp(220px, 34vw, 520px); }
+/* S02 주문 제작: 빗방울 그림이 시험 중에 떨어진다. */
+.maker-rain { transform-box: fill-box; }
+.is-testing .maker-rain { animation: maker-fall .68s linear infinite; }
+.is-testing .maker-rain.drip { animation-duration: .9s; }
+@keyframes maker-fall { from { transform: translateY(-14px); opacity: .2; } 25% { opacity: 1; } to { transform: translateY(22px); opacity: .85; } }
+html[data-reduced=true] .is-testing .maker-rain { animation: none; }
+@media (prefers-reduced-motion: reduce) { .is-testing .maker-rain { animation: none; } }

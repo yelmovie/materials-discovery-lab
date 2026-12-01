@@ -56,7 +56,7 @@ function Bench({order,onGuide}:{order:MakerOrder;onGuide?:Guide}){
  function run(){if(!ready||selected||running||pending.current)return;pending.current=true;setLookingAt(null);setAttempts(n=>n+1);setPhase('running');playSound('experiment');}
  function deliver(){
   if(delivered||!canDeliver||selected||phase!=='result'||!pass)return;
-  dispatch({type:'deliver',screen:order.screen,parts,attempts});setDelivered(true);playSound('success');
+  dispatch({type:'deliver',screen:order.screen,parts,attempts});setDelivered(true);playSound('deliver');
  }
  const resultDetails=<div className="maker-result-list">{results.map(r=><p key={r.id} className={r.pass?'pass':'fix'}><b>{order.slots.find(s=>s.id===r.id)!.label}</b><span>{r.feedback}</span></p>)}</div>;
  return <section className="maker-mission" data-screen={order.screen} aria-label="주문 제작 작업대">
@@ -88,6 +88,8 @@ function Bench({order,onGuide}:{order:MakerOrder;onGuide?:Guide}){
  </section>;
 }
 
+// 지붕 위로 떨어지는 빗줄기 자리(viewBox 500×260).
+const RAIN:[number,number][]=[[155,2],[219,-6],[284,4],[349,-2],[187,30],[252,22],[317,34],[381,26]];
 type Rect=[number,number,number,number];
 // 그림(viewBox 500×260) 속 부품 자리: 끼울 곳을 그림에서 바로 누르거나 재료를 끌어다 놓는다. tag는 자리 이름표 위치.
 const HOTSPOTS:Record<string,Record<string,{rects:Rect[];tag:[number,number];hit?:Rect}>>={
@@ -122,7 +124,10 @@ function Apparatus({order,parts,active,phase}:{order:MakerOrder;parts:Record<str
      :<path d={roof} fill={art('roof')?'url(#maker-tex-roof)':color('roof')}/>}
     <path d={roof} fill="none" stroke="#54706b" strokeWidth="5" strokeLinejoin="round"/>
    </g>
-   {active&&<><path className="maker-flow-line" d="M155 5 V80 M219 0 V58 M284 0 V60 M349 5 V83" stroke="#458cb5" strokeWidth="5" strokeLinecap="round" strokeDasharray="11 15"/>{leaks?<><path className="maker-flow-line" d="M215 121 V219 M285 121 V219" stroke="#4faed8" strokeWidth="6" strokeDasharray="8 17"/><ellipse cx="250" cy="224" rx="54" ry="6" fill="#65badb" opacity=".7"/></>:<path className="maker-flow-line" d="M112 122 V195 M389 122 V195" stroke="#4faed8" strokeWidth="5" strokeDasharray="8 17"/>}</>}
+   {/* 2026-12-01: 비·새는 물·흘러내린 물을 빗방울 그림으로 그린다(전에는 점선 막대였다). */}
+   {active&&<>{RAIN.map(([x,y],i)=><image key={i} className="maker-rain" style={{animationDelay:`${-(i%4)*.17}s`}} href="/assets/generated/cards/rainstreak.webp" x={x-5} y={y} width="10" height="36"/>)}
+    {(leaks?[[215,128],[285,150],[215,176],[285,196]]:[[112,126],[389,140],[112,166],[389,180]]).map(([x,y],i)=><image key={`d${i}`} className="maker-rain drip" style={{animationDelay:`${-i*.2}s`}} href="/assets/generated/cards/raindrop.webp" x={x-6} y={y} width="12" height="18"/>)}
+    {leaks&&<image href="/assets/generated/cards/rainsplash.webp" x="205" y="196" width="90" height="32" preserveAspectRatio="xMidYMax meet"/>}</>}
   </svg>;
  }
  if(order.screen==='S06'){

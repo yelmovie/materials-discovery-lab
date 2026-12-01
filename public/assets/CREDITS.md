@@ -66,6 +66,7 @@
 - 2026-11-12 유리 용기, 나무토막, 손펌프, 공기주머니의 팽창 전후 그림 5개를 OpenAI 기본 이미지 생성 도구로 새로 제작했어. 원본은 외장 SSD의 `references/generated/science-20261112`에 보존했고 투명 여백을 정리한 WebP를 게임에 적용했어. 생성 프롬프트·크기·사용 화면·변환 기록은 `generated/manifest.json`에 있어. 물높이, 공기 이동, 재료 판정과 글자는 코드가 표현해.
 - 2026-11-21 S01 「연필의 재료 찾기」의 연필 분해도 한 장을 Codex 기본 이미지 도구(GPT 이미지, 유료 요금제)로 새로 만들어 흑연심·나무 몸통·금속 띠·고무 지우개 네 조각(`generated/pencil/*.webp`)으로 잘랐어(같은 날 흑연심을 넣어 한 번 더 생성). 프롬프트와 원본은 `references/generated/pencil-20261121/`, 자르기는 `scripts/prepare-pencil-parts.mjs`. 조각 이름과 재료 칸 글자는 코드가 그려.
 - 2026-11-21 그림 카드: Codex 기본 이미지 도구(GPT 이미지, 유료 요금제)로 재료·부품·물건 그림 5장과 3D 시험 길의 단단이 1장을 새로 만들어 잘라 썼어(`generated/cards/*.webp`, `run-stage/dandani-cheer.webp`). 프롬프트와 원본은 `references/generated/cards-20261121/`, 자르기는 `scripts/prepare-picture-cards.mjs`. 카드 이름 글자는 코드가 그려.
+- 2026-12-01 세부 활동 그림: Codex 기본 이미지 도구(GPT 이미지)로 그림 6장을 새로 만들어 12조각으로 잘라 썼어(`generated/cards/balloon·bottle·ice·stone-water·raincoat·bicycle·water-height·fair-drop·cup-tissue·raindrop·rainstreak·rainsplash.webp`). 의뢰 문제 옆 그림(S03-a, S06-a, S07-a·c, S08-a, S09-c, S10-c), S07-c 보기 그림, S02 주문 제작의 빗방울에 써. 프롬프트와 원본은 `references/generated/cards-20261201/`, 자르기는 `scripts/prepare-picture-cards.mjs cards-20261201`. 글자는 코드가 그려.
 - 성취기준별 목표, 관찰할 증거, 새 상황 문제, 과학 표현의 범위와 출처를 `docs/screen-spec.json`의 화면별 `learning`에 연결했어. 실제 교사 검토 상태는 별도 항목으로 보존했어.
 
 - 사용자 제공 샘플과 기존 기획을 참고했어. 샘플 화면을 학생의 조작 가능한 UI처럼 배경에 그대로 붙이지 않았어.
@@ -250,6 +251,19 @@ THE SOFTWARE.
 | audio/open-shine.mp3 | 위 소리 0.12초 뒤 작은 종소리 | sfx/twinkle-03.mp3 | Fantasy_ui_Button_2 · ZenithInfinitiveStudios | https://freesound.org/people/ZenithInfinitiveStudios/sounds/376746 |
 
 발자국은 재생할 때마다 속도를 ±6% 안에서 바꾼다(파일은 그대로). 음소거·효과음 크기·탭 숨김을 따르고, 인물 목소리가 나오는 동안에는 절반 크기로 난다.
+
+## 활동 효과음 4종 · 2026-12-01
+
+`_shared/sfx-library-20261117`(과학34 공통 효과음 라이브러리)에서 이름만 바꿔 `audio/`에 복사했다(추가 가공 없음). 모두 라이브러리 `manifest.json`에 원본 페이지 CC0 재확인(2026-11-17)이 기록된 파일이다(라이선스: https://creativecommons.org/publicdomain/zero/1.0/).
+
+| 배포 파일 | 쓰임 | 라이브러리 파일 | 원본 제목 · 만든 사람 | 출처 |
+|---|---|---|---|---|
+| audio/record.mp3 | 관찰한 것이 기록될 때(S01 부품, S03 시료, S04 재료 결정, S07·S08 컵) | sfx/correct-01.mp3 | confirmation_001 · Kenney (Interface Sounds 1.0) | https://kenney.nl/assets/interface-sounds |
+| audio/deliver.mp3 | 주문 제작품을 주민에게 전달할 때 | sfx/reward-02.mp3 | Fantasy_ui_Button_6 · ZenithInfinitiveStudios | https://freesound.org/people/ZenithInfinitiveStudios/sounds/376748 |
+| audio/knock.mp3 | S05 나무토막을 용기에 놓을 때 | sfx/wood-knock-01.mp3 | Wood knock · Raclure | https://freesound.org/people/Raclure/sounds/405549 |
+| audio/clink.mp3 | S05-a 쇠구슬이 넓은 그릇에 닿을 때 | sfx/glass-clink-01.mp3 | glass; clink; cheers · viwright2112 | https://freesound.org/people/viwright2112/sounds/630377 |
+
+의뢰를 세 번째 틀려 함께 풀 때는 기존 `hint` 소리를 쓴다. 음소거·효과음 크기·탭 숨김을 따르고, 한 번에 하나만 나는 UI 소리 줄에 든다.
 
 ### 인증서 테두리 · 2026-11-22
 

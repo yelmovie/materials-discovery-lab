@@ -33,7 +33,7 @@ export function Samples({detour=false}:{detour?:boolean}){
  function continueComparing(){if(advanceExperiment){const next=requiredComparisons[advanceExperiment].find(m=>!save.observations.some(o=>o.id===observationId(advanceExperiment,m)));choose(advanceExperiment,next??requiredComparisons[advanceExperiment][0]);}else choose(experiment,nextSample??requiredComparisons[experiment].find(m=>m!==sample)??sample);}
  // After a correct record the next sample is set up by itself; the student still starts each test.
  useEffect(()=>{if(!(recorded&&phase==='observed'&&feedback&&hasNext))return;const t=setTimeout(continueComparing,save.settings.reducedMotion?700:1600);return()=>clearTimeout(t);},[recorded,phase,feedback,hasNext]);
- function pick(o:string){if(recorded)return;setAnswer(o);if(o===result){dispatch({type:'observe',experiment,sampleId:sample,answer:o});setFeedback('관찰 기록 완료!');playSound('success');}else{setFeedback(`「다시 실험 보기」로 ${lookFor}${hasBatchim(lookFor)?'을':'를'} 한 번 더 보고 비교해요.`);playSound('retry');}}
+ function pick(o:string){if(recorded)return;setAnswer(o);if(o===result){dispatch({type:'observe',experiment,sampleId:sample,answer:o});setFeedback('관찰 기록 완료!');playSound('record');}else{setFeedback(`「다시 실험 보기」로 ${lookFor}${hasBatchim(lookFor)?'을':'를'} 한 번 더 보고 비교해요.`);playSound('retry');}}
  const lookFor={elastic_return:'당긴 뒤의 모양',light_transmission:'뒤쪽 표시',water_absorption:'물방울',compression_recovery:'누른 뒤의 모양'}[experiment];
  const allDone=experiments.every(e=>requiredComparisons[e].every(m=>save.observations.some(o=>o.id===observationId(e,m))));
  const wanted=need&&experiment===need.experiment&&sample===need.sampleId?`설계에 쓸 「${shortNames[need.sampleId]}」의 「${experimentNames[need.experiment]}」 기록이 없어요. `:'';
@@ -67,7 +67,7 @@ export function Assignments({onMessage}:{onMessage:(s:string)=>void}){
   const m=materials.find(m=>m.id===sample)!,needed=part==='window'?'transparent':'cushioning',fits=part==='window'?m.transparent:m.cushioning;
   if(fits&&value===needed){
    dispatch({type:'assignment',part,sampleId:sample,property:value,observationId:evidence.id});
-   onMessage(partNames[part]+' 재료와 성질을 확인했어요!');playSound('success');
+   onMessage(partNames[part]+' 재료와 성질을 확인했어요!');playSound('record');
    const other=part==='window'?'bumper':'window';
    if(!done.includes(other)){setPart(other);setSample(placed[other]??'');setProperty('');}
    setFeedback('');setRetryMaterial(false);

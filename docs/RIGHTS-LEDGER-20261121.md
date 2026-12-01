@@ -144,3 +144,10 @@
 | 파일 | 수 | 도구·제작 기록 | 날짜·원본·프롬프트 | 확인 상태 |
 |---|---|---|---|---|
 | `public/assets/map-play/*.webp` (메달 6, 배지·반짝이·길 구슬·빛 6, 능력 버튼 6, 능력 줄 틀 1, 능력 소품 10, 앨범 책 1, 완성 장식·리본 2) | 32 | Codex 기본 이미지 도구(GPT 이미지)로 만든 투명 시트 8장을 `scripts/prepare-map-play.mjs`로 잘라 webp로 변환. 참고 그림은 이 게임의 지도 캡처와 기존 스프라이트, 지도 시안. 글자는 그림에 넣지 않고 앱에서 표시 | 2026-11-30, 원본 시트 `references/generated/map-play-20261130/*.png`, 프롬프트 `references/generated/map-play-20261130/PROMPTS-09.sh`. 시트마다 생성 1회(물 소품 시트만 배경이 뿌옇게 나와 1회 다시 생성) | 지도·능력 줄·앨범 화면에서 투명 배경과 잘림 확인. 새 효과음·음성 없음(기존 효과음 재사용) |
+
+## 세부 활동 그림·효과음 추가 · 2026-12-01
+
+| 파일 | 수 | 도구·제작 기록 | 날짜·원본·프롬프트 | 확인 상태 |
+|---|---|---|---|---|
+| `public/assets/generated/cards/balloon·bottle·ice·stone-water·raincoat·bicycle·water-height·fair-drop·cup-tissue·raindrop·rainstreak·rainsplash.webp` (의뢰 문제 옆 그림 5, 보기 그림 4, 빗방울 3) | 12 | Codex CLI 기본 이미지 도구(GPT 이미지, `gpt-imagegen`)로 만든 투명 그림 6장을 `scripts/prepare-picture-cards.mjs cards-20261201`로 잘라 씀. 참고 그림 `references/generated/cards-20261121/materials3.png` | 2026-12-01. 원본 6장과 프롬프트 전문 `references/generated/cards-20261201/`(`PROMPT.md`) | Codex(GPT 이미지) 로그인 계정으로 생성. 요금제는 이 세션에서 조회하지 못해 이전 기록(유료 요금제, 사용자 확인 2026-11-21)과 같은 계정이라는 것만 적는다 |
+| `public/assets/audio/record·deliver·knock·clink.mp3` (관찰 기록, 주문 납품, 나무토막 놓기, 쇠구슬 놓기) | 4 | 과학34 공통 효과음 라이브러리 `_shared/sfx-library-20261117`에서 이름만 바꿔 복사(가공 없음): `sfx/correct-01.mp3`(confirmation_001 · Kenney Interface Sounds), `sfx/reward-02.mp3`(Fantasy_ui_Button_6 · ZenithInfinitiveStudios, freesound 376748), `sfx/wood-knock-01.mp3`(Wood knock · Raclure, freesound 405549), `sfx/glass-clink-01.mp3`(glass; clink; cheers · viwright2112, freesound 630377) | 2026-12-01 적용, 라이브러리 2026-11-17. sha256 앞 12자리: record `287d54966793`, deliver `87b0717f6b98`, knock `f4ab95bd628e`, clink `f944a78aec4c` | CC0 1.0(라이브러리 `manifest.json`에 원본 페이지 재확인 2026-11-17 기록). ElevenLabs·Suno 생성은 쓰지 않음 |

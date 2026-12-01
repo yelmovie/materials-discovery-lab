@@ -1,5 +1,7 @@
 import {voiceOff as voiceSwitchOff,type Settings} from '../domain/model';
-export type Sound='select'|'drop'|'success'|'hint'|'experiment'|'pour'|'air'|'retry'|MapSound|CardSound|OpenSound;
+export type Sound='select'|'drop'|'success'|'hint'|'experiment'|'pour'|'air'|'retry'|LabSound|MapSound|CardSound|OpenSound;
+// Activity cues added 2026-12-01 (CC0, same library): an observation goes into the record, an order is handed over, a wood block lands in a glass, a steel marble lands in a glass bowl.
+export type LabSound='record'|'deliver'|'knock'|'clink';
 // Map villain cues (CC0, see assets/CREDITS.md): swing, three material hits, exit, entrance, bump and the all-clear jingle.
 export type MapSound='map-swing'|'map-hit-1'|'map-hit-2'|'map-hit-3'|'map-exit'|'map-appear'|'map-bump'|'map-victory';
 // Achievement card cues (CC0, same library): fly in, reveal (the rarest cards use the longer jingle), land in the slot, full set.
@@ -7,7 +9,7 @@ export type CardSound='card-whoosh'|'card-reveal'|'card-epic'|'card-slot'|'card-
 // A workshop comes back on the map (CC0, same library): a soft latch, then a small bell.
 export type OpenSound='open-door'|'open-shine';
 // Levels bring the library files near the Kenney UI sounds; the entrance stays soft.
-const levels:Partial<Record<Sound,number>>={'map-hit-2':.85,'map-exit':.8,'map-appear':.55,'map-bump':.6,'map-victory':.75,'card-epic':.8,'card-complete':.75,'open-door':.9,'open-shine':.8};
+const levels:Partial<Record<Sound,number>>={record:.85,deliver:.8,knock:.9,'map-hit-2':.85,'map-exit':.8,'map-appear':.55,'map-bump':.6,'map-victory':.75,'card-epic':.8,'card-complete':.75,'open-door':.9,'open-shine':.8};
 let context:AudioContext|null=null,started=false;
 // Why the music is ducked: one name tag per voice player or clip ('line', 'dialogue', 'story', 'ending', 'clip').
 // It comes back only when every tag is gone, so a voice that ends never lifts the music under another one that is still speaking.
