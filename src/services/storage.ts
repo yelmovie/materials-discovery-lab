@@ -3,6 +3,7 @@ import {mapEncounterIds} from '../domain/model';
 import {validDelivery,cleanDraft} from '../domain/maker';
 import {activityToResume, canAccess, canFinalize, freshSave, materials, experiments, screens, parts, tests, resultFor, observationId, LEGACY_RESULTS, type Save, type Design, type Observation, type TestResult} from '../domain/model';
 import {challenges,correctChallenge,retiredChallengeIds} from '../domain/challenges';
+import {cleanAchievement} from '../domain/achievement';
 export const SAVE_KEY='material-workshop-mission.student.v1';
 export const RECOVERY_KEY=`${SAVE_KEY}.recovery`;
 export interface StorageLike {getItem(key:string):string|null;setItem(key:string,value:string):void;removeItem(key:string):void}
@@ -51,6 +52,8 @@ export function decodeSave(raw:string):Save {
  assert(array(s.completionArchive));for(const r of s.completionArchive){assert(object(r)&&typeof r.id==='string'&&typeof r.name==='string'&&typeof r.date==='string'&&array(r.evidence)&&r.evidence.length===5&&r.evidence.every(e=>e.origin==='student'));validateDesign(r.design,s.observations);validateTests(r.tests);}
  s.restoration=Object.fromEntries(Object.entries(object(s.restoration)?s.restoration:{}).filter(([k,v])=>/^[0-4]$/.test(k)&&Number.isInteger(v)&&v>=0&&v<=3&&s.evidence.some(e=>e.id===`E0${Number(k)+1}`)));
  s.mapHits=normalizeMapHits(s.mapHits,mapEncounterIds.filter((_,i)=>i===5?s.coreComplete:s.evidence.some(e=>e.id===`E0${i+1}`)));
+ // Added 2026-12-01 (S3). Older saves have no record: read as empty, never invented.
+ s.achievement=cleanAchievement(s.achievement,s.challengeResults.map(r=>r.id));
  // Copy only the known fields. Unknown fields never round-trip into student storage.
  const clean=Object.fromEntries(Object.keys(fresh).map(k=>[k,s[k as keyof Save]])) as unknown as Save;
  if(!canFinalize(clean)||clean.reportedRevision!==clean.design.revision)clean.coreComplete=false;
@@ -74,7 +77,7 @@ export function salvageSave(raw:string):Save|null{
  const keep=(k:string,v:unknown)=>{const before=s[k];s[k]=v;if(!ok())s[k]=before;};
  const keepItems=(k:string)=>{const v=p[k];if(!array(v))return;const out:unknown[]=[];s[k]=out;for(const item of v){out.push(item);if(!ok())out.pop();}};
  if(object(p.settings)){const settings={...(s.settings as object)} as Record<string,unknown>;s.settings=settings;for(const [k,v] of Object.entries(p.settings)){const before=settings[k];settings[k]=v;if(!ok())settings[k]=before;}}
- for(const k of ['name','predictions','initialPredictions','deliveries','makerDrafts'])if(k in p)keep(k,p[k]);
+ for(const k of ['name','predictions','initialPredictions','deliveries','makerDrafts','achievement'])if(k in p)keep(k,p[k]);
  if(object(p.checkpoints)){const c={...(s.checkpoints as object)} as Record<string,unknown>;s.checkpoints=c;for(const [k,v] of Object.entries(p.checkpoints)){if(!(k in c))continue;const before=c[k];c[k]=v;if(!ok())c[k]=before;}}
  for(const k of ['completedScreens','observations','evidence','challengeResults'])keepItems(k);
  if('design' in p)keep('design',p.design);

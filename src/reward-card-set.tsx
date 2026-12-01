@@ -5,6 +5,8 @@ import {createRewardCards,type RewardCards} from './reward-cards.js';
 import {worldDestinations} from './domain/worldMap';
 import {playSound,mediaQuiet,soundPlaying} from './services/audio';
 import {lineBusy} from './services/lineVoice';
+import {recordHtml,printRecord} from './achievement-record';
+import type {Save} from './domain/model';
 
 // One achievement card per map villain, in map order. The core's last villain is the bonus sixth card.
 const titles=['물체와 재료 감정사','재료 성질 시험왕','고체 액체 구별왕','숨은 공기 추적 탐정','맞춤 재료 발명왕','물질 공방 전설 영웅'];
@@ -25,10 +27,14 @@ function rewardCards(){
   sound:name=>{if(name==='complete')celebratedAt=Date.now();playSound(`card-${name}`);},
   // An inert root pauses the map: WorldCanvas and the villains both treat it like an open dialog.
   inertRoot:appRoot,
+  // 나의 성취 기록 under the cards (S4) and its one-page teacher print (S5).
+  albumExtra:()=>record?recordHtml(record):'',
+  albumAction:name=>{if(name==='print-record'&&record)printRecord(record);},
  });
 }
 
 type Hits=Record<string,number>;
+let record:Pick<Save,'completedScreens'|'achievement'>|undefined;
 // Cards on their way to a slot stay empty in the header until they land.
 const flying=new Set<number>();
 /** Only saved villain defeats (three hits) own cards. Workshop completion lights the building separately. */
@@ -50,8 +56,9 @@ export const rewardCardDue=(now=Date.now())=>due.size>0||[...held.values()].some
 const EXIT=760,EXIT_CALM=520,POLL=120,CLEAR=360,PATIENCE=8000,BUBBLE=2750;
 
 /** The slot strip before the sound button. The shared module draws and fills it; React only hosts it. */
-export function RewardCardSlots({hits}:{hits:Hits}){
+export function RewardCardSlots({hits,progress}:{hits:Hits;progress?:Pick<Save,'completedScreens'|'achievement'>}){
  const host=useRef<HTMLSpanElement>(null);
+ record=progress;
  useEffect(()=>{if(host.current)host.current.innerHTML=rewardCards().slotsHtml(shown(hits));},[hits]);
  return <span ref={host} className="reward-card-slots"/>;
 }

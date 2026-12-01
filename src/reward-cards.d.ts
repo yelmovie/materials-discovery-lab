@@ -9,6 +9,9 @@ export interface RewardCardsConfig {
   emblem?: string;
   sound?: (name: RewardSound) => void;
   inertRoot?: () => HTMLElement | null;
+  /** Extra HTML under the album's card row; buttons inside carry data-album-action="<name>". */
+  albumExtra?: () => string;
+  albumAction?: (name: string) => void;
 }
 export interface RewardCards {
   slotsHtml(owned: readonly boolean[]): string;

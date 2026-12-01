@@ -1,0 +1,36 @@
+/* 나의 성취 기록: card album strip + one-page teacher sheet (score-120-20261201). */
+.rc-layer .ar-record { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: #fffaf0; color: #244841; text-align: left; }
+.rc-layer .ar-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.rc-layer .ar-head h3 { margin: 0; font-size: 20px; font-weight: 900; }
+.rc-layer .ar-print { margin-left: auto; min-height: 48px; padding: 0 16px; border: 2px solid #267b6b; border-radius: 12px; background: #fff; color: #165e51; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.rc-layer .ar-print:focus-visible { outline: 3px solid #f4cf72; outline-offset: 2px; }
+.rc-layer .ar-record ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rc-layer .ar-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 4px 8px; border-radius: 10px; background: #fff; }
+.rc-layer .ar-row img { width: 44px; height: 44px; object-fit: contain; }
+.rc-layer .ar-goal { font-size: 16px; line-height: 1.35; word-break: keep-all; }
+.rc-layer .ar-level { font-size: 17px; font-weight: 900; white-space: nowrap; }
+.rc-layer .ar-row small { font-size: 14px; color: #4b625c; white-space: nowrap; }
+.rc-layer .ar-row.is-solo .ar-level { color: #8a5a00; }
+.rc-layer .ar-row.is-helped .ar-level, .rc-layer .ar-row.is-done .ar-level { color: #165e51; }
+.rc-layer .ar-row.is-trying .ar-level { color: #4b625c; }
+.rc-layer .ar-row.is-trying img { opacity: .75; }
+@media (max-height: 560px) {
+  .rc-layer .ar-record { margin-top: 8px; padding: 8px 10px; }
+  .rc-layer .ar-goal { font-size: 14px; }
+  .rc-layer .ar-row small { display: none; }
+}
+.achievement-sheet { display: none; }
+@media print {
+  html[data-print-sheet] body > :not(.achievement-sheet) { display: none !important; }
+  html[data-print-sheet], html[data-print-sheet] body { width: auto !important; height: auto !important; overflow: visible !important; background: #fff !important; }
+  html[data-print-sheet] .achievement-sheet, html[data-print-sheet] .achievement-sheet * { visibility: visible !important; }
+  html[data-print-sheet] .achievement-sheet { display: block; position: absolute; left: 0; top: 0; width: 297mm; height: 210mm; box-sizing: border-box; padding: 14mm 16mm; color: #111; background: #fff; font-family: 'NanumSquareNeo', sans-serif; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .achievement-sheet h1 { margin: 0 0 3mm; font-size: 22pt; }
+  .achievement-sheet p { margin: 0 0 4mm; font-size: 11pt; line-height: 1.45; }
+  .achievement-sheet table { width: 100%; border-collapse: collapse; font-size: 12pt; }
+  .achievement-sheet th, .achievement-sheet td { border: 1px solid #777; padding: 3mm; text-align: left; vertical-align: middle; word-break: keep-all; }
+  .achievement-sheet thead th { background: #eef4f1; }
+  .achievement-sheet td img { width: 9mm; height: 9mm; object-fit: contain; vertical-align: middle; margin-right: 2mm; }
+  .achievement-sheet .as-rule { margin-top: 5mm; font-size: 10pt; color: #333; }
+  .achievement-sheet .as-name span { display: inline-block; width: 30mm; border-bottom: 1px solid #333; margin: 0 2mm; }
+}

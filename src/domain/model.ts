@@ -1,3 +1,5 @@
+import type {Achievement} from './achievement';
+import {validPrePrediction} from './prePredictions';
 import {validDelivery,cleanDraft} from './maker';
 import spec from '../../docs/screen-spec.json';
 import {challenges,challengesFor,correctChallenge} from './challenges';
@@ -52,11 +54,13 @@ export interface Save {
  makerDrafts:Record<string,Record<string,string>>;
  mapHits:Record<string,number>;restoration:Record<string,number>;completedScreens:Screen[];observations:Observation[];evidence:Evidence[];
  challengeResults:{id:string;answer:string[]}[];
+ // Tries and help step per request, written once when it is first solved (S3). Older saves have none.
+ achievement:Achievement;
  checkpoints:{assignmentMaterials?:Partial<Record<'window'|'bumper',string>>;inspected:UmbrellaPart[];matched:UmbrellaPart[];assignments:string[];solid:number[];liquidStep:number;sandStep?:number;sand:boolean;closed:AirTrial|null;open:AirTrial|null;inflated:boolean;airCompared:boolean};
  initialPredictions:Partial<Record<'S05'|'S06',string>>;predictions:Record<string,string>;design:Design;testResults:TestResult[];reportedRevision:number|null;coreComplete:boolean;completionArchive:Archive[];name:string;settings:Settings;
 }
 export function newDesign():Design {return {attemptId:crypto.randomUUID(),revision:1,needs:[],parts:{body:{sampleId:'metal_plate',observationIds:[]},window:{sampleId:'plastic_clear',observationIds:[]},bumper:{sampleId:'rubber_soft',observationIds:[]}}};}
-export function freshSave(origin:Origin='student'):Save {return {schemaVersion:1,contentVersion:'mvp-1',origin,lastRoute:'home',lastPhase:'activity',resumeActivity:null,deliveries:{},makerDrafts:{},mapHits:{},restoration:{},completedScreens:[],observations:[],evidence:[],challengeResults:[],checkpoints:{inspected:[],matched:[],assignments:[],solid:[],liquidStep:0,sandStep:0,sand:false,closed:null,open:null,inflated:false,airCompared:false},initialPredictions:{},predictions:{},design:newDesign(),testResults:[],reportedRevision:null,coreComplete:false,completionArchive:[],name:'',settings:{muted:false,bgm:.18,sfx:.4,voice:true,reducedMotion:false}};}
+export function freshSave(origin:Origin='student'):Save {return {schemaVersion:1,contentVersion:'mvp-1',origin,lastRoute:'home',lastPhase:'activity',resumeActivity:null,deliveries:{},makerDrafts:{},mapHits:{},restoration:{},completedScreens:[],observations:[],evidence:[],challengeResults:[],achievement:{},checkpoints:{inspected:[],matched:[],assignments:[],solid:[],liquidStep:0,sandStep:0,sand:false,closed:null,open:null,inflated:false,airCompared:false},initialPredictions:{},predictions:{},design:newDesign(),testResults:[],reportedRevision:null,coreComplete:false,completionArchive:[],name:'',settings:{muted:false,bgm:.18,sfx:.4,voice:true,reducedMotion:false}};}
 export function observationId(experiment:Experiment,sampleId:string){return `${experiment}:${sampleId}:standard`;}
 // Read both earlier wording versions without losing observations or design links.
 export const LEGACY_RESULTS:Record<string,string>={'눈에 띄게 늘어나지 않았어':'당겨도 늘어나지 않았어','이 힘에서는 눈에 띄게 늘어나지 않았어':'당겨도 늘어나지 않았어','빛이 잘 통과하지 않아 뒤쪽 표시가 안 보였어':'이 시료 뒤의 표시가 보이지 않았어','빛이 통과하지 않아 뒤쪽 표시가 안 보였어':'이 시료 뒤의 표시가 보이지 않았어','물이 쉽게 스며들지 않았어':'물이 스며들지 않고 방울로 남았어','같은 힘으로 눌러도 모양이 거의 그대로였어':'같은 힘으로 눌러도 모양이 그대로였어'};
@@ -128,7 +132,8 @@ export function canCompleteInvestigation(s:Save,id:Screen){const c=s.checkpoints
 export type Action =
  |{type:'deliver';screen:string;parts:Record<string,string>;attempts:number}
  |{type:'makerDraft';screen:string;parts:Record<string,string>}
- |{type:'challenge';id:string;answer:string[]}
+ |{type:'challenge';id:string;answer:string[];misses?:number}
+ |{type:'replay';id:string;misses:number}
  |{type:'navigate';route:Route;phase?:Phase}
  |{type:'inspect';part:UmbrellaPart}
  |{type:'match';part:UmbrellaPart;material:string;evidence:UmbrellaPart}
@@ -176,8 +181,12 @@ export function reduceSave(original:Save,a:Action,admin=false):Save {
  case 'mapHit':{const i=mapEncounterIds.findIndex(id=>id===a.id);if(!admin&&s.lastRoute==='world'&&i>=0&&(i===5?s.coreComplete:s.evidence.some(e=>e.id===`E0${i+1}`))&&a.hits===(s.mapHits?.[a.id]??0)+1&&a.hits<=3){s.mapHits={...s.mapHits,[a.id]:a.hits};}break;}
  case 'restoreWorkshop':if(Number.isInteger(a.stage)&&a.stage>=0&&a.stage<5&&s.evidence.some(e=>e.id===`E0${a.stage+1}`)&&a.step===(s.restoration?.[a.stage]??0)+1&&a.step<=3){s.restoration={...s.restoration,[a.stage]:a.step};}break;
  case 'challenge':{const item=challenges.find(c=>c.id===a.id);if(item&&s.lastRoute===item.screen&&s.lastPhase==='activity'&&canCompleteInvestigation(s,item.screen)&&correctChallenge(item,a.answer)){
-   const list=challengesFor(item.screen),index=list.indexOf(item);if(list.slice(0,index).every(c=>s.challengeResults.some(r=>r.id===c.id)))s.challengeResults=s.challengeResults.filter(r=>r.id!==item.id).concat({id:item.id,answer:[...a.answer]});
+   const list=challengesFor(item.screen),index=list.indexOf(item);if(list.slice(0,index).every(c=>s.challengeResults.some(r=>r.id===c.id))){s.challengeResults=s.challengeResults.filter(r=>r.id!==item.id).concat({id:item.id,answer:[...a.answer]});
+   const m=Number.isInteger(a.misses)&&a.misses!>=0?Math.min(a.misses!,998):0;if(!s.achievement?.[item.id])s.achievement={...s.achievement,[item.id]:{tries:m+1,hints:Math.min(m,3)}};}
  }break;}
+ // A solved request played again: only the help record can improve (fewer help steps), nothing else changes.
+ case 'replay':{const item=challenges.find(c=>c.id===a.id);if(item&&s.lastRoute===item.screen&&s.challengeResults.some(r=>r.id===item.id)&&Number.isInteger(a.misses)&&a.misses>=0){
+   const hints=Math.min(a.misses,3),prev=s.achievement?.[item.id];if(!prev||hints<prev.hints)s.achievement={...s.achievement,[item.id]:{tries:prev?.tries??a.misses+1,hints}};}break;}
  case 'navigate':if(admin||canAccess(s,a.route,a.phase)){
   s.lastRoute=a.route;s.lastPhase=a.phase??'activity';
   if(a.route==='S09')refreshPlacedEvidence(s);
@@ -189,6 +198,8 @@ export function reduceSave(original:Save,a:Action,admin=false):Save {
  case 'observe':if(s.lastRoute==='S03'&&materials.some(m=>m.id===a.sampleId)&&a.answer===resultFor(a.experiment,a.sampleId)){const o=makeObservation(a.experiment,a.sampleId,s.origin);s.observations=s.observations.filter(x=>x.id!==o.id).concat(o);refreshPlacedEvidence(s);}break;
  case 'assignment':{const m=materials.find(m=>m.id===a.sampleId);const e=a.part==='window'?'light_transmission':'compression_recovery';if(s.lastRoute==='S04'&&m&&(a.part==='window'?m.transparent&&a.property==='transparent':m.cushioning&&a.property==='cushioning')&&s.observations.some(o=>o.id===a.observationId&&o.sampleId===a.sampleId&&o.experiment===e&&o.origin===s.origin)){c.assignments=add(c.assignments,a.part);c.assignmentMaterials={...c.assignmentMaterials,[a.part]:a.sampleId};}break;}
  case 'prediction':
+  // A guess before a lab (L1): any listed option, changeable; it never gates progress in the domain.
+  if(validPrePrediction(a.key,a.value)){s.predictions={...s.predictions,[a.key]:a.value};break;}
   if(!['S05','S06','solidConclusion','liquidConclusion','sandConclusion'].includes(a.key)||!(a.key==='sandConclusion'?['solid','liquid']:['same','change']).includes(a.value))break;
   if((a.key==='S05'||a.key==='S06')&&!s.initialPredictions[a.key]&&!s.predictions[a.key])s.initialPredictions[a.key]=a.value;
   s.predictions[a.key]=a.value;break;
