@@ -91,7 +91,7 @@ export function ChallengePanel({screen,onControlsChange}:{screen:Screen;onContro
   setGiven(locked);
   if(correctChallenge(current,next))succeed(next,n);else setAnswer(next);
  }
- function select(id:string){if(!current||celebrate||struck.includes(id)||given.includes(id)&&current.mode!=='choice')return;const next=current.mode==='choice'?[id]:answer.includes(id)?answer.filter(x=>x!==id):[...answer,id];setAnswer(next);setFeedback('');setWrong(false);if(complete(current,next))check(next);}
+ function select(id:string){if(!current||celebrate||struck.includes(id)||given.includes(id)&&current.mode!=='choice')return;playSound('select');const next=current.mode==='choice'?[id]:answer.includes(id)?answer.filter(x=>x!==id):[...answer,id];setAnswer(next);setFeedback('');setWrong(false);if(complete(current,next))check(next);}
  function place(id:string,group:string){if(!current||celebrate)return;const next=answer.filter(x=>!x.startsWith(id+':')).concat(id+':'+group);setAnswer(next);setFeedback('');setWrong(false);if(complete(current,next))check(next);}
  function advance(){if(timer.current)clearTimeout(timer.current);timer.current=null;setCelebrate(null);setAnswer([]);setFeedback('');setWrong(false);}
  // How to answer is said once, in the activity footer's guide row.

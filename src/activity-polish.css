@@ -36,10 +36,10 @@ html[data-reduced=true] .is-testing .maker-rain { animation: none; }
 /* L1 해 보기 전 예상(2026-12-01 120점): 실험 무대 대신 가운데 카드 하나. 고르면 바로 실험이 열린다. */
 .app .live-activity .activity-grid.pre-guess-stage { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 0; }
 .app .live-activity .pre-guess-stage > .pre-guess { grid-column: 1 / -1; justify-self: center; align-self: center; }
-.app .live-activity .pre-guess { width: min(560px, 92%); padding: 18px 22px; box-shadow: 0 10px 28px #2a3b3433; }
-.app .live-activity .pre-guess .pre-guess-kicker { margin: 0 0 2px; font-size: 15px; font-weight: 800; color: #7a5a12; }
-.app .live-activity .pre-guess .choice { min-height: 52px; font-size: 18px; }
-.app .live-activity .pre-guess .pre-guess-note { margin: 10px 0 0; font-size: 15px; color: #405a52; }
+.app .live-activity .pre-guess { width: min(clamp(560px, 34vw, 680px), 92%); padding: 18px 22px; box-shadow: 0 10px 28px #2a3b3433; }
+.app .live-activity .pre-guess .pre-guess-kicker { margin: 0 0 2px; font-size: clamp(15px, .95vw, 19px); font-weight: 800; color: #7a5a12; }
+.app .live-activity .pre-guess .choice { min-height: 52px; font-size: clamp(18px, 1vw, 20px); }
+.app .live-activity .pre-guess .pre-guess-note { margin: 10px 0 0; font-size: clamp(15px, .95vw, 19px); color: #405a52; }
 @media (max-height: 520px) {
   .app .live-activity .pre-guess { padding: 10px 16px; }
   .app .live-activity .pre-guess .choice { min-height: 48px; font-size: 16px; }

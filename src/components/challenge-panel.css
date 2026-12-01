@@ -99,4 +99,4 @@ html[data-reduced=true] :is(.marble-ball-btn.is-rolling, .marble-ball-btn.is-rol
 .app .live-activity .transfer-workspace.transfer-complete { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
 .app .live-activity .transfer-complete .replay-start { min-height: 52px; font-size: 18px; border: 2px solid #c9a64a; background: #fff8e3; color: #5a4310; }
 .app .live-activity .transfer-complete .replay-result { margin: 0; padding: 6px 14px; border-radius: 10px; background: #fffdf4; font-size: 18px; font-weight: 800; color: #244841; }
-.app .live-activity .challenge-body .replay-badge { align-self: flex-start; margin: 0 0 4px; padding: 3px 12px; border-radius: 99px; background: #fff3cf; color: #5a4310; font-size: 15px; font-weight: 800; }
+.app .live-activity .challenge-body .replay-badge { align-self: flex-start; margin: 0 0 4px; padding: 3px 12px; border-radius: 99px; background: #fff3cf; color: #5a4310; font-size: clamp(15px, .95vw, 19px); font-weight: 800; }

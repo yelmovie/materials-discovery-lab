@@ -1,15 +1,15 @@
 /* 나의 성취 기록: card album strip + one-page teacher sheet (score-120-20261201). */
 .rc-layer .ar-record { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: #fffaf0; color: #244841; text-align: left; }
 .rc-layer .ar-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
-.rc-layer .ar-head h3 { margin: 0; font-size: 20px; font-weight: 900; }
-.rc-layer .ar-print { margin-left: auto; min-height: 48px; padding: 0 16px; border: 2px solid #267b6b; border-radius: 12px; background: #fff; color: #165e51; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.rc-layer .ar-head h3 { margin: 0; font-size: clamp(20px, 1.15vw, 24px); font-weight: 900; }
+.rc-layer .ar-print { margin-left: auto; min-height: 48px; padding: 0 16px; border: 2px solid #267b6b; border-radius: 12px; background: #fff; color: #165e51; font: inherit; font-size: clamp(16px, .95vw, 19px); font-weight: 800; cursor: pointer; }
 .rc-layer .ar-print:focus-visible { outline: 3px solid #f4cf72; outline-offset: 2px; }
 .rc-layer .ar-record ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .rc-layer .ar-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 4px 8px; border-radius: 10px; background: #fff; }
 .rc-layer .ar-row img { width: 44px; height: 44px; object-fit: contain; }
-.rc-layer .ar-goal { font-size: 16px; line-height: 1.35; word-break: keep-all; }
-.rc-layer .ar-level { font-size: 17px; font-weight: 900; white-space: nowrap; }
-.rc-layer .ar-row small { font-size: 14px; color: #4b625c; white-space: nowrap; }
+.rc-layer .ar-goal { font-size: clamp(16px, .95vw, 19px); line-height: 1.35; word-break: keep-all; }
+.rc-layer .ar-level { font-size: clamp(17px, 1vw, 20px); font-weight: 900; white-space: nowrap; }
+.rc-layer .ar-row small { font-size: clamp(14px, .95vw, 18px); color: #4b625c; white-space: nowrap; }
 .rc-layer .ar-row.is-solo .ar-level { color: #8a5a00; }
 .rc-layer .ar-row.is-helped .ar-level, .rc-layer .ar-row.is-done .ar-level { color: #165e51; }
 .rc-layer .ar-row.is-trying .ar-level { color: #4b625c; }
@@ -18,6 +18,10 @@
   .rc-layer .ar-record { margin-top: 8px; padding: 8px 10px; }
   .rc-layer .ar-goal { font-size: 14px; }
   .rc-layer .ar-row small { display: none; }
+  /* 폰 가로: 책 그림은 스크롤이 없으니 기록 목록만 안에서 스크롤한다. */
+  .rc-layer .ar-record ul { max-height: max(96px, calc(100dvh - 292px)); overflow-y: auto; overscroll-behavior: contain; }
+  .rc-layer .ar-row { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  .rc-layer .ar-row img { width: 36px; height: 36px; }
 }
 .achievement-sheet { display: none; }
 @media print {
