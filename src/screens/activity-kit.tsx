@@ -1,6 +1,5 @@
 // 2026-11-21 3-4단계: Activities.tsx에서 옮긴 활동 화면 공용 조각(안내 문장, 패널·선택 단추, 재료 그림). 내용은 그대로다.
 import {createContext,useContext,useState,useEffect,lazy,type ReactNode} from 'react';
-import {materials} from '../domain/model';
 import {Modal} from '../components/Modal';
 import {playSound} from '../services/audio';
 export const ExperimentCanvas=lazy(()=>import('../game/ExperimentCanvas'));

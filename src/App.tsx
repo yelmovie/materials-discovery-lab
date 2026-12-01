@@ -126,12 +126,16 @@ export default function App(){
  useEffect(()=>{if(previousDemo.current!==demo){history.current=[];cancelMapWalk();pendingReveal.current=null;setReveal(null);previousDemo.current=demo;}},[demo]);
  useEffect(()=>{window.scrollTo(0,0);cancelMapWalk();setDirection(null);setGuide(false);setHand(false);setOverview(false);if(route!=='world'){setReveal(null);setClearCore(false);}else if(pendingReveal.current!==null){setReveal(pendingReveal.current);pendingReveal.current=null;}else if(pendingCoreDialogue.current){setClearCore(true);pendingCoreDialogue.current=false;}},[route,phase]);
  useEffect(()=>{if(modal){setDirection(null);if(guidedDoor.current!==null)cancelMapWalk();}},[modal]);
- useEffect(()=>{const hash=(e?:Event)=>{const [r,p]=location.hash.slice(1).split('/');if(['home','world',...screens.map(s=>s.id)].includes(r)){if(e)setModal(null);dispatch({type:'navigate',route:r as Route,phase:(['report','core','ending','certificate'].includes(p)?p:'activity') as Phase});}};hash();window.addEventListener('hashchange',hash);return()=>window.removeEventListener('hashchange',hash);},[]);
+ const shownUrl=useRef('');
+ useEffect(()=>{const hash=(e?:Event)=>{const [r,p]=location.hash.slice(1).split('/');if(['home','world',...screens.map(s=>s.id)].includes(r)){if(e)setModal(null);dispatch({type:'navigate',route:r as Route,phase:(['report','core','ending','certificate'].includes(p)?p:'activity') as Phase});
+  // A locked link is refused and nothing re-renders: put the address back on the screen that is still shown (F15).
+  if(e)window.setTimeout(()=>{if(shownUrl.current&&location.hash!==shownUrl.current)window.history.replaceState(window.history.state,'',shownUrl.current);},80);}};hash();window.addEventListener('hashchange',hash);return()=>window.removeEventListener('hashchange',hash);},[]);
  // Browser back stays in the app: history holds one entry per level (home 0 → map 1 → activity 2), so back goes activity → map → home,
  // and back on home leaves as usual. Same-level moves replace the entry; moving up in the app rewinds the history to that level.
  useEffect(()=>{
   if(demo)return;
   const url=`#${route}${route==='S10'&&phase!=='activity'?'/'+phase:''}`,depth=route==='home'?0:route==='world'?1:2;
+  shownUrl.current=url;
   const h=window.history,at=(h.state as {appDepth?:number}|null)?.appDepth;
   if(at===undefined){h.replaceState({appDepth:0},'',depth?'#home':url);if(depth===2)h.pushState({appDepth:1},'','#world');if(depth)h.pushState({appDepth:depth},'',url);return;}
   if(depth===at){if(location.hash!==url)h.replaceState({appDepth:depth},'',url);return;}
@@ -211,7 +215,7 @@ export default function App(){
  const demoToolbar=demo&&screen?<div className="demo-toolbar"><nav className="demo-step-pad" aria-label="교사용 활동 넘기기"><button aria-label="이전 활동" disabled={demoIndex<=0} onClick={()=>demoGo(demoIndex-1)}><Icon name="back"/></button><span><b>{demoIndex+1}</b> / {demoSteps.length}<small>← → 키로 넘겨요</small></span><button aria-label="다음 활동" disabled={demoIndex>=demoSteps.length-1} onClick={()=>demoGo(demoIndex+1)}><Icon name="back"/></button></nav>
  <button className="primary demo-next-stage" aria-label={(stage?.id??0)<5?`다음 스테이지 · ${stages[stage?.id??0].name}`:'다음 단계로'} disabled={demoIndex>=demoSteps.length-1} onClick={demoNextStage}>{(stage?.id??0)<5?'다음 공방':'다음 단계'} <Icon name="next"/></button></div>:null;
  return <div className={`app route-${route} ${demo?'demo-mode':''}`}>
- <header className="topbar" aria-label="공통 메뉴"><div className="global-controls">{route!=='home'&&<><button className="icon-button" aria-label="홈" onClick={()=>navigate('home')}><Icon name="home"/></button><button className="icon-button" aria-label="이전" onClick={back}><Icon name="back"/></button></>}</div><div className="global-controls">{route==='world'&&<RewardCardSlots hits={save.mapHits}/>}<button className="icon-button" aria-label={soundOn?'소리 끄기':'소리 켜기'} aria-pressed={soundOn} onClick={toggleSound}><Icon name={soundOn?'sound':'muted'}/></button><button className="icon-button" aria-label="설정" aria-expanded={modal==='settings'} onClick={()=>setModal('settings')}><Icon name="settings"/></button></div></header>
+ <header className="topbar" aria-label="공통 메뉴"><div className="global-controls">{route!=='home'&&<><button className="icon-button" aria-label="홈" onClick={()=>navigate('home')}><Icon name="home"/></button><button className="icon-button" aria-label="이전" onClick={back}><Icon name="back"/></button></>}</div><div className="global-controls">{route==='world'&&<RewardCardSlots hits={save.mapHits} progress={save}/>}<button className="icon-button" aria-label={soundOn?'소리 끄기':'소리 켜기'} aria-pressed={soundOn} onClick={toggleSound}><Icon name={soundOn?'sound':'muted'}/></button><button className="icon-button" aria-label="설정" aria-expanded={modal==='settings'} onClick={()=>setModal('settings')}><Icon name="settings"/></button></div></header>
  {demo&&<div className="demo-ribbon">교사용 시연 · 학생 기록과 따로 진행해요</div>}
  {notice&&<div className="storage-notice" role="alert">{notice}</div>}
  <main className={screen?`activity-shell ${isActivity?'live-activity':'final-activity'}`:''} style={stage?{'--stage-bg':`url(/assets/backgrounds/stage-${stage.id}.webp)`} as React.CSSProperties:undefined}>

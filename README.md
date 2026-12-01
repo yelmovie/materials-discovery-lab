@@ -4,14 +4,17 @@
 
 ## 실행
 
-프로젝트 위치는 D:\iscreammedia_sc34\9 things야. Node.js와 npm이 준비된 환경에서 실행해.
+프로젝트 위치는 외장 SSD의 `9 things` 폴더야(맥 `/Volumes/T7 Shield/iscreammedia_sc34/9 things`, 윈도우 `D:\iscreammedia_sc34\9 things`). Node.js와 npm이 준비된 환경에서 실행해. 임시파일은 같은 SSD로 지정해(맥 명령은 아래 「Mac에서는」 절).
 
 ~~~powershell
+# 윈도우
 $env:TEMP = 'D:\DevTemp'
 $env:TMP = 'D:\DevTemp'
 npm ci
 npm run dev -- --port 5189
 ~~~
+
+`npm ci` 뒤에는 맥·윈도우 공용 네이티브 모듈을 채워(맥 `node "/Volumes/T7 Shield/DevMaintenance/add-native-binaries.mjs"`, 윈도우 `node D:\DevMaintenance\add-native-binaries.mjs`).
 
 기본 로컬 주소는 http://127.0.0.1:5189이야. 이미 node_modules가 있으면 설치를 생략할 수 있어. typecheck / test / build / preview 명령은 package.json에 정의되어 있어.
 
@@ -97,7 +100,8 @@ npm run preview -- --port 5320
 Kenney의 CC0 효과음 8개와 Suno로 만든 배경음 2곡(메인 테마·파이널)을 사용해. 인물 목소리·영상이 나올 때 배경음은 작게 줄어. 목소리가 겹치면 모두 끝난 뒤에 배경음이 돌아오고(재생기마다 이름표를 걸어 둠), 지도 피날레 창이 열려 있는 동안에는 파이널 곡이, 닫으면 메인 테마가 나와. 소리를 끄거나 탭을 숨기면 읽던 대사도 바로 멈춰. 제작·출처·재생성 방법은 [모션과 상호작용](docs/MOTION-AND-INTERACTION.md)에 정리했어.
 
 ```powershell
-# 개발 서버를 켠 상태에서, Python Playwright + Chrome으로 점검
+# 개발 서버를 켠 상태에서, Python Playwright + Chrome으로 점검(파이썬 Playwright가 설치된 PC에서만)
+# 맥은 `python` 대신 `python3 tools/check-experience.py`처럼 직접 실행해. npm run check:layout은 `python`을 부른다.
 npm run check:layout
 python tools/check-student-flow.py
 # FFmpeg 경로는 FFMPEG 환경변수로 바꿀 수 있어.

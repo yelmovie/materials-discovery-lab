@@ -1,7 +1,7 @@
 // 2026-11-21 3-4단계: Activities.tsx에서 옮긴 성질 시험실(S03 시료 비교·S04 부품 재료 정하기) 화면. 내용은 그대로다.
 import {useState,useEffect,useRef} from 'react';
 import {useGame} from '../state/GameContext';
-import {parts,partNames,shortNames,materials,experiments,experimentNames,requiredComparisons,resultFor,observationId,missingDesignEvidence,sampleColors,type Experiment} from '../domain/model';
+import {partNames,shortNames,materials,experiments,experimentNames,requiredComparisons,resultFor,observationId,missingDesignEvidence,sampleColors,type Experiment} from '../domain/model';
 import {GestureButton,type Gesture} from '../components/GestureButton';
 import {DragBoard} from '../components/DragBoard';
 import {Modal} from '../components/Modal';

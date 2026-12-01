@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {freshSave,demoSave,reduceSave,canAccess,canComplete,currentPass,canFinalize,designReady,makeObservation,materials,experiments,requiredLinks,parts,tests,evaluateTest,transfer,airTrial,comparableAir,type Save,type Part} from '../src/domain/model';
+import {freshSave,demoSave,reduceSave,canAccess,canComplete,currentPass,canFinalize,designReady,makeObservation,requiredLinks,tests,evaluateTest,transfer,airTrial,comparableAir,type Save,type Part} from '../src/domain/model';
 import {clearSave,decodeSave,loadSave,persist,persistIfUnchanged,RECOVERY_KEY,SAVE_KEY,type StorageLike} from '../src/services/storage';
 import {challenges,challengesFor} from '../src/domain/challenges';
 import {sessionReducer} from '../src/state/GameContext';

@@ -96,7 +96,7 @@ export default function WorldCanvas(props:Props){
     for(const name of PLAY_ART)if(this.textures.exists('mp-'+name))this.textures.get('mp-'+name).setFilter(Phaser.Textures.FilterMode.LINEAR);
     this.fxId=mapScene.fx?.id??0;
     this.beads=this.textures.createCanvas('beads',MAP_WIDTH,MAP_HEIGHT)!;this.beads.setFilter(Phaser.Textures.FilterMode.LINEAR);this.add.image(0,0,'beads').setOrigin(0).setDepth(3.3);
-    worldDestinations.forEach((destination,i)=>{
+    worldDestinations.forEach((_,i)=>{
      const area=buildingCenter(i);
      this.add.zone(area.x,area.y,200,190).setInteractive().on('pointerup',()=>{if(!this.isPaused()&&!live.current.hand&&this.drag&&!this.drag.moved&&!this.pinch)live.current.onSelect(i);});
     });

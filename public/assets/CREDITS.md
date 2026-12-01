@@ -260,7 +260,7 @@ THE SOFTWARE.
 |---|---|---|---|---|
 | audio/record.mp3 | 관찰한 것이 기록될 때(S01 부품, S03 시료, S04 재료 결정, S07·S08 컵) | sfx/correct-01.mp3 | confirmation_001 · Kenney (Interface Sounds 1.0) | https://kenney.nl/assets/interface-sounds |
 | audio/deliver.mp3 | 주문 제작품을 주민에게 전달할 때 | sfx/reward-02.mp3 | Fantasy_ui_Button_6 · ZenithInfinitiveStudios | https://freesound.org/people/ZenithInfinitiveStudios/sounds/376748 |
-| audio/knock.mp3 | S05 나무토막을 용기에 놓을 때 | sfx/wood-knock-01.mp3 | Wood knock · Raclure | https://freesound.org/people/Raclure/sounds/405549 |
+| audio/map-hit-1.mp3 (knock) | S05 나무토막을 용기에 놓을 때(2026-12-01 같은 파일이라 지도 1타 소리 파일을 함께 씀) | sfx/wood-knock-01.mp3 | Wood knock · Raclure | https://freesound.org/people/Raclure/sounds/405549 |
 | audio/clink.mp3 | S05-a 쇠구슬이 넓은 그릇에 닿을 때 | sfx/glass-clink-01.mp3 | glass; clink; cheers · viwright2112 | https://freesound.org/people/viwright2112/sounds/630377 |
 
 의뢰를 세 번째 틀려 함께 풀 때는 기존 `hint` 소리를 쓴다. 음소거·효과음 크기·탭 숨김을 따르고, 한 번에 하나만 나는 UI 소리 줄에 든다.

@@ -44,4 +44,13 @@ export async function mediaRange(request, assets) {
   return new Response(request.method === 'HEAD' ? null : bytes.slice(start, end + 1), { status: 206, headers });
 }
 
-export default { fetch: (request, env) => mediaRange(request, env.ASSETS) };
+// With not_found_handling "none" a missing file reaches this worker (G6): a file name gets a real 404,
+// any other path is the app shell, as the SPA setting did before (the app routes by #hash).
+export async function respond(request, assets) {
+  const response = await mediaRange(request, assets);
+  if (response.status !== 404) return response;
+  if (/\.[a-z0-9]{2,5}$/i.test(new URL(request.url).pathname)) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  return assets.fetch(new Request(new URL('/', request.url), { method: request.method, headers: request.headers }));
+}
+
+export default { fetch: (request, env) => respond(request, env.ASSETS) };
