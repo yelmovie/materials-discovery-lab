@@ -19,11 +19,11 @@ export function SolidLab({container,visited,enabled,onMove}:{container:number;vi
 // 물속에 넣은 컵의 top(%): 컵 입구가 물통 바닥 유리에 가리지 않는 깊이
 const CUP_DOWN=40;
 
-export function AirLab({down,vent,show,enabled,onLower,onVent}:{down:boolean;vent:boolean;show:boolean;enabled:boolean;onLower:()=>void;onVent?:()=>void}){
+export function AirLab({down,vent,show,enabled,onLower,onVent,hold='먼저 마른 휴지를 확인해요.'}:{down:boolean;vent:boolean;show:boolean;enabled:boolean;onLower:()=>void;onVent?:()=>void;hold?:string}){
  const [depth,setDepth]=useState<number|null>(null),start=useRef<{y:number;top:number}|null>(null);
  const top=depth??(down||onVent?CUP_DOWN:0);
  return <div className={`matter-lab air-lab ${show?'air-highlight':''}`}>
-  <p className="lab-instruction">{onVent?vent?'물과 휴지가 어떻게 달라졌나요?':'배출구를 열어 비교해요.':down?'휴지와 공기 공간을 관찰해요.':enabled?'컵을 끌거나 눌러 물속에 넣어요.':'먼저 마른 휴지를 확인해요.'}</p>
+  <p className="lab-instruction">{onVent?vent?'물과 휴지가 어떻게 달라졌나요?':'배출구를 열어 비교해요.':down?'휴지와 컵 속 물높이를 살펴봐요.':enabled?'컵을 끌거나 눌러 물속에 넣어요.':hold}</p>
   <div className="matter-scene air-scene">
   <div className="water-tank"><div className="tank-water"/><span className="water-line">물 표면</span></div>
   <div className={`air-cup ${down?'submerged':''} ${vent?'vented':''} ${show?'show-air':''}`} style={{top:`min(${top}%, max(0px, calc(100% - 48px)))`}}>

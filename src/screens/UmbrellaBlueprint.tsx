@@ -1,6 +1,6 @@
 // 2026-11-30 활동 2: 점선으로만 그린 우산에 재료 카드(천·금속·나무)를 끌어다 놓으면 그 부분이 진짜 재료로 채워진다.
 // 각 부분(<g data-drop-slot>)이 DragBoard의 놓을 자리라서, 끌어 놓기·카드 누른 뒤 부분 누르기·키보드가 모두 그림 위에서 된다.
-import {partNames,type UmbrellaPart} from '../domain/model';
+import {umbrellaRoles as partNames,type UmbrellaPart} from '../domain/model';
 import './umbrella-blueprint.css';
 
 const LEFT=36,RIGHT=364,EDGE=176,STEP=(RIGHT-LEFT)/6;

@@ -8,7 +8,6 @@ import {Choice,Panel,ExperimentCanvas,useActivityGuide} from './activity-kit';
 import {SandPourLab,sandPoured,sandPourDuration} from './SandPourLab';
 import './liquid-activities.css';
 const sequence=[[0,1],[1,2],[2,0]] as const;
-const vesselNames=['처음 컵','넓은 용기','길쭉한 용기'];
 const pourActions=['넓은 용기에 붓기','길쭉한 용기에 붓기','처음 컵에 붓기'];
 const settled=(step:number)=>step===1?[0,1000,0]:step===2?[0,0,1000]:[1000,0,0];
 
@@ -40,13 +39,12 @@ function Water({prediction,onSand}:{prediction:ReactNode;onSand:()=>void}){
  }});
  return <div className="activity-grid liquid-stage"><div className="workspace"><ExperimentCanvas kind="liquid" volumes={volumes} reduced={save.settings.reducedMotion}/>
  {save.predictions.S06&&<div className="water-balance" aria-live="off">
-  {(step<3||correct)&&vesselNames.map((name,i)=><span key={name}>{name} <b>{volumes[i]/10}%</b></span>)}
-  <strong>{correct?'총량 100%':'흘리거나 더하지 않아요'}</strong>
+  <strong>{correct?'흘리지 않아서 처음과 같은 양이에요':'흘리거나 더하지 않아요'}</strong>
  </div>}
  </div><div className="tools">{prediction}{!save.predictions.S06?null:step<3||held?<Panel title={step<3?`${step+1}/3 ${pourActions[step]}`:'옮기기 완료! 손을 떼고 비교해'}>
  <div className="stage-action-pair"><button className="secondary full" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);setHeld(true);setPouring(true);playSound('pour');}} onPointerUp={()=>{setPouring(false);setHeld(false);}} onPointerCancel={()=>{setPouring(false);setHeld(false);}} onLostPointerCapture={()=>{setPouring(false);setHeld(false);}} onKeyDown={e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();setHeld(true);setPouring(true);}}} onKeyUp={()=>{setPouring(false);setHeld(false);}} onBlur={()=>{setPouring(false);setHeld(false);}}>누르는 동안 붓기</button>
  <button className="primary full" data-next-action={!pouring||undefined} disabled={pouring} onClick={()=>{setPouring(true);playSound('pour');}}>끝까지 붓기</button></div></Panel>:<Panel title="처음 컵에 돌아온 물의 양은?">
- <div className="stage-conclusion-options" data-next-action={!correct||undefined}><Choice ariaLabel="용기에 따라 모양은 바뀌지만, 돌아온 물의 양은 같아." selected={correct} onClick={()=>dispatch({type:'prediction',key:'liquidConclusion',value:'same'})}>물의 양은 같아</Choice><Choice selected={wrong} onClick={()=>dispatch({type:'prediction',key:'liquidConclusion',value:'change'})}>물의 양도 달라져</Choice></div>
+ <div className="stage-conclusion-options" data-next-action={!correct||undefined}><Choice ariaLabel="용기에 따라 모양은 바뀌지만, 돌아온 물의 양은 같아." selected={correct} onClick={()=>dispatch({type:'prediction',key:'liquidConclusion',value:'same'})}>물의 양은 같아</Choice><Choice selected={wrong} wrong onClick={()=>dispatch({type:'prediction',key:'liquidConclusion',value:'change'})}>물의 양도 달라져</Choice></div>
  {correct&&<button className="primary full sand-entry" data-next-action="true" onClick={onSand}>{sandEntry} <span aria-hidden="true">→</span></button>}
  <button className="secondary full" onClick={()=>{setHeld(false);dispatch({type:'repeatLiquid'});}}>물 다시 옮겨 보기</button>
  </Panel>}</div></div>;
@@ -146,7 +144,7 @@ function SandTransfer({startPour,onNext,onWater}:{startPour:boolean;onNext?:()=>
   </>:!zoom?<p role="status">모래알을 확대하고 있어요.</p>:<>
    <div className="stage-conclusion-options" ref={answers} tabIndex={-1} role="group" aria-label="모래알의 상태 고르기" data-next-action={!correct||undefined}>
     <Choice selected={correct} onClick={()=>dispatch({type:'prediction',key:'sandConclusion',value:'solid'})}>고체야</Choice>
-    <Choice selected={wrong} onClick={()=>dispatch({type:'prediction',key:'sandConclusion',value:'liquid'})}>액체야</Choice>
+    <Choice selected={wrong} wrong onClick={()=>dispatch({type:'prediction',key:'sandConclusion',value:'liquid'})}>액체야</Choice>
    </div>
    {wrong&&<p className="sand-feedback" role="alert">알갱이 하나의 모양을 봐요. 옮기기 전과 같을까요?</p>}
    {correct&&<p className="sand-result" role="status">맞아요! 모래알은 하나하나 모양을 유지해요.</p>}

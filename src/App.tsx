@@ -1,7 +1,7 @@
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {WorkshopRestoration} from './components/WorkshopRestoration';
 import {useGame} from './state/GameContext';
-import {screens,stages,evidenceNames,recovery,activityToResume,canAccess,canFinalize,canComplete,shortNames,voiceOff,type Route,type Phase,type Screen} from './domain/model';
+import {screens,stages,evidenceNames,recovery,activityToResume,canAccess,canFinalize,canComplete,missingDesignEvidence,shortNames,voiceOff,type Route,type Phase,type Screen} from './domain/model';
 import {MapEntryBoundary} from './components/MapEntryBoundary';
 import {NpcVoice} from './components/NpcVoice';
 import {NpcDialogue} from './components/NpcDialogue';
@@ -44,7 +44,7 @@ const demoSteps:{route:Route;phase:Phase}[]=[...screens.map(s=>({route:s.id as R
 type ModalKind='settings'|'evidence'|'mission'|'reward'|'reset'|'restart'|'story'|'concept'|null;
 export default function App(){
  const {save,student,demo,notice,dispatch}=useGame();
- const [modal,setModal]=useState<ModalKind>(null),[selectedStage,setSelectedStage]=useState(0),[target,setTarget]=useState<number|null>(null),[arrived,setArrived]=useState<number|null>(null),[toast,setToast]=useState(''),[returnToDesign,setReturnToDesign]=useState(false),[direction,setDirection]=useState<MapDirection|null>(null),[guide,setGuide]=useState(false),[conceptAdvance,setConceptAdvance]=useState(false),[storyStep,setStoryStep]=useState(0),[hand,setHand]=useState(false),[overview,setOverview]=useState(false),[reveal,setReveal]=useState<number|null>(null);
+ const [modal,setModal]=useState<ModalKind>(null),[selectedStage,setSelectedStage]=useState(0),[target,setTarget]=useState<number|null>(null),[arrived,setArrived]=useState<number|null>(null),[toast,setToast]=useState(''),[returnToDesign,setReturnToDesign]=useState(false),[returnToTest,setReturnToTest]=useState(false),[direction,setDirection]=useState<MapDirection|null>(null),[guide,setGuide]=useState(false),[conceptAdvance,setConceptAdvance]=useState(false),[storyStep,setStoryStep]=useState(0),[hand,setHand]=useState(false),[overview,setOverview]=useState(false),[reveal,setReveal]=useState<number|null>(null);
  const guideAnchor=useRef<HTMLDivElement>(null),guidedDoor=useRef<number|null>(null);
  const labels=useRef<HTMLElement>(null),pendingReveal=useRef<number|null>(null);
  const [clearCore,setClearCore]=useState(false);
@@ -112,7 +112,7 @@ export default function App(){
  // 헤더 소리 버튼은 전체 켜기·끄기: 배경 음악·효과음·목소리 중 하나라도 들리면 「끄기」(전체 음소거), 모두 꺼져 있으면 「켜기」(꺼 둔 갈래가 전부면 기본 크기로 켠다).
  const soundOn=!save.settings.muted&&(save.settings.bgm>0||save.settings.sfx>0||save.settings.voice);
  function toggleSound(){const s=save.settings;dispatch({type:'settings',value:soundOn?{muted:true}:s.bgm>0||s.sfx>0||s.voice?{muted:false}:{muted:false,bgm:.2,sfx:.4,voice:true}});}
- function navigate(next:Route,nextPhase:Phase='activity'){history.current.push({route,phase});dispatch({type:'navigate',route:next,phase:nextPhase});setModal(null);clickSound();}
+ function navigate(next:Route,nextPhase:Phase='activity'){history.current.push({route,phase});if(next==='home'||next==='world'){setReturnToDesign(false);setReturnToTest(false);}dispatch({type:'navigate',route:next,phase:nextPhase});setModal(null);clickSound();}
  function back(){if(modal){setModal(null);return;}const previous=history.current.pop();if(previous&&(demo||canAccess(save,previous.route,previous.phase)))dispatch({type:'navigate',...previous});else if(route==='world')dispatch({type:'navigate',route:'home'});else if(screen)dispatch({type:'navigate',route:'world'});}
  useEffect(()=>updateAudio(save.settings),[save.settings]);
  useEffect(()=>setMusic(phase==='ending'||phase==='certificate'?'finale':'main'),[phase]);
@@ -203,7 +203,9 @@ export default function App(){
  const mapEncounters=save.origin==='student'?[...save.evidence.map(e=>['materials','properties','states','air','invention'][Number(e.id.slice(1))-1]),...(save.coreComplete?['core']:[])]:[];
  const modalTitle=modal==='mission'?missions[selectedStage]?.[0]:modal==='reward'?'공방 복구 완료':modal==='reset'?'연구 기록 초기화':modal==='restart'?'새로 시작':modal==='story'?'공방을 깨우는 이야기':'나의 연구 수첩';
  const npcDialoguePilot=modal==='mission'||modal==='reward';
- const activityHeading=screen?<div className="activity-heading"><div><span className="stage-badge">{stage?.name}</span><span className="activity-number">활동 {screen.id.slice(1)} / 10</span><h1 tabIndex={-1}>{phase==='activity'?screen.title:{report:'연구 보고',core:'코어 재가동',ending:'공방 복구',certificate:'연구원 인증서'}[phase]}</h1></div>{returnToDesign&&route==='S03'&&<button className="secondary" onClick={()=>{setReturnToDesign(false);navigate('S09');}}>설계로 돌아가기 →</button>}</div>:null;
+ // A placed design part still lacks a record: the sample lab is a side trip for it even after a reload.
+ const designPending=canAccess(save,'S09')&&!!missingDesignEvidence(save);
+ const activityHeading=screen?<div className="activity-heading"><div><span className="stage-badge">{stage?.name}</span><span className="activity-number">활동 {screen.id.slice(1)} / 10</span><h1 tabIndex={-1}>{phase==='activity'?screen.title:{report:'연구 보고',core:'코어 재가동',ending:'공방 복구',certificate:'연구원 인증서'}[phase]}</h1></div></div>:null;
  const demoToolbar=demo&&screen?<div className="demo-toolbar"><nav className="demo-step-pad" aria-label="교사용 활동 넘기기"><button aria-label="이전 활동" disabled={demoIndex<=0} onClick={()=>demoGo(demoIndex-1)}><Icon name="back"/></button><span><b>{demoIndex+1}</b> / {demoSteps.length}<small>← → 키로 넘겨요</small></span><button aria-label="다음 활동" disabled={demoIndex>=demoSteps.length-1} onClick={()=>demoGo(demoIndex+1)}><Icon name="back"/></button></nav>
  <button className="primary demo-next-stage" aria-label={(stage?.id??0)<5?`다음 스테이지 · ${stages[stage?.id??0].name}`:'다음 단계로'} disabled={demoIndex>=demoSteps.length-1} onClick={demoNextStage}>{(stage?.id??0)<5?'다음 공방':'다음 단계'} <Icon name="next"/></button></div>:null;
  return <div className={`app route-${route} ${demo?'demo-mode':''}`}>
@@ -228,7 +230,7 @@ export default function App(){
  </button></div>
  </div></div>}
  {screen&&<>{isActivity?<>{activityHeading}{demoToolbar}</>:<div className="final-toprail">{activityHeading}{demoToolbar}</div>}
- <div className="stage-body">{isActivity?(Activity?<Activity key={`${demo}-${route}`} screen={screen.id as Screen} onFinish={finish} onConcept={()=>{setConceptAdvance(false);setModal('concept');}} onMessage={setToast} onNavigate={s=>{if(route==='S09'&&s==='S03')setReturnToDesign(true);navigate(s);}}/>:<div className="loading" role="status">{activityFailed?<><p>실험 도구를 열지 못했어요.</p><button className="secondary" onClick={()=>location.reload()}>다시 열기</button></>:<>실험 도구를 준비하고 있어요…</>}</div>):<Suspense fallback={<div className="loading">연구 기록을 펼쳐요…</div>}><FinalPanels key={`${demo}-${phase}`} navigate={p=>navigate('S10',p)}/></Suspense>}</div>
+ <div className="stage-body">{isActivity?(Activity?<Activity key={`${demo}-${route}`} screen={screen.id as Screen} onFinish={finish} onConcept={()=>{setConceptAdvance(false);setModal('concept');}} onMessage={setToast} onNavigate={s=>{if(route==='S09'&&s==='S03')setReturnToDesign(true);if(route==='S10'&&s==='S09')setReturnToTest(true);navigate(s);}} back={route==='S03'&&(returnToDesign||designPending)?{label:'설계로 돌아가기',quiet:designPending,go:()=>{setReturnToDesign(false);navigate('S09');}}:route==='S09'&&returnToTest&&canAccess(save,'S10')?{label:'시험하러 돌아가기',go:()=>{setReturnToTest(false);navigate('S10');}}:undefined}/>:<div className="loading" role="status">{activityFailed?<><p>실험 도구를 열지 못했어요.</p><button className="secondary" onClick={()=>location.reload()}>다시 열기</button></>:<>실험 도구를 준비하고 있어요…</>}</div>):<Suspense fallback={<div className="loading">연구 기록을 펼쳐요…</div>}><FinalPanels key={`${demo}-${phase}`} navigate={p=>navigate('S10',p)}/></Suspense>}</div>
 </>}
  </main>
  {toast&&<div className="toast" role="status">{toast}<button aria-label="알림 닫기" onClick={()=>setToast('')}>×</button></div>}

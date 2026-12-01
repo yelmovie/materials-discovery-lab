@@ -1,0 +1,20 @@
+/* 2026-12-01 세부 활동 고도화(docs/ACTIVITY-POLISH-20261201.md). 다른 스타일 파일 뒤에 온다. */
+/* 「의뢰 완료!」 메달이 제목·문제 글을 가리지 않게 글 쪽에 자리를 비운다. */
+.app .live-activity .challenge-body:has(.mission-stamp) :is(.challenge-heading, .challenge-prompt) { padding-right: clamp(104px, 10vw, 148px); }
+@media (max-height: 520px) { .app .live-activity .challenge-body:has(.mission-stamp) :is(.challenge-heading, .challenge-prompt) { padding-right: 86px; } }
+/* 세 번째 틀린 뒤 함께 지운 보기: 흐리게, 줄을 긋고, 누를 수 없다. */
+.app .challenge-options .choice.is-struck { opacity: .5; background: #f3efe2; border-style: dashed; color: #7a6d55; }
+.app .challenge-options .choice.is-struck > span:not([aria-hidden]) { text-decoration: line-through; }
+/* 탐구 화면에서 틀린 선택: 초록 ✓ 대신 다시 보기 표시. */
+.app .choice.activity-choice.is-wrong { background: #fff1df; border-color: #d9a25c; color: #6f4a1b; box-shadow: inset 3px 0 #d9a25c; }
+.app .choice.activity-choice.is-wrong .activity-choice-check { background: #d9a25c; color: #fff; }
+/* 주문 제작: 의뢰 한 줄을 작업대 위에 보인다(전에는 「시험 조건」 단추 뒤에만 있었다). */
+.maker-order-text { flex: 1; min-width: 0; }
+.maker-order .maker-request { margin: 2px 0 0; font-size: clamp(14px, 1.1vw, 18px); line-height: 1.3; color: #3f5a4c; word-break: keep-all; }
+.maker-fitted-mark.fix { color: #a95825; }
+@media (max-height: 520px) { .maker-order .maker-request { display: none; } }
+/* S05: 주인공인 나무토막을 키운다(전에는 화면 높이의 1/10쯤). 용기 폭은 토막 크기를 따라 넓어진다. */
+.matter-lab.solid-lab { --wood-size: clamp(34px, min(15cqw, 27cqh), 124px); }
+.matter-lab.solid-lab .wood-block.in-glass svg { filter: saturate(1.05) brightness(.99); }
+/* S01-a: 연필 그림 카드를 키운다. */
+.app .live-activity .transfer-workspace.has-hero > .challenge-pencil { width: clamp(220px, 34vw, 520px); }

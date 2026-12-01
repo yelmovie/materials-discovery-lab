@@ -11,7 +11,7 @@ export const makerOrders:MakerOrder[]=[
   success:'아래로 물이 새지 않았고, 받침이 지붕을 받쳤어.',
   note:'같은 양의 물과 같은 무게로 시험하는 모형이에요. 실제 지붕은 두께와 연결 방법도 살펴야 해요.',
   slots:[
-   {id:'roof',label:'지붕',choices:[c('cloth','천 조각','#deb6a3'),c('plastic','플라스틱 판','#87cdd7')],accept:['plastic'],observed:'빗물이 지붕 위로 흘렀고 아래로 새지 않았어.',failure:'천에 물이 스며들어 아래로 떨어졌어. 다른 조각도 시험해 봐.'},
+   {id:'roof',label:'지붕',choices:[c('cloth','수건 천','#deb6a3'),c('plastic','플라스틱 판','#87cdd7')],accept:['plastic'],observed:'빗물이 지붕 위로 흘렀고 아래로 새지 않았어.',failure:'수건 천에는 물이 스며들어 아래로 떨어졌어. 물이 스며들지 않는 조각을 찾아봐.'},
    {id:'support',label:'받침',choices:[c('rubber','고무 막대','#f2a294'),c('metal','금속 막대','#a6b6c9')],accept:['metal'],observed:'같은 무게에서도 받침이 거의 휘지 않았어.',failure:'받침이 휘어서 지붕이 기울었어. 다른 막대와 비교해 봐.'}
   ]
  },

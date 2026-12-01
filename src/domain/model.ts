@@ -18,6 +18,8 @@ export const parts: Part[] = ['body','window','bumper'];
 export const tests: Test[] = ['rain','light','impact'];
 export const experiments: Experiment[] = ['elastic_return','light_transmission','water_absorption','compression_recovery'];
 export const partNames = {body:'몸체',window:'관찰창',bumper:'모서리 보호대',lid:'뚜껑',handle:'손잡이',canopy:'우산 천',frame:'금속 살'};
+// S02 asks which material each umbrella part is made of, so its slots are named by the part's job, not by a material (partNames says 「우산 천」「금속 살」).
+export const umbrellaRoles:Record<UmbrellaPart,string> = {canopy:'덮개',frame:'우산살',handle:'손잡이'};
 export const experimentNames = {elastic_return:'당기고 놓기', light_transmission:'빛 비추기', water_absorption:'물방울 떨어뜨리기', compression_recovery:'누르고 놓기'};
 export const testNames = {rain:'비 시험',light:'빛 시험',impact:'모서리 누르기 시험'};
 export const shortNames: Record<string,string> = {wood_raw:'코팅하지 않은 나무',metal_plate:'금속',glass_clear:'투명 유리',plastic_clear:'투명 플라스틱',plastic_opaque:'불투명 플라스틱',rubber_soft:'부드러운 고무'};
@@ -69,6 +71,12 @@ export function resultFor(experiment:Experiment,sampleId:string):string {
 }
 export function makeObservation(experiment:Experiment,sampleId:string,origin:Origin):Observation {return {id:observationId(experiment,sampleId),experiment,sampleId,conditionId:'standard',result:resultFor(experiment,sampleId),origin};}
 export function linkedCorrectly(s:Save,p:Part):boolean {const choice=s.design.parts[p];return requiredLinks[p].every(e=>choice.observationIds.some(id=>s.observations.some(o=>o.id===id&&o.sampleId===choice.sampleId&&o.experiment===e&&o.origin===s.origin)));}
+/** The first record a placed design part still lacks (S09 → S03 detour): which test on which material. */
+export function missingDesignEvidence(s:Save):{part:Part;experiment:Experiment;sampleId:string}|null{
+ for(const part of parts){if(!s.design.needs.includes(part))continue;const sampleId=s.design.parts[part].sampleId;
+  for(const experiment of requiredLinks[part])if(!s.observations.some(o=>o.sampleId===sampleId&&o.experiment===experiment&&o.origin===s.origin))return {part,experiment,sampleId};}
+ return null;
+}
 export function designReady(s:Save){return parts.every(p=>s.design.needs.includes(p)&&linkedCorrectly(s,p));}
 export function evaluateTest(s:Save,testId:Test):TestResult {
  const p:Part=testId==='rain'?'body':testId==='light'?'window':'bumper';
