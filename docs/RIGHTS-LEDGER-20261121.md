@@ -151,3 +151,11 @@
 |---|---|---|---|---|
 | `public/assets/generated/cards/balloon·bottle·ice·stone-water·raincoat·bicycle·water-height·fair-drop·cup-tissue·raindrop·rainstreak·rainsplash.webp` (의뢰 문제 옆 그림 5, 보기 그림 4, 빗방울 3) | 12 | Codex CLI 기본 이미지 도구(GPT 이미지, `gpt-imagegen`)로 만든 투명 그림 6장을 `scripts/prepare-picture-cards.mjs cards-20261201`로 잘라 씀. 참고 그림 `references/generated/cards-20261121/materials3.png` | 2026-12-01. 원본 6장과 프롬프트 전문 `references/generated/cards-20261201/`(`PROMPT.md`) | Codex(GPT 이미지) 로그인 계정으로 생성. 요금제는 이 세션에서 조회하지 못해 이전 기록(유료 요금제, 사용자 확인 2026-11-21)과 같은 계정이라는 것만 적는다 |
 | `public/assets/audio/record·deliver·knock·clink.mp3` (관찰 기록, 주문 납품, 나무토막 놓기, 쇠구슬 놓기) | 4 | 과학34 공통 효과음 라이브러리 `_shared/sfx-library-20261117`에서 이름만 바꿔 복사(가공 없음): `sfx/correct-01.mp3`(confirmation_001 · Kenney Interface Sounds), `sfx/reward-02.mp3`(Fantasy_ui_Button_6 · ZenithInfinitiveStudios, freesound 376748), `sfx/wood-knock-01.mp3`(Wood knock · Raclure, freesound 405549), `sfx/glass-clink-01.mp3`(glass; clink; cheers · viwright2112, freesound 630377) | 2026-12-01 적용, 라이브러리 2026-11-17. sha256 앞 12자리: record `287d54966793`, deliver `87b0717f6b98`, knock `f4ab95bd628e`, clink `f944a78aec4c` | CC0 1.0(라이브러리 `manifest.json`에 원본 페이지 재확인 2026-11-17 기록). ElevenLabs·Suno 생성은 쓰지 않음 |
+
+### 120점 고도화 그림·소리 정리 (2026-12-01)
+
+| 파일 | 수 | 도구·제작 기록 | 날짜·원본·프롬프트 | 확인 상태 |
+|---|---|---|---|---|
+| `public/assets/map-play/badge-helped.webp` (나의 성취 기록 「도움받아 해냈어요」 배지: 어른 손이 아이 손에 보석을 건네는 금테 메달) | 1 | GPT 이미지(Codex 기본 이미지 도구, 전역 스킬 `gpt-imagegen`, ChatGPT 구독) | 2026-12-01, 원본 `references/generated/score-120-20261201/badge-helped.png`, webp SHA-256 앞 16자 `d8cb82a666147f5c`. 프롬프트는 같은 작업의 앞 시도가 남기지 않아 기록 없음 | 화면(카드 보관함)에서 확인, 글자 없음, 내장 임시 원본 삭제 |
+| `public/assets/audio/knock.mp3` | −1 | 삭제: `map-hit-1.mp3`와 같은 바이트(Raclure, Freesound)라 `knock` 소리가 그 파일을 함께 씀 | — | `CREDITS.md` 줄 갱신 |
+| `public/assets/audio/npc-welcome.m4a` | −1 | 배포물에서 뺌: 2026-11 음성 교체 뒤 참조 없음. `_unused/public-assets/audio/`에 원본 보존 | — | — |
