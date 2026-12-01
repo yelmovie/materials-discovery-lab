@@ -25,3 +25,10 @@
 @keyframes maker-fall { from { transform: translateY(-14px); opacity: .2; } 25% { opacity: 1; } to { transform: translateY(22px); opacity: .85; } }
 html[data-reduced=true] .is-testing .maker-rain { animation: none; }
 @media (prefers-reduced-motion: reduce) { .is-testing .maker-rain { animation: none; } }
+/* 「예상 보기」 단추가 좁은 화면에서 패널 제목 끝을 가리지 않게 제목이 줄을 바꾼다(폰 높이에서는 한 줄을 지킨다). */
+@media (min-height: 521px) { .live-activity .tools:has(> .prediction-launch.recorded) > .tool-panel h3 { display: block; white-space: normal; word-break: keep-all; padding-right: 108px; } }
+/* 폰 높이(520px 이하)에서는 패널이 좁아, 되짚는 한 줄과 기록 카드의 둘째 문단을 빼고 고르는 단추와 다음 단추를 지킨다. */
+@media (max-height: 520px) {
+  .live-activity :is(.solid-stage, .air-stage) .tools .sample-feedback.success { display: none; }
+  .live-activity .air-stage .tools .evidence-card p + p { display: none; }
+}
