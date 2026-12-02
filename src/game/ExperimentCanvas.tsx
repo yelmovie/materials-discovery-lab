@@ -13,6 +13,8 @@ export default function ExperimentCanvas(props:ExperimentProps){
 
 function SampleExperiment({sample='rubber_soft',experiment='elastic_return',active=false,moving=false,reduced=false,onAction}:ExperimentProps){
  const m=materials.find(item=>item.id===sample)??materials[0],uid=useId().replace(/:/g,''),color=sampleColors[m.id];
+ // 2026-12-01 tool pictures (references/generated/cards-20261202) in the places the drawn shapes had; the motion is unchanged.
+ const tool=(name:string)=>`${import.meta.env.BASE_URL}assets/generated/cards/tool-${name}.webp`;
  const mechanical=experiment==='elastic_return'||experiment==='compression_recovery';
  const state=!active?'ready':moving?'running':'observed';
  const instructions={elastic_return:'집게를 잡아 바깥으로 당겼다가 손을 놓아요.',compression_recovery:'같은 힘으로 누른 다음 손을 떼어요.',light_transmission:'시료 뒤의 표시까지 빛이 가는지 살펴봐요.',water_absorption:'같은 크기의 물방울을 떨어뜨려요.'};
@@ -39,10 +41,11 @@ function SampleExperiment({sample='rubber_soft',experiment='elastic_return',acti
     <path d="M54 218H546" stroke="#a9bbac" strokeWidth="2"/>
     {mechanical&&<rect x="200" y="118" width="200" height="70" rx="10" fill="none" stroke="#718d81" strokeWidth="2" strokeDasharray="6 6"/>}
     {experiment==='light_transmission'&&<>
-     <path d="M72 130V178L108 167V141Z" fill="#5b7d76" stroke="#355d55" strokeWidth="3"/><rect x="43" y="137" width="31" height="34" rx="8" fill="#74978b"/>
+     <image href={tool('flashlight')} x="30" y="134" width="80" height="40"/>
      {active&&<><path d="M108 141 210 102V204L108 167Z" fill={`url(#${uid}-light)`}/>{m.transparent?<path d="M390 102 520 78V228L390 204Z" fill={`url(#${uid}-light)`}/>:<path d="M402 118 520 105V203L402 188Z" fill={`url(#${uid}-shadow)`}/>}</>}
-     <rect x="510" y="73" width="50" height="137" rx="9" fill={active&&m.transparent?'#fff8cc':'#e3e8df'} stroke="#91a69a" strokeWidth="3"/>
-     <path d="m535 129 6 15 15 1-12 10 4 16-13-9-13 9 4-16-12-10 15-1Z" fill={active&&m.transparent?'#ce9c33':'#a5b3a6'} opacity={active&&!m.transparent?.28:1}/>
+     <image href={tool('card')} x="493" y="110" width="84" height="70"/>
+     {active&&m.transparent&&<rect x="499" y="114" width="72" height="47" rx="3" fill="#fff3a8" opacity=".55"/>}
+     <path transform="translate(535 137) scale(.8) translate(-535 -150)" d="m535 129 6 15 15 1-12 10 4 16-13-9-13 9 4-16-12-10 15-1Z" fill={active&&m.transparent?'#ce9c33':'#a5b3a6'} opacity={active&&!m.transparent?.28:1}/>
     </>}
     {experiment==='elastic_return'?<ElasticSample uid={uid} art={m.id==='wood_raw'?`${import.meta.env.BASE_URL}assets/generated/wood-sample.webp`:`${import.meta.env.BASE_URL}assets/generated/materials/${m.id}.webp`} stretchy={!!m.cushioning} transparent={!!m.transparent} idle={!active} moving={moving} reduced={reduced} onPull={onAction&&(()=>onAction(0))}/>:<g className="sim-sample">
      <rect x={sx} y={sy} width={width} height={height} rx="10" fill={`url(#${uid}-sample)`} opacity={m.transparent?.68:1} stroke="#647d77" strokeWidth="3"/>
@@ -54,8 +57,8 @@ function SampleExperiment({sample='rubber_soft',experiment='elastic_return',acti
       {m.waterResistant?<><path d="M300 120c-14 17-18 26 0 26s14-9 0-26Z" fill="#62badd" stroke="#318ab6" strokeWidth="2"/><path d="m294 135 3-5" stroke="white" strokeWidth="3"/></>:<><ellipse cx="300" cy="141" rx="42" ry="16" fill="#695d46" opacity=".54"/><ellipse cx="300" cy="141" rx="56" ry="21" fill="none" stroke="#6c7560" strokeWidth="2" strokeDasharray="4 5"/></>}
      </>}
     </g>}
-    {experiment==='water_absorption'&&<><path d="M293 42h14v31l-7 12-7-12Z" fill="#e9f3ec" stroke="#74988c" strokeWidth="2"/><path d="M289 37h22" stroke="#74988c" strokeWidth="5"/>{!active&&<path d="M300 94c-8 10-10 15 0 15s8-5 0-15Z" fill="#6bb9da"/>}</>}
-    {experiment==='compression_recovery'&&<g className="sim-pressure-tool" transform={`translate(0 ${moving?sy-80:0})`}><rect x="271" y="34" width="58" height="43" rx="6" fill="#adc0ba" stroke="#59786b" strokeWidth="3"/><path d="M257 80h86" stroke="#59786b" strokeWidth="7" strokeLinecap="round"/>{moving&&<path d="M300 5v15m-8-8 8 8 8-8" fill="none" stroke="#3d7b66" strokeWidth="4"/>}</g>}
+    {experiment==='water_absorption'&&<><image href={tool('dropper')} x="289.6" y="24" width="20.8" height="62"/>{!active&&<image href={`${import.meta.env.BASE_URL}assets/generated/cards/raindrop.webp`} x="294" y="91" width="12" height="18"/>}</>}
+    {experiment==='compression_recovery'&&<g className="sim-pressure-tool" transform={`translate(0 ${moving?sy-80:0})`}><image href={tool('press')} x="257" y="17" width="86" height="67"/>{moving&&<path d="M300 5v15m-8-8 8 8 8-8" fill="none" stroke="#3d7b66" strokeWidth="4"/>}</g>}
    </svg>
    {experiment==='light_transmission'&&<div className="experiment-position-labels" aria-hidden="true"><span>손전등</span><span>시료</span><span>뒤쪽 표시</span></div>}
    {mechanical&&<div className="experiment-outline-key"><i aria-hidden="true"/>점선은 시험 전 시료의 윤곽이에요.</div>}

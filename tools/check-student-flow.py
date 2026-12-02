@@ -53,7 +53,7 @@ with sync_playwright() as p:
  for i in range(3):page.locator('.part-pills button').nth(i).click();page.get_by_role('button',name='이 부분 기록하기',exact=True).click()
  finish(page,'S01')
  for material,part in [('천','canopy'),('금속','frame'),('나무','handle')]:
-  names={'canopy':'우산 천','frame':'금속 살','handle':'손잡이'}
+  names={'canopy':'덮개','frame':'우산살','handle':'손잡이'}
   drag(page,page.locator('.drag-token').filter(has_text=re.compile('^'+material+'$')),page.locator('.drop-slot').filter(has=page.get_by_text(names[part],exact=True)))
   page.get_by_role('combobox',name='연결할 관찰 기록').select_option(part);page.get_by_role('button',name='근거와 함께 연결').click()
  finish(page,'S02',failure=True)

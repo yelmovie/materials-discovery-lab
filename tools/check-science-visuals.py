@@ -124,8 +124,10 @@ def inspect_liquid_precision(page, size):
     sample = page.locator('.water-balance').evaluate('''bar=>{
       const box=bar.closest('.workspace').getBoundingClientRect();
       const labels=[...bar.children], bounds=labels.map(e=>e.getBoundingClientRect());
-      return {amounts:labels.slice(0,3).map(e=>e.querySelector('b').textContent),
-              total:labels[3].textContent,
+      // 2026-12-01: only the 'no spill' line is shown; the amounts are in the vessels' accessible description.
+      const said=bar.parentElement.querySelector('.liquid-vessels').getAttribute('aria-label');
+      return {amounts:[...said.matchAll(/(?:처음 컵|넓은 용기|길쭉한 용기) ([0-9.]+)/g)].map(m=>m[1]+'%'),
+              total:labels.at(-1).textContent,
               contained:bounds.every(r=>r.left>=box.left&&r.right<=box.right&&r.bottom<=box.bottom),
               overlaps:bounds.some((a,i)=>bounds.slice(i+1).some(b=>
                 a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)),
@@ -220,7 +222,7 @@ def main():
                     page.set_viewport_size({'width': width, 'height': height})
                     fresh_demo(page)
                     inspect_liquid_precision(page, size)
-                    print(size + ': decimal water labels fit and total 100%', flush=True)
+                    print(size + ': water amounts (described for screen readers) and the no-spill line fit', flush=True)
                 assert not REPORT['pageErrors'] and not REPORT['consoleErrors'] and not REPORT['network404'], REPORT
                 REPORT['status'] = 'passed'
             finally:

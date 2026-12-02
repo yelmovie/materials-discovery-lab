@@ -267,7 +267,9 @@ def predict(page, label):
 
 
 def water_values(page):
-    return page.locator('.water-balance>span b').all_text_contents()
+    # 2026-12-01: the percentages left the screen; the vessels' accessible description still carries the amounts (out of 100).
+    label = page.locator('.liquid-vessels').get_attribute('aria-label') or ''
+    return [f'{v}%' for v in re.findall(r'(?:처음 컵|넓은 용기|길쭉한 용기) ([0-9.]+)', label)]
 
 
 def assert_stopped_water(page, before_decisions, label):
@@ -294,13 +296,13 @@ def run_flow(page):
     assert saved(page)['origin'] == 'student' and saved(page)['completedScreens'] == []
 
     stage('S01 manual part recording')
-    for part in ['우산 천', '금속 살', '손잡이']:
+    for part in ['덮개', '우산살', '손잡이']:
         page.get_by_role('button', name=part+' 살펴보기', exact=True).click()
         page.get_by_role('button', name='이 부분 기록하기', exact=True).click()
     finish(page, 'S01')
 
     go(page, 'S02')
-    for index, (material, part, name) in enumerate([('천', 'canopy', '우산 천'), ('금속', 'frame', '금속 살'), ('나무', 'handle', '손잡이')]):
+    for index, (material, part, name) in enumerate([('천', 'canopy', '덮개'), ('금속', 'frame', '우산살'), ('나무', 'handle', '손잡이')]):
         place(page, material, name, pointer=index == 0)
         page.get_by_role('combobox', name='연결할 관찰 기록').select_option(part)
         page.get_by_role('button', name='근거와 함께 연결').click()
@@ -336,13 +338,13 @@ def run_flow(page):
     wait_saved(page, 's.predictions.S06==="change"')
     before = decisions(saved(page))
     start_playback(page)
-    page.wait_for_function("[...document.querySelectorAll('.water-balance>span b')].map(e=>e.textContent).join(',')!=='100%,0%,0%'")
+    page.wait_for_function("!/처음 컵 100, 넓은 용기 0, 길쭉한 용기 0만큼/.test(document.querySelector('.liquid-vessels')?.getAttribute('aria-label')||'')")
     page.locator('.experiment-playback-button[aria-pressed=true]').click()
     assert_stopped_water(page, before, 'S06 explicit stop')
     before = decisions(saved(page))
     initial_water = water_values(page)
     start_playback(page)
-    page.wait_for_function('(before)=>JSON.stringify([...document.querySelectorAll(".water-balance>span b")].map(e=>e.textContent))!==JSON.stringify(before)', arg=initial_water)
+    page.wait_for_function('(before)=>!(document.querySelector(".liquid-vessels")?.getAttribute("aria-label")||"").includes("처음 컵 "+before[0].replace("%","")+",")', arg=initial_water)
     page.get_by_role('slider', name='붓기 기울기').press('ArrowRight')
     assert_stopped_water(page, before, 'S06 manual slider input stops playback')
     auto(page, 'S06 real transfer through all three vessels', timeout=25000)

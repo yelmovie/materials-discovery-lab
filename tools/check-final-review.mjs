@@ -106,7 +106,7 @@ async function fullFlow(view){
  where=view+' home';console.log(where);
  await p.goto(BASE+'/#home');await tap(role(p,'시작하기'));
  await p.locator('.story-film-intro').waitFor();await screenshot(p,dir,'intro');await tap(p.locator('.story-film-skip'));await route(p,'S01');
- for(const name of ['우산 천','금속 살','손잡이'])await tap(role(p,name+' 살펴보기'));
+ for(const name of ['덮개','우산살','손잡이'])await tap(role(p,name+' 살펴보기'));
  await snapshot('S01');await finish(p,'S01',dir,run);await next(p,'S02');
  where=view+' S02';console.log(where);
  for(const [mat,slot] of [['천','canopy'],['금속','frame'],['나무','handle']])await place(p,mat,slot);

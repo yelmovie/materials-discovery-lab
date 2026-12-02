@@ -92,10 +92,10 @@ try:
             checks.append({'name':'stop cancels pending part transitions'})
 
             start()
-            page.get_by_role('button', name='금속 살 살펴보기', exact=True).click()
+            page.get_by_role('button', name='우산살 살펴보기', exact=True).click()
             ended()
             page.wait_for_timeout(700)
-            assert '금속 살' in page.locator('.object-selected-badge').inner_text()
+            assert '우산살' in page.locator('.object-selected-badge').inner_text()
             checks.append({'name':'manual input takes over from playback'})
 
             start()

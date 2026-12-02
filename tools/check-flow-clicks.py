@@ -162,7 +162,7 @@ def main():
             tap(page.locator('.story-film-skip'))
             to_next(page, 'S01')
             # S01
-            for name in ['우산 천', '금속 살', '손잡이']:
+            for name in ['덮개', '우산살', '손잡이']:
                 tap(page.get_by_role('button', name=f'{name} 살펴보기').first)
             page.screenshot(path=str(OUT / 'S01.png'))
             challenges(page, 'S01', refs); concept(page, None)

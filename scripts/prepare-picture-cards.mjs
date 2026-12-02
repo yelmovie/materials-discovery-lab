@@ -20,6 +20,7 @@ const SHEETS = [
   { dir: 'cards-20261201', src: 'water-height.png', names: ['water-height'], whole: true, size: 720 },
   { dir: 'cards-20261201', src: 'fair-drop.png', names: ['fair-drop'], whole: true, size: 720 },
   { dir: 'cards-20261201', src: 'cup-tissue.png', names: ['cup-tissue'], whole: true, size: 720 },
+  { dir: 'cards-20261202', src: 'tools4.png', names: ['tool-flashlight', 'tool-press', 'tool-dropper', 'tool-card'] },
 ];
 mkdirSync(at(OUT), { recursive: true });
 const only = process.argv[2];

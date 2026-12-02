@@ -67,6 +67,7 @@
 - 2026-11-21 S01 「연필의 재료 찾기」의 연필 분해도 한 장을 Codex 기본 이미지 도구(GPT 이미지, 유료 요금제)로 새로 만들어 흑연심·나무 몸통·금속 띠·고무 지우개 네 조각(`generated/pencil/*.webp`)으로 잘랐어(같은 날 흑연심을 넣어 한 번 더 생성). 프롬프트와 원본은 `references/generated/pencil-20261121/`, 자르기는 `scripts/prepare-pencil-parts.mjs`. 조각 이름과 재료 칸 글자는 코드가 그려.
 - 2026-11-21 그림 카드: Codex 기본 이미지 도구(GPT 이미지, 유료 요금제)로 재료·부품·물건 그림 5장과 3D 시험 길의 단단이 1장을 새로 만들어 잘라 썼어(`generated/cards/*.webp`, `run-stage/dandani-cheer.webp`). 프롬프트와 원본은 `references/generated/cards-20261121/`, 자르기는 `scripts/prepare-picture-cards.mjs`. 카드 이름 글자는 코드가 그려.
 - 2026-12-01 세부 활동 그림: Codex 기본 이미지 도구(GPT 이미지)로 그림 6장을 새로 만들어 12조각으로 잘라 썼어(`generated/cards/balloon·bottle·ice·stone-water·raincoat·bicycle·water-height·fair-drop·cup-tissue·raindrop·rainstreak·rainsplash.webp`). 의뢰 문제 옆 그림(S03-a, S06-a, S07-a·c, S08-a, S09-c, S10-c), S07-c 보기 그림, S02 주문 제작의 빗방울에 써. 프롬프트와 원본은 `references/generated/cards-20261201/`, 자르기는 `scripts/prepare-picture-cards.mjs cards-20261201`. 글자는 코드가 그려.
+- 2026-12-02 S03 실험 도구 그림: Codex 기본 이미지 도구(GPT 이미지)로 손전등·누름판·스포이트·표시 받침을 한 장 만들어 잘라 썼어(`generated/cards/tool-*.webp`). 원본·프롬프트 `references/generated/cards-20261202/`. 같은 날 글을 바꾼 대사 5줄(모루 힌트 3줄, 단단이 의뢰 2줄)은 같은 ElevenLabs 목소리로 다시 만들었어(`audio/npc-elevenlabs/*-v2.mp3`, 기록 `docs/VOICE-FILL-20261118.json`).
 - 성취기준별 목표, 관찰할 증거, 새 상황 문제, 과학 표현의 범위와 출처를 `docs/screen-spec.json`의 화면별 `learning`에 연결했어. 실제 교사 검토 상태는 별도 항목으로 보존했어.
 
 - 사용자 제공 샘플과 기존 기획을 참고했어. 샘플 화면을 학생의 조작 가능한 UI처럼 배경에 그대로 붙이지 않았어.
