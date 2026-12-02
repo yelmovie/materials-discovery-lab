@@ -440,6 +440,9 @@ export default function WorldCanvas(props:Props){
     const zoom=Math.abs(zoomGoal-camera.zoom)<.0015?zoomGoal:camera.zoom+(zoomGoal-camera.zoom)*ease;
     const focus=this.revealFocus();
     const want=overview?{x:MAP_WIDTH/2,y:MAP_HEIGHT/2+(bottom-top)/2/zoom}:focus??(hand&&this.freeCenter?this.freeCenter:{x:this.pos.x,y:this.pos.y-50});
+    // Standing still, keep the next workshop's medal out from under the top bar and the lower buttons (it sits near the map's top or bottom edge), while the researcher stays in view.
+    if(!overview&&!focus&&!hand&&!this.path.length&&!this.manualOn&&want!==this.center){const next=worldDestinations[p.nextStage],halfH=height/2/zoom,above=(short?72:110)/zoom,below=(short?92:150)/zoom,keep=70/zoom;
+     if(next){const lo=next.y-halfH+below,hi=next.y+halfH-above,both=[Math.max(lo,this.pos.y-halfH+keep),Math.min(hi,this.pos.y+halfH-keep)];want.y=both[0]<=both[1]?Phaser.Math.Clamp(want.y,both[0],both[1]):Phaser.Math.Clamp(want.y,lo,Math.max(lo,hi));}}
     if(want!==this.center)this.center={x:this.center.x+(want.x-this.center.x)*ease,y:this.center.y+(want.y-this.center.y)*ease};
     if(!overview){
      const halfWidth=width/2/zoom,halfHeight=height/2/zoom;

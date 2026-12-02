@@ -10,6 +10,9 @@
 }
 .map-node.is-gem { transform: translate(-50%,-90%); }
 #root .route-world .map-node, #root .route-world .map-node:is(:hover,:active,:focus) { background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+/* 2026-12-02: the shared button:hover lift (translateY) replaced the centring transform, so a medal slid half its size away under the mouse and the click fell on the map. */
+#root .route-world .map-node:is(:hover,:active,:focus) { transform: translate(-50%,-56%); }
+#root .route-world .map-node.is-gem:is(:hover,:active,:focus) { transform: translate(-50%,-90%); }
 #root .route-world .map-node:focus-visible { outline: 4px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 8px #1d5d4f; }
 /* The rest medal now opens Moru's guide, so the floating "…" over Moru is not shown twice. */
 #root .route-world .map-guide > button { display: none !important; }
