@@ -16,7 +16,7 @@ const zonePlan:{experiment:Experiment;action:RunAction;name:string;actionLabel:s
  {experiment:'compression_recovery',action:'stomp',name:'누르기',actionLabel:'뛰어올라 밟기',lookFor:'누른 뒤의 모양',firstX:3},
  {experiment:'elastic_return',action:'pull',name:'당기기',actionLabel:'당기기',lookFor:'당긴 뒤의 모양',firstX:9.4,spacing:2.8},
  {experiment:'light_transmission',action:'light',name:'비추기',actionLabel:'비추기',lookFor:'뒤쪽 표시',firstX:15.2},
- {experiment:'water_absorption',action:'drop',name:'적시기',actionLabel:'물 떨어뜨리기',lookFor:'물방울',firstX:23.6},
+ {experiment:'water_absorption',action:'drop',name:'물방울',actionLabel:'물 떨어뜨리기',lookFor:'물방울',firstX:23.6},
 ];
 export const runCourse={startX:0,endX:28,patrols:[7.3,21.6]} as const;
 export const runZones:RunZone[]=zonePlan.map(({firstX,spacing,...zone})=>({...zone,checkpointX:firstX-1.6}));

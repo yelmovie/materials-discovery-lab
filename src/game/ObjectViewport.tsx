@@ -12,7 +12,7 @@ const anchors:Record<string,Record<string,[number,number]>>={umbrella:{canopy:[6
 const umbrellaGlow:Record<string,[number,number,number]>={canopy:[376,92,70],frame:[250,222,52],handle:[366,361,40]};
 function UmbrellaModel({selected}:{selected:string}){
  const glow=umbrellaGlow[selected];
- return <svg className="umbrella-study-model" viewBox="0 0 600 420" role="img" aria-label="펼친 우산의 천 아래에 금속 살이 있고 중심 봉 아래에는 나무 손잡이가 연결된 관찰 모형">
+ return <svg className="umbrella-study-model" viewBox="0 0 600 420" role="img" aria-label="펼친 우산의 덮개 아래에 우산살이 있고 중심 봉 아래에는 손잡이가 연결된 관찰 모형">
   <ellipse cx="330" cy="404" rx="150" ry="12" fill="#385e4c" opacity=".14"/>
   {glow&&<circle className="study-glow" cx={glow[0]} cy={glow[1]} r={glow[2]} fill="#ffe7a1" opacity=".55"/>}
   <image href="/assets/generated/umbrella.webp" x="90" y="0" width="420" height="420" preserveAspectRatio="xMidYMid meet"/>

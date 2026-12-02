@@ -27,7 +27,7 @@ export function guidance(s:Save,id:Screen):[string,string,string]{
    }
    return [!s.predictions.S06?'먼저 물의 모양과 양을 예상해요.':c.liquidStep<3?'「끝까지 붓기」를 눌러 물을 옮겨요.':'처음 컵에 돌아온 물을 눈금과 비교해요.','「누르는 동안 붓기」는 손을 떼면 멈춰요.',concept.observe];
   }
-  case 'S07':return ['마른 휴지를 확인하고 컵을 물속에 넣어요.','「공기 위치 표시 켜기」에서 공기가 있는 곳을 봐요.',concept.observe];
+  case 'S07':return ['마른 휴지를 확인하고 컵을 물속에 넣어요.','컵 안쪽 위의 휴지와 물이 올라온 높이를 견주어 봐요.',concept.observe];
   case 'S08':return [!s.checkpoints.open?'배출구를 열고 컵 안을 살펴봐요.':!s.checkpoints.airCompared?'닫힌 컵과 열린 컵에서 달라진 것을 비교해요.':'펌프를 세 번 눌러 주머니를 관찰해요.','같은 컵을 같은 깊이로 넣었어요. 이번에 바꾼 것은 배출구예요.',concept.observe];
   case 'S09':{
    const part=parts.find(p=>!linkedCorrectly(s,p));

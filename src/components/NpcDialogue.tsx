@@ -14,6 +14,9 @@ type Props = {
   detail?:ReactNode;
 };
 
+// Lines whose text changed were recorded again under a new name (old files kept). docs/VOICE-FILL-20261118.json lists them.
+const REVOICED:Record<string,string>={'dandani-mission-0':'dandani-mission-0-v2','dandani-mission-1':'dandani-mission-1-v2'};
+
 export function NpcDialogue({npc,name,lines,kind,muted,reducedMotion,children,detail}:Props) {
   const [index,setIndex]=useState(0);
   const [visible,setVisible]=useState('');
@@ -24,7 +27,8 @@ export function NpcDialogue({npc,name,lines,kind,muted,reducedMotion,children,de
   const finish=useRef(()=>{});
   const text=lines[index];
   const emotion=kind==='reward'||index===2?'happy':index===1?'think':'neutral';
-  const source=`/assets/audio/npc-elevenlabs/${npc}-${kind}${kind==='mission'?'-'+index:''}.mp3`;
+  const base=`${npc}-${kind}${kind==='mission'?'-'+index:''}`;
+  const source=`/assets/audio/npc-elevenlabs/${REVOICED[base]??base}.mp3`;
 
   useEffect(()=>{
     const media=matchMedia('(prefers-reduced-motion: reduce)');

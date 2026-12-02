@@ -19,9 +19,7 @@ export type Origin = 'student'|'demo';
 export const parts: Part[] = ['body','window','bumper'];
 export const tests: Test[] = ['rain','light','impact'];
 export const experiments: Experiment[] = ['elastic_return','light_transmission','water_absorption','compression_recovery'];
-export const partNames = {body:'몸체',window:'관찰창',bumper:'모서리 보호대',lid:'뚜껑',handle:'손잡이',canopy:'우산 천',frame:'금속 살'};
-// S02 asks which material each umbrella part is made of, so its slots are named by the part's job, not by a material (partNames says 「우산 천」「금속 살」).
-export const umbrellaRoles:Record<UmbrellaPart,string> = {canopy:'덮개',frame:'우산살',handle:'손잡이'};
+export const partNames = {body:'몸체',window:'관찰창',bumper:'모서리 보호대',lid:'뚜껑',handle:'손잡이',canopy:'덮개',frame:'우산살'};
 export const experimentNames = {elastic_return:'당기고 놓기', light_transmission:'빛 비추기', water_absorption:'물방울 떨어뜨리기', compression_recovery:'누르고 놓기'};
 export const testNames = {rain:'비 시험',light:'빛 시험',impact:'모서리 누르기 시험'};
 export const shortNames: Record<string,string> = {wood_raw:'코팅하지 않은 나무',metal_plate:'금속',glass_clear:'투명 유리',plastic_clear:'투명 플라스틱',plastic_opaque:'불투명 플라스틱',rubber_soft:'부드러운 고무'};
