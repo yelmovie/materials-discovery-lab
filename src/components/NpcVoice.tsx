@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {setMediaQuiet,voiceTurn} from '../services/audio';
+import {setLevel,setMediaQuiet,voiceTurn} from '../services/audio';
 
 /** offNote: why the voice is silent (the header mute or the voice switch in the settings), shown while `muted`. */
 export function NpcVoice({voice,muted,autoPlay=false,offNote='설정에서 목소리를 켜면 안내 음성을 들을 수 있어요.'}:{voice:string;muted:boolean;autoPlay?:boolean;offNote?:string}){
@@ -14,7 +14,7 @@ export function NpcVoice({voice,muted,autoPlay=false,offNote='설정에서 목�
   stop();setMessage('');
   const ticket=request.current;
   const audio=new Audio(voice);
-  player.current=audio;audio.preload='none';audio.volume=.75;voiceTurn('story',stop);
+  player.current=audio;audio.preload='none';setLevel(audio,.75);voiceTurn('story',stop);
   audio.onplaying=()=>{if(ticket===request.current){setPlaying(true);setMediaQuiet('story',true);}};
   audio.onended=stop;
   audio.onerror=()=>{if(ticket===request.current){stop();setMessage('음성을 불러오지 못했어요. 위의 글로 안내를 읽어 주세요.');}};

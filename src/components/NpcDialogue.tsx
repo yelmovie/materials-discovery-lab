@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {setMediaQuiet,voiceTurn} from '../services/audio';
+import {setLevel,setMediaQuiet,voiceTurn} from '../services/audio';
 import './npc-dialogue.css';
 const hasBatchim=(w:string)=>(w.charCodeAt(w.length-1)-0xac00)%28>0;
 
@@ -60,7 +60,7 @@ export function NpcDialogue({npc,name,lines,kind,muted,reducedMotion,children,de
     const audio=new Audio(source);
     player.current=audio;
     audio.preload='metadata';
-    audio.volume=.8;
+    setLevel(audio,.8);
     const update=()=>{
       const active=!audio.paused&&!audio.ended&&!document.hidden;
       if(alive)setPlaying(active);

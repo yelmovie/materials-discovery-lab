@@ -2,7 +2,7 @@ import {lazy,Suspense,useState,useEffect,useRef} from 'react';
 import Certificate from './Certificate';
 import {useGame} from '../state/GameContext';
 import {Icon} from '../components/Icon';
-import {clickSound,setMediaQuiet,voiceTurn} from '../services/audio';
+import {clickSound,setLevel,setMediaQuiet,voiceTurn} from '../services/audio';
 import {evidenceNames,parts,partNames,shortNames,canFinalize,voiceOff,type Phase} from '../domain/model';
 import {MaterialThumb} from './activity-kit';
 const ObjectViewport=lazy(()=>import('../game/ObjectViewport'));
@@ -21,7 +21,7 @@ export default function FinalPanels({navigate}:{navigate:(phase:Phase)=>void}){
   const audio=new Audio(`/assets/audio/npc-elevenlabs/tori-ending-${endingLine}.mp3`),release=()=>setMediaQuiet('ending',false);
   const stop=()=>{audio.onplaying=audio.onended=audio.onerror=null;audio.pause();audio.removeAttribute('src');audio.load();release();voiceTurn('ending',null);};
   const hidden=()=>{if(document.hidden)stop();};
-  audio.volume=.8;audio.onplaying=()=>setMediaQuiet('ending',true);audio.onended=audio.onerror=release;
+  setLevel(audio,.8);audio.onplaying=()=>setMediaQuiet('ending',true);audio.onended=audio.onerror=release;
   voiceTurn('ending',stop);
   void audio.play().catch(release);
   document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',stop);

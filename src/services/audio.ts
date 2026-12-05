@@ -11,13 +11,33 @@ export type OpenSound='open-door'|'open-shine';
 // Levels bring the library files near the Kenney UI sounds; the entrance stays soft.
 // 2026-12-05 earshot check: hint, card-slot, record, success and map-swing set so every effect plays within +-2 LU of the others
 // (docs/reviews/SCORE-20261205.md, sound check). Footsteps and the villain entrance stay under that on purpose.
+// 2026-12-06: the wrong-answer pluck sat 5.2 LU (max-M) under the success chime; retry 1.6 brings it 1.1 LU under (docs/reviews/AUDIO-FIX-20261206.md).
 // Sounds that are the very same recording share one file (D5): the S05 wood block is the map's first knock.
 const sameFile:Partial<Record<Sound,string>>={knock:'map-hit-1'};
-const levels:Partial<Record<Sound,number>>={hint:.55,'card-slot':.8,success:1.1,'map-swing':1.1,record:.72,deliver:.8,knock:.9,'map-hit-2':.85,'map-exit':.8,'map-appear':.55,'map-bump':.6,'map-victory':.75,'card-epic':.8,'card-complete':.75,'open-door':.9,'open-shine':.8};
+const levels:Partial<Record<Sound,number>>={retry:1.6,hint:.55,'card-slot':.8,success:1.1,'map-swing':1.1,record:.72,deliver:.8,knock:.9,'map-hit-2':.85,'map-exit':.8,'map-appear':.55,'map-bump':.6,'map-victory':.75,'card-epic':.8,'card-complete':.75,'open-door':.9,'open-shine':.8};
 let context:AudioContext|null=null,started=false;
 // Why the music is ducked: one name tag per voice player or clip ('line', 'dialogue', 'story', 'ending', 'clip').
 // It comes back only when every tag is gone, so a voice that ends never lifts the music under another one that is still speaking.
 const quietTags=new Set<string>();
+// iPad Safari ignores HTMLMediaElement.volume (_shared/AUDIO-REMAINING-FIX-20261206.md B). A same-origin media element is routed once
+// through the shared context into its own GainNode, and its level is set there (0.24 s ramp when asked). False: no context yet, a foreign file
+// or the routing failed, so the caller keeps using el.volume.
+const routed=new WeakMap<HTMLMediaElement,GainNode>();
+function setGain(el:HTMLMediaElement,level:number,ramp=false){
+ const c=context;if(!c)return false;
+ let gain=routed.get(el);
+ if(gain&&gain.context!==c)return false;
+ // Routed only while the context runs: a suspended one would hold a routed element silent until the first touch.
+ if(!gain){if(c.state!=='running')return false;
+  try{if(new URL(el.currentSrc||el.src,location.href).origin!==location.origin)return false;
+   gain=c.createGain();c.createMediaElementSource(el).connect(gain);gain.connect(c.destination);routed.set(el,gain);el.volume=1;}catch{return false;}
+ }
+ gain.gain.cancelScheduledValues(c.currentTime);
+ if(ramp)gain.gain.setTargetAtTime(level,c.currentTime,.08);else gain.gain.setValueAtTime(level,c.currentTime);
+ return true;
+}
+/** Sets a voice or effect element's level: through its GainNode where Web Audio runs, else el.volume. */
+export function setLevel(el:HTMLMediaElement,level:number){if(!setGain(el,level))el.volume=level;}
 const quiet=()=>quietTags.size>0;
 export type Music='main'|'finale';
 // Suno tracks (references/suno). The main theme loops; the finale plays once and then rests.
@@ -91,6 +111,7 @@ function syncMusic(){
 const FADE_MS=200;let fade=0;
 function setMusicVolume(a:HTMLAudioElement,target:number){
  if(fade)cancelAnimationFrame(fade);fade=0;
+ if(setGain(a,target,!a.paused))return;
  if(a.paused||typeof requestAnimationFrame!=='function'||Math.abs(a.volume-target)<.002){a.volume=target;return;}
  const from=a.volume,start=performance.now();
  const step=(now:number)=>{const k=Math.min(1,Math.max(0,(now-start)/FADE_MS));a.volume=Math.min(1,Math.max(0,from+(target-from)*k));fade=k<1?requestAnimationFrame(step):0;};
@@ -145,7 +166,7 @@ export function playSound(name:Sound,keep=false){if(!started||settings.muted||se
   while(live.length>=REWARD_VOICES){const a=live.shift()![1];a.pause();a.currentTime=0;}
  }else{stopEffects('ui');if(keep)kept=name;}
  if((name==='pour'||name==='air')&&context?.state==='running'){const c=context;[0,.075,.15].forEach((delay,i)=>{const osc=c.createOscillator(),gain=c.createGain(),t=c.currentTime+delay;osc.type='sine';osc.frequency.setValueAtTime(name==='pour'?420+i*140:720-i*140,t);osc.frequency.exponentialRampToValueAtTime(name==='pour'?700+i*90:300,t+.14);gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(settings.sfx*SFX_GAIN*.09*duck,t+.008);gain.gain.exponentialRampToValueAtTime(.0001,t+.16);osc.connect(gain);gain.connect(c.destination);const node={osc,gain};activeCues.add(node);osc.onended=()=>{activeCues.delete(node);osc.disconnect();gain.disconnect();};osc.start(t);osc.stop(t+.18);});return;}let a=players.get(name);if(!a){a=new Audio(`/assets/audio/${sameFile[name]??name}.mp3`);a.preload='none';players.set(name,a);}else a.currentTime=0;
- startedAt.set(name,performance.now());a.volume=Math.min(1,settings.sfx*SFX_GAIN*(levels[name]??1)*duck);void a.play().catch(()=>{});}
+ startedAt.set(name,performance.now());setLevel(a,Math.min(1,settings.sfx*SFX_GAIN*(levels[name]??1)*duck));void a.play().catch(()=>{});}
 export function startAudio(){if(!started){document.addEventListener('visibilitychange',visibility);document.addEventListener('map-finale',mapFinaleChange);}started=true;try{if(!context)context=new AudioContext();if(context.state==='suspended')void context.resume().catch(()=>{});}catch{/* Silent play retains all visual feedback. */}sync();}
 export function clickSound(success=false,keep=false){playSound(success?'success':'select',keep);}
 /** True while an effect that was started is still sounding (`limit` ms at most, in case its end is never reported). */

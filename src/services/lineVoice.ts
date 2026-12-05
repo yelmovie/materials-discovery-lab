@@ -1,4 +1,4 @@
-import {setMediaQuiet,voiceMuted,onVoiceOff,voiceTurn} from './audio';
+import {setLevel,setMediaQuiet,voiceMuted,onVoiceOff,voiceTurn} from './audio';
 
 /** One character line at a time (concept captions, hints, map guide, villain bubbles).
  * A new line stops the previous one and any other voice player (dialogue, story, ending); music ducks while it plays (name tag 'line'); mute and the effect volume apply. */
@@ -30,7 +30,7 @@ export function playLine(src:string|undefined,onEnd?:()=>void,who?:Speaker){
  if(!src||voiceMuted()||document.hidden){onEnd?.();return false;}
  // Not tried before the first input (it would be refused): whoever waits for its end goes on now, the line itself comes after the input.
  if(!activated()){early={play:()=>{playLine(src,undefined,who);},who};onEnd?.();return false;}
- const audio=new Audio(src);current=audio;currentSrc=src;currentEnd=onEnd;speaker=who;audio.volume=.8;voiceTurn('line',yieldLine);
+ const audio=new Audio(src);current=audio;currentSrc=src;currentEnd=onEnd;speaker=who;setLevel(audio,.8);voiceTurn('line',yieldLine);
  const done=()=>{if(current!==audio)return;current=null;currentEnd=undefined;speaker=undefined;setMediaQuiet('line',false);voiceTurn('line',null);onEnd?.();};
  audio.onplaying=()=>{if(current===audio)setMediaQuiet('line',true);};audio.onended=done;audio.onerror=done;
  void audio.play().catch(done);
