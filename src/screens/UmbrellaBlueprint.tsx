@@ -19,7 +19,7 @@ export function UmbrellaBlueprint({done,miss,picked,onPlace,onLook}:{done:Umbrel
   {hit}
   <g className="ub-tag" transform={`translate(${tags[p][0]} ${tags[p][1]})`}><rect x="-50" y="-15" width="100" height="30" rx="15"/><text textAnchor="middle" dy="6">{partNames[p]} {has(p)?'✓':miss===p?'?':'＋'}</text></g>
  </g>;
- return <figure className={`umbrella-blueprint ${complete?'is-complete':''}`} aria-label="점선 우산 그림: 재료 카드를 알맞은 부분에 끌어다 놓아요">
+ return <figure data-next-action={!!picked&&!complete||undefined} className={`umbrella-blueprint ${complete?'is-complete':''}`} aria-label="점선 우산 그림: 재료 카드를 알맞은 부분에 끌어다 놓아요">
   <svg viewBox="0 0 400 360">
    <defs>
     <linearGradient id="ub-cloth" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#4f72c0"/><stop offset="1" stopColor="#233f80"/></linearGradient>
