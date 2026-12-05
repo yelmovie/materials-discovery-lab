@@ -27,8 +27,8 @@ describe('villain voice lines and map fight cues',()=>{
   expect(played('map-swing')[0].paused,'the voice starting does not cut the swing').toBe(false);
   expect(played('map-hit-1')[0].plays).toBe(1);
   expect(played('map-hit-1')[0].volume).toBeGreaterThanOrEqual(.4*.7);
-  expect(played('select')).toHaveLength(1);expect(played('select')[0].volume,'a click under a voice: 0.4 × 0.4').toBeCloseTo(.16);
-  audio.setMediaQuiet('line',false);audio.playSound('select');expect(played('select')[0].volume,'back to its level').toBeCloseTo(.4);audio.setMediaQuiet('line',true);
+  expect(played('select')).toHaveLength(1);expect(played('select')[0].volume,'a click under a voice: 0.4 × 1.53 × 0.4').toBeCloseTo(.4*1.53*.4);
+  audio.setMediaQuiet('line',false);audio.playSound('select');expect(played('select')[0].volume,'back to its level').toBeCloseTo(.4*1.53);audio.setMediaQuiet('line',true);
   expect(played('card-reveal'),'card cues are not fight cues').toHaveLength(0);
   audio.setMediaQuiet('line',false);audio.stopAudio();
  });

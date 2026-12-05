@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {useGame} from '../state/GameContext';
 import {playLine,stopLine} from '../services/lineVoice';
+import {setMediaQuiet} from '../services/audio';
 import films from '../domain/story-films.json';
 import './story-film.css';
 
@@ -26,10 +27,10 @@ export function StoryFilm({kind,onDone}:{kind:FilmKind;onDone:()=>void}){
  const done=()=>{if(finished.current)return;finished.current=true;stopLine();markFilmSeen(kind);onDone();};
  const play=(v:HTMLVideoElement)=>{setPlayback('loading');void v.play().catch(error=>{if(v.isConnected&&error.name!=='AbortError')setPlayback(error.name==='NotAllowedError'?'paused':'failed');});};
  useEffect(()=>{
-  skip.current?.focus();const v=video.current;if(v&&!reduced)play(v);
+  setMediaQuiet('film',true);skip.current?.focus();const v=video.current;if(v&&!reduced)play(v);
   const visibility=()=>{if(document.hidden)v?.pause();};const key=(e:KeyboardEvent)=>{if(e.key==='Escape')done();};
   document.addEventListener('visibilitychange',visibility);document.addEventListener('keydown',key);
-  return()=>{document.removeEventListener('visibilitychange',visibility);document.removeEventListener('keydown',key);stopLine();if(v){v.pause();v.removeAttribute('src');v.load();}};
+  return()=>{document.removeEventListener('visibilitychange',visibility);document.removeEventListener('keydown',key);stopLine();if(v){v.pause();v.removeAttribute('src');v.load();}setMediaQuiet('film',false);};
  },[]);
  useEffect(()=>{if(playback!=='loading')return;const t=setTimeout(()=>{video.current?.pause();setPlayback('failed');},8000);return()=>clearTimeout(t);},[playback]);
  useEffect(()=>{if(playback!=='ended')return;const t=setTimeout(done,900);return()=>clearTimeout(t);},[playback]);

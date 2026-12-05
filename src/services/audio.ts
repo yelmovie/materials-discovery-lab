@@ -27,13 +27,19 @@ let music:HTMLAudioElement|null=null,track:Music='main',finaleDone=false;
 let mapFinale=false;
 const nowPlaying=():Music=>mapFinale?'finale':track;
 // The finale has played to its end while its screen or dialog is still shown: the main theme carries on at AFTER_FINALE of its level instead of silence.
-const AFTER_FINALE=.45;
+// 2026-12-05 mix standard (_shared/AUDIO-MIX-STANDARD-20261205.md): music stays 6-8 LU under the voices also after the finale, so no extra cut.
+const AFTER_FINALE=1;
 const afterFinale=()=>nowPlaying()==='finale'&&finaleDone;
 // main-theme.mp3 is cut to 26 bars (103.7 BPM) with the ring-out and pickup folded over the joint
 // (docs/SUNO-BGM-PROMPTS.md). Web Audio loops those exact samples; <audio loop> would leave a gap.
 const LOOP={start:11616/48000,end:2900786/48000};
 let loopBuffer:AudioBuffer|null=null,loopLoad:Promise<void>|null=null,loopSource:AudioBufferSourceNode|null=null,loopGain:GainNode|null=null,loopFailed=false;
-const musicVolume=()=>Math.min(1,settings.bgm*1.6)*(quiet()?.25:1)*(afterFinale()?AFTER_FINALE:1);
+// 2026-12-05 mix standard, measured with earshot (docs/reviews/SCORE-20261205.md): at the default bgm .18 the music sits 6-8 LU under the voices,
+// 8-10 LU under them while a voice ducks it (x.78), and is silent (faded) while a concept clip or story film plays.
+const MUSIC_GAIN=2.45,DUCK=.78,FILM_TAGS=['clip','film'];
+// The music went up 3.7 dB for that, so every effect goes up the same: effects keep their old place against the music and stay 6+ LU under the voices.
+const SFX_GAIN=1.53;
+const musicVolume=()=>FILM_TAGS.some(t=>quietTags.has(t))?0:Math.min(1,settings.bgm*MUSIC_GAIN)*(quiet()?DUCK:1)*(afterFinale()?AFTER_FINALE:1);
 function stopLoop(){if(!loopSource)return;try{loopSource.stop();}catch{}loopSource.disconnect();loopSource=null;}
 let settings:Settings={muted:false,bgm:.18,sfx:.4,voice:true,reducedMotion:false};
 const activeCues=new Set<{osc:OscillatorNode;gain:GainNode}>();
@@ -100,7 +106,7 @@ export function playMove(kind:Move){
  const files=moveFiles[kind],buffer=moveBuffers.get(files[kind==='step'?moveTurn%files.length:0]);if(!buffer)return false;
  if(kind==='step')moveTurn++;
  const src=c.createBufferSource(),gain=c.createGain();
- src.buffer=buffer;src.playbackRate.value=kind==='step'?.94+Math.random()*.12:1;gain.gain.value=settings.sfx*moveLevels[kind]*(quiet()?.5:1);
+ src.buffer=buffer;src.playbackRate.value=kind==='step'?.94+Math.random()*.12:1;gain.gain.value=settings.sfx*SFX_GAIN*moveLevels[kind]*(quiet()?.5:1);
  src.connect(gain);gain.connect(c.destination);moveSources.add(src);src.onended=()=>{moveSources.delete(src);src.disconnect();gain.disconnect();};src.start();
  return true;
 }
@@ -138,8 +144,8 @@ export function playSound(name:Sound,keep=false){if(!started||settings.muted||se
   const live=[...players].filter(([other,a])=>other!==name&&rewardCue(other)&&!a.paused&&!a.ended).sort((x,y)=>(startedAt.get(x[0])??0)-(startedAt.get(y[0])??0));
   while(live.length>=REWARD_VOICES){const a=live.shift()![1];a.pause();a.currentTime=0;}
  }else{stopEffects('ui');if(keep)kept=name;}
- if((name==='pour'||name==='air')&&context?.state==='running'){const c=context;[0,.075,.15].forEach((delay,i)=>{const osc=c.createOscillator(),gain=c.createGain(),t=c.currentTime+delay;osc.type='sine';osc.frequency.setValueAtTime(name==='pour'?420+i*140:720-i*140,t);osc.frequency.exponentialRampToValueAtTime(name==='pour'?700+i*90:300,t+.14);gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(settings.sfx*.09*duck,t+.008);gain.gain.exponentialRampToValueAtTime(.0001,t+.16);osc.connect(gain);gain.connect(c.destination);const node={osc,gain};activeCues.add(node);osc.onended=()=>{activeCues.delete(node);osc.disconnect();gain.disconnect();};osc.start(t);osc.stop(t+.18);});return;}let a=players.get(name);if(!a){a=new Audio(`/assets/audio/${sameFile[name]??name}.mp3`);a.preload='none';players.set(name,a);}else a.currentTime=0;
- startedAt.set(name,performance.now());a.volume=Math.min(1,settings.sfx*(levels[name]??1)*duck);void a.play().catch(()=>{});}
+ if((name==='pour'||name==='air')&&context?.state==='running'){const c=context;[0,.075,.15].forEach((delay,i)=>{const osc=c.createOscillator(),gain=c.createGain(),t=c.currentTime+delay;osc.type='sine';osc.frequency.setValueAtTime(name==='pour'?420+i*140:720-i*140,t);osc.frequency.exponentialRampToValueAtTime(name==='pour'?700+i*90:300,t+.14);gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(settings.sfx*SFX_GAIN*.09*duck,t+.008);gain.gain.exponentialRampToValueAtTime(.0001,t+.16);osc.connect(gain);gain.connect(c.destination);const node={osc,gain};activeCues.add(node);osc.onended=()=>{activeCues.delete(node);osc.disconnect();gain.disconnect();};osc.start(t);osc.stop(t+.18);});return;}let a=players.get(name);if(!a){a=new Audio(`/assets/audio/${sameFile[name]??name}.mp3`);a.preload='none';players.set(name,a);}else a.currentTime=0;
+ startedAt.set(name,performance.now());a.volume=Math.min(1,settings.sfx*SFX_GAIN*(levels[name]??1)*duck);void a.play().catch(()=>{});}
 export function startAudio(){if(!started){document.addEventListener('visibilitychange',visibility);document.addEventListener('map-finale',mapFinaleChange);}started=true;try{if(!context)context=new AudioContext();if(context.state==='suspended')void context.resume().catch(()=>{});}catch{/* Silent play retains all visual feedback. */}sync();}
 export function clickSound(success=false,keep=false){playSound(success?'success':'select',keep);}
 /** True while an effect that was started is still sounding (`limit` ms at most, in case its end is never reported). */

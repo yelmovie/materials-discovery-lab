@@ -18,7 +18,7 @@ g.AudioContext=undefined;
 const emit=(type:string,detail?:unknown)=>listeners[type]?.forEach(fn=>fn({detail}));
 const song=(name:string)=>created.filter(a=>a.src.endsWith(`/bgm/${name}.mp3`)).at(-1);
 const settings={muted:false,bgm:.18,sfx:.4,voice:true,reducedMotion:false};
-const full=Math.min(1,settings.bgm*1.6);
+const full=Math.min(1,settings.bgm*2.45);
 
 describe('music ducking by name tag',()=>{
  beforeEach(()=>{created.length=0;doc.hidden=false;});
@@ -29,13 +29,14 @@ describe('music ducking by name tag',()=>{
   const main=song('main-theme')!;
   expect(main.paused).toBe(false);expect(main.volume).toBeCloseTo(full);
   audio.setMediaQuiet('line',true);audio.setMediaQuiet('dialogue',true);
-  expect(main.volume).toBeCloseTo(full*.25);expect(main.paused,'ducked, not stopped').toBe(false);
+  expect(main.volume).toBeCloseTo(full*.78);expect(main.paused,'ducked, not stopped').toBe(false);
   audio.setMediaQuiet('line',false);
-  expect(main.volume,'another voice is still speaking').toBeCloseTo(full*.25);expect(audio.mediaQuiet()).toBe(true);
+  expect(main.volume,'another voice is still speaking').toBeCloseTo(full*.78);expect(audio.mediaQuiet()).toBe(true);
   audio.setMediaQuiet('line',false);
-  expect(main.volume,'letting go twice changes nothing').toBeCloseTo(full*.25);
+  expect(main.volume,'letting go twice changes nothing').toBeCloseTo(full*.78);
   audio.setMediaQuiet('dialogue',false);
   expect(main.volume).toBeCloseTo(full);expect(audio.mediaQuiet()).toBe(false);
+  audio.setMediaQuiet('film',true);expect(main.volume,'a film silences the music').toBeCloseTo(0);audio.setMediaQuiet('film',false);expect(main.volume).toBeCloseTo(full);
   audio.setMediaQuiet('clip',true);audio.stopAudio();
   expect(audio.mediaQuiet(),'stopping the audio drops every tag').toBe(false);
  });
@@ -63,7 +64,7 @@ describe('music ducking by name tag',()=>{
   audio.setMusic('main');audio.stopAudio();
  });
 
- it('when the finale has played to its end the main theme carries on at 0.45, and at full level after leaving',async()=>{
+ it('when the finale has played to its end the main theme carries on at its own level (mix standard 12-05), also after leaving',async()=>{
   const audio=await import('../src/services/audio');
   audio.updateAudio(settings);audio.startAudio();
   // The ending and certificate screens.
@@ -72,8 +73,8 @@ describe('music ducking by name tag',()=>{
   expect(finale.paused).toBe(false);expect(song('main-theme')!.paused).toBe(true);
   finale.paused=true;finale.onended?.();
   const after=song('main-theme')!;
-  expect(after.paused,'no silence after the song').toBe(false);expect(after.volume).toBeCloseTo(full*.45);
-  audio.setMediaQuiet('ending',true);expect(after.volume).toBeCloseTo(full*.45*.25);audio.setMediaQuiet('ending',false);
+  expect(after.paused,'no silence after the song').toBe(false);expect(after.volume).toBeCloseTo(full);
+  audio.setMediaQuiet('ending',true);expect(after.volume).toBeCloseTo(full*.78);audio.setMediaQuiet('ending',false);
   audio.setMusic('main');
   expect(song('main-theme')!.paused).toBe(false);expect(song('main-theme')!.volume,'leaving the screen').toBeCloseTo(full);
   // The map finale dialog.
@@ -81,7 +82,7 @@ describe('music ducking by name tag',()=>{
   const again=song('finale')!;
   expect(again.paused,'the song starts over').toBe(false);expect(again.volume).toBeCloseTo(full);expect(song('main-theme')!.paused).toBe(true);
   again.paused=true;again.onended?.();
-  expect(song('main-theme')!.paused).toBe(false);expect(song('main-theme')!.volume).toBeCloseTo(full*.45);
+  expect(song('main-theme')!.paused).toBe(false);expect(song('main-theme')!.volume).toBeCloseTo(full);
   emit('map-finale',{open:false});
   expect(song('main-theme')!.volume,'closing the dialog').toBeCloseTo(full);
   audio.stopAudio();
@@ -116,10 +117,10 @@ describe('music ducking by name tag',()=>{
   stopLine();
   audio.updateAudio({...settings,voice:false});expect(audio.voiceMuted()).toBe(true);
   audio.playSound('select');const click=created.filter(a=>a.src.endsWith('/select.mp3')).at(-1)!;
-  expect(click.paused,'voice off: the click still sounds').toBe(false);expect(click.volume).toBeCloseTo(.4);
+  expect(click.paused,'voice off: the click still sounds').toBe(false);expect(click.volume).toBeCloseTo(.4*1.53);
   // The effect volume scales every effect: 50 % in the settings is sfx 0.2.
-  audio.updateAudio({...settings,sfx:.2});audio.playSound('select');expect(click.volume).toBeCloseTo(.2);
-  audio.playSound('map-hit-2');expect(created.filter(a=>a.src.endsWith('/map-hit-2.mp3')).at(-1)!.volume).toBeCloseTo(.2*.85);
+  audio.updateAudio({...settings,sfx:.2});audio.playSound('select');expect(click.volume).toBeCloseTo(.2*1.53);
+  audio.playSound('map-hit-2');expect(created.filter(a=>a.src.endsWith('/map-hit-2.mp3')).at(-1)!.volume).toBeCloseTo(.2*1.53*.85);
   audio.updateAudio({...settings,muted:true});expect(audio.voiceMuted(),'the header mute silences voices too').toBe(true);
   audio.updateAudio(settings);audio.stopAudio();
  });

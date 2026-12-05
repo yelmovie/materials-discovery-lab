@@ -69,15 +69,15 @@ describe('effect lanes, footsteps and voice turns',()=>{
   audio.playSound('map-hit-1');audio.playSound('select');
   for(let i=0;i<4;i++)expect(audio.playMove('step')).toBe(true);
   expect(steps.map(s=>s.file.replace(/.*\//,''))).toEqual(['step-1.mp3','step-2.mp3','step-1.mp3','step-2.mp3']);
-  for(const step of steps){expect(step.rate).toBeGreaterThanOrEqual(.94);expect(step.rate).toBeLessThanOrEqual(1.06);expect(step.gain).toBeCloseTo(.4*.4);}
+  for(const step of steps){expect(step.rate).toBeGreaterThanOrEqual(.94);expect(step.rate).toBeLessThanOrEqual(1.06);expect(step.gain).toBeCloseTo(.4*1.53*.4);}
   expect(sound('map-hit-1').paused,'a step does not cut a fight cue').toBe(false);
   expect(sound('select').paused,'nor a UI sound').toBe(false);
   audio.playSound('success');
   expect(steps.every(s=>!s.stopped),'a UI sound does not cut a step').toBe(true);
   expect(audio.playMove('jump')).toBe(true);
-  expect(steps.at(-1)!.file).toMatch(/jump\.mp3$/);expect(steps.at(-1)!.rate).toBe(1);expect(steps.at(-1)!.gain).toBeCloseTo(.4*.67);
+  expect(steps.at(-1)!.file).toMatch(/jump\.mp3$/);expect(steps.at(-1)!.rate).toBe(1);expect(steps.at(-1)!.gain).toBeCloseTo(.4*1.53*.67);
   audio.setMediaQuiet('line',true);
-  expect(audio.playMove('step')).toBe(true);expect(steps.at(-1)!.gain,'half under a voice').toBeCloseTo(.4*.4*.5);
+  expect(audio.playMove('step')).toBe(true);expect(steps.at(-1)!.gain,'half under a voice').toBeCloseTo(.4*1.53*.4*.5);
   audio.setMediaQuiet('line',false);
   const before=steps.length;
   emit('map-finale',{open:true});
