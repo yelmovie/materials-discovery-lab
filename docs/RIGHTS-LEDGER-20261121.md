@@ -161,3 +161,23 @@
 | `public/assets/audio/npc-welcome.m4a` | −1 | 배포물에서 뺌: 2026-11 음성 교체 뒤 참조 없음. `_unused/public-assets/audio/`에 원본 보존 | — | — |
 | `public/assets/generated/cards/tool-flashlight·tool-press·tool-dropper·tool-card.webp` (S03 기존 방식 무대의 도구) | 4 | Codex CLI 기본 이미지 도구(GPT 이미지, `gpt-imagegen`) 1장을 `scripts/prepare-picture-cards.mjs cards-20261202`로 잘라 씀 | 2026-12-02. 원본·프롬프트 `references/generated/cards-20261202/`(`PROMPT.md`) | Codex(GPT 이미지) 로그인 계정. 요금제는 이 세션에서 조회하지 못함(이전 기록과 같은 계정) |
 | `public/assets/audio/npc-elevenlabs/moru-hint-04-v2·05-v2·25-v2, dandani-mission-0-v2·1-v2.mp3` (글을 바꾼 대사) | 5 | ElevenLabs API(`eleven_v4`, 같은 voiceId: 모루 Klamon `dnZGOA54w68T7vLLPFTp`, 단단이 Taek `rCm09Tf1yMYbOyCRLDyB`), `_shared/voice-fill-20261118/el_api.py`. 받아쓰기 검수 일치 0.95~1.0 | 2026-12-02. requestId·받아쓰기·해시 `docs/VOICE-FILL-20261118.json`(group `redo-20261202`), 작업 폴더 `_scratch/voice-fill-20261118/09/redo-20261202/` | ElevenLabs Creator 요금제(계정 조회 2026-12-02: tier `creator`, status `active`), 218자 사용. 예전 파일은 지우지 않음 |
+
+## 2026-12-06 추가: 요금제·약관 화면 증빙 (위 표를 고치지 않고 덧붙임)
+
+2026-12-06 아침 사용자의 크롬(로그인 상태)에서 화면만 열어 캡처했다(설정 변경 없음). 이름·이메일·계정명은 잘랐다. 원본과 설명은 `_shared/ai-plan-evidence-20261206/`(깃 밖)에 있다. 저장소에는 가릴 값이 없는 것은 원본, Suno·ElevenLabs는 가린 사본(`-masked`)만 넣었다.
+
+| 증빙 파일(`docs/rights-evidence/`) | 보이는 내용 | 뒷받침하는 장부 줄 | 위 「사용자가 줘야 하는 자료」 |
+|---|---|---|---|
+| `chatgpt-plan-pro-20261206.png` | ChatGPT 플랜 Pro | 1절 Codex·OpenAI·`gpt-imagegen` 그림 전부(배경·캐릭터·로고, generated, run-stage, npc-expressions, reward-cards, 지도 악당·반응 자세, 연필·그림 카드, 앱 아이콘, 인증서 테두리), 2절 이야기 영상의 첫 장면 그림, 3D 모형의 입력 그림 | 3번 |
+| `openai-terms-header-20261206.png` | OpenAI 이용약관(한국어, ROW) 발효일 2026-01-01 | 같은 그림 줄 | 3번 |
+| `openai-terms-output-ownership-20261206.png` | 「콘텐츠의 소유권」: 사용자가 출력을 소유하고 OpenAI는 출력의 권리를 사용자에게 양도. 「콘텐츠 유사성」 단서 | 같은 그림 줄 | 3번 |
+| `elevenlabs-plan-creator-20261206-masked.png` | 현재 Creator 요금제(사용 크레딧·갱신일 가림) | 5절 ElevenLabs 목소리 3줄 | 8번(Creator 부분) |
+| `suno-plan-premier-20261206-masked.png` | Current plan Premier(연간), 유료 요금제 「Commercial use rights」 표기(결제일·크레딧 가림) | 3절 배경음 2개 | 9번 |
+| `google-ai-pro-plan-20261206.png` | 현재 요금제 Google AI Pro 5TB(주 계정) | 2절 이야기 영상의 인트로 3장면(Gemini 앱, 주 계정) | — |
+
+한계(증빙이 채우지 못한 것):
+- 캡처는 2026-12-06 시점 요금제다. 생성 시점(2026-10~11월) 요금제는 사용자 확인(2026-11-18 음성·음악, 2026-11-21 그림·영상 「전부 유료」)으로 보완한다.
+- ElevenLabs 2026-11-12~13 생성분은 당시 Starter였다는 사용자 확인만 있다(Starter 화면·영수증 없음).
+- 아웃트로 3장면을 만든 Gemini 보조 계정 2의 요금제 화면은 없다(사용자 확인만).
+- 이 자료로 풀리지 않는 줄: 키아트(Higgsfield)와 걷기 프레임(Canva)의 도구·요금제, Higgsfield 음성 2개, 3D 모형의 Meshy 약관(12번), `map-finale.mp4`의 Apple 시스템 글꼴(10번). 다섯 줄은 계속 「근거 약함」이다.
+- 요약: 전체 37줄, 확인됨 32줄, 근거 약함 5줄, 출처 미확인 0줄(줄 상태는 바뀌지 않음. 증빙이 사용자 확인 위에 화면 기록을 더함).
