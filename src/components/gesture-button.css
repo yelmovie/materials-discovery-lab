@@ -15,3 +15,5 @@
 .gesture-tap .gesture-knob { background:#c9792f; }
 @media (max-height:520px) { .gesture-button { min-height:46px; min-width:180px; padding:3px 12px 3px 3px; } .gesture-knob { width:38px; height:38px; font-size:19px; } .gesture-text b { font-size:15px; } .gesture-text small { font-size:11px; } }
 @media (prefers-reduced-motion:reduce) { .gesture-fill,.gesture-knob { transition:none; } }
+/* 2026-12-05 the gesture to do next: a gold ring on the button itself (overflow:hidden clips anything outside) */
+#root .app .gesture-button[data-next-action=true]:not(:disabled) { box-shadow:0 0 0 3px #f0cd70,0 4px 12px #35290833; }

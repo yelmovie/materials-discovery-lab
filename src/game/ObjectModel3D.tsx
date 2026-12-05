@@ -13,7 +13,7 @@ import {windowPanelSurface} from './window-panel';
 export type Anchors=Record<string,[number,number]>;
 interface Props {placement?:boolean;kind:'umbrella'|'box';selected:string;exploded:number;zoom:number;design?:Design;pressing?:boolean;reduced?:boolean;
  onAnchors:(a:Anchors)=>void;onSelect:(part:string)=>void;onReady:()=>void;onFail:()=>void}
-const MODEL_VERSION='20261121';
+const MODEL_VERSION='20261205';
 const partList={umbrella:['canopy','frame','handle'],box:['body','lid','window','handle','bumper']} as const;
 // Surface feel per material (colour comes from sampleColors, the same colours as the 2D swatches).
 const finish:Record<string,{roughness:number;metalness:number}>={wood_raw:{roughness:.85,metalness:0},metal_plate:{roughness:.32,metalness:.7},glass_clear:{roughness:.08,metalness:0},plastic_clear:{roughness:.25,metalness:0},plastic_opaque:{roughness:.45,metalness:0},rubber_soft:{roughness:.95,metalness:0}};

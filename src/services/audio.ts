@@ -9,9 +9,11 @@ export type CardSound='card-whoosh'|'card-reveal'|'card-epic'|'card-slot'|'card-
 // A workshop comes back on the map (CC0, same library): a soft latch, then a small bell.
 export type OpenSound='open-door'|'open-shine';
 // Levels bring the library files near the Kenney UI sounds; the entrance stays soft.
+// 2026-12-05 earshot check: hint, card-slot, record, success and map-swing set so every effect plays within +-2 LU of the others
+// (docs/reviews/SCORE-20261205.md, sound check). Footsteps and the villain entrance stay under that on purpose.
 // Sounds that are the very same recording share one file (D5): the S05 wood block is the map's first knock.
 const sameFile:Partial<Record<Sound,string>>={knock:'map-hit-1'};
-const levels:Partial<Record<Sound,number>>={record:.85,deliver:.8,knock:.9,'map-hit-2':.85,'map-exit':.8,'map-appear':.55,'map-bump':.6,'map-victory':.75,'card-epic':.8,'card-complete':.75,'open-door':.9,'open-shine':.8};
+const levels:Partial<Record<Sound,number>>={hint:.55,'card-slot':.8,success:1.1,'map-swing':1.1,record:.72,deliver:.8,knock:.9,'map-hit-2':.85,'map-exit':.8,'map-appear':.55,'map-bump':.6,'map-victory':.75,'card-epic':.8,'card-complete':.75,'open-door':.9,'open-shine':.8};
 let context:AudioContext|null=null,started=false;
 // Why the music is ducked: one name tag per voice player or clip ('line', 'dialogue', 'story', 'ending', 'clip').
 // It comes back only when every tag is gone, so a voice that ends never lifts the music under another one that is still speaking.
@@ -56,7 +58,7 @@ function stopEffects(scope:'all'|'ui'|'voice'='all'){
 export type Move='step'|'jump';
 const moveFiles:Record<Move,string[]>={step:['/assets/audio/step-1.mp3','/assets/audio/step-2.mp3'],jump:['/assets/audio/jump.mp3']};
 // Times the effect volume: a step is a little under the music (0.16 at the default 0.4), halved under a voice.
-const moveLevels:Record<Move,number>={step:.4,jump:.5};
+const moveLevels:Record<Move,number>={step:.4,jump:.67};
 const moveBuffers=new Map<string,AudioBuffer>(),moveSources=new Set<AudioBufferSourceNode>();
 let moveLoad:Promise<unknown>|null=null,moveTurn=0;
 function stopMoves(){moveSources.forEach(src=>{src.onended=null;try{src.stop();}catch{}src.disconnect();});moveSources.clear();}

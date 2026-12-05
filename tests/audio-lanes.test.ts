@@ -75,7 +75,7 @@ describe('effect lanes, footsteps and voice turns',()=>{
   audio.playSound('success');
   expect(steps.every(s=>!s.stopped),'a UI sound does not cut a step').toBe(true);
   expect(audio.playMove('jump')).toBe(true);
-  expect(steps.at(-1)!.file).toMatch(/jump\.mp3$/);expect(steps.at(-1)!.rate).toBe(1);expect(steps.at(-1)!.gain).toBeCloseTo(.4*.5);
+  expect(steps.at(-1)!.file).toMatch(/jump\.mp3$/);expect(steps.at(-1)!.rate).toBe(1);expect(steps.at(-1)!.gain).toBeCloseTo(.4*.67);
   audio.setMediaQuiet('line',true);
   expect(audio.playMove('step')).toBe(true);expect(steps.at(-1)!.gain,'half under a voice').toBeCloseTo(.4*.4*.5);
   audio.setMediaQuiet('line',false);

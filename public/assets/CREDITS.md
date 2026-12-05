@@ -273,3 +273,10 @@ THE SOFTWARE.
 ## 모래 붓기 질감 · 2026-11-25
 
 `generated/sand-quartz.webp`는 Codex 기본 이미지 도구(GPT 이미지)로 만든 고운 마른 석영 모래의 접사 질감이다. 640×640 WebP로 변환해 활동 06의 용기 안쪽 모래에 사용한다.
+
+## 다듬은 파일 · 2026-12-05
+
+새로 만든 그림·음원·모델은 없다. 이미 있던 파일만 다듬었고 출처와 권리는 그대로다(유료 생성 도구는 쓰지 않음).
+- `models/umbrella.glb`, `models/box.glb`: Meshy 원본(`references/models/meshy-20261121/`)을 Blender 5(로컬, 화면 없이 실행)로 다듬었다. 우산 살·대는 다시 만들고 표면·텍스처를 정리한 뒤 gltfpack으로 다시 압축했다. 스크립트는 `scripts/meshy/upgrade-parts.py`.
+- `story/intro.mp4`, `story/outro.mp4`: 같은 영상을 ffmpeg(x264 2패스, 1080p)로 다시 압축했다. 원본은 `references/story-originals-20261205/`.
+- `audio/npc-elevenlabs/`의 의뢰·복구·환영 대사 19개: 다른 대사보다 3~8 LU 작아서 음량만 맞췄다(ffmpeg 게인과 피크 리미터, 소리 내용은 그대로). 원본은 `references/voice-originals-20261205/`.

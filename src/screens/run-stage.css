@@ -5,21 +5,21 @@
 .run-loading { position:absolute; inset:0; display:grid; place-items:center; background:#f3e3c3; }
 .run-labels { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
 .run-label,.run-sign { position:absolute; left:0; top:0; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; visibility:hidden; will-change:transform; font-weight:700; line-height:1.2; }
-.run-label { padding:3px 9px 3px 4px; border-radius:999px; background:#fffbedf0; border:1.5px solid #b9a56e; color:#3d4a2c; font-size:clamp(14px,1.1vw,17px); }
+.run-label { padding:3px 9px 3px 4px; border-radius:999px; background:#fffbedf0; border:1.5px solid #b9a56e; color:#3d4a2c; font-size:clamp(14px,.94vw,18px); }
 .run-label img { width:30px; height:22px; object-fit:contain; }
 .run-label.next { border-color:#d59a1e; box-shadow:0 0 0 3px #ffd97566; }
 .run-label.done { background:#e3f1d6f0; border-color:#5d8a4c; color:#2f5e35; }
 .run-sign { padding:4px 12px; border-radius:10px; background:#2f6657; color:#fff; font-size:clamp(15px,1.25vw,19px); box-shadow:0 3px 0 #1d4439; }
-.run-sign b { display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:#fff; color:#2f6657; font-size:14px; }
+.run-sign b { display:grid; place-items:center; width:1.45em; height:1.45em; border-radius:50%; background:#fff; color:#2f6657; font-size:clamp(14px,.94vw,18px); }
 .run-sign.done { background:#55794d; }
 .run-sign.guide { background:#fffbed; color:#3d4a2c; border:1.5px solid #b9a56e; box-shadow:none; }
 .run-top { position:absolute; left:10px; right:10px; top:10px; display:flex; align-items:flex-start; justify-content:space-between; gap:8px; pointer-events:none; }
 .run-top>* { pointer-events:auto; }
 .run-chips { display:flex; flex-wrap:wrap; gap:6px; min-width:0; }
-.run-chips span { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; background:#fffbedf0; border:1px solid #c9bb8f; color:#4a4a30; font-size:clamp(14px,1.05vw,17px); font-weight:700; white-space:nowrap; }
-.run-chips b { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#e4e8cd; font-size:13px; }
+.run-chips span { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; background:#fffbedf0; border:1px solid #c9bb8f; color:#4a4a30; font-size:clamp(14px,.94vw,18px); font-weight:700; white-space:nowrap; }
+.run-chips b { display:grid; place-items:center; width:1.4em; height:1.4em; border-radius:50%; background:#e4e8cd; font-size:clamp(14px,.94vw,18px); }
 .run-chips span.done { background:#e3f1d6f5; border-color:#5d8a4c; color:#2f5e35; }
-.run-classic { flex:none; min-height:44px; padding:6px 14px; border-radius:999px; background:#fffbedf0; border:1.5px solid #8a6a36; color:#4c431f; font-size:clamp(14px,1.05vw,17px); font-weight:700; }
+.run-classic { flex:none; min-height:44px; padding:6px 14px; border-radius:999px; background:#fffbedf0; border:1.5px solid #8a6a36; color:#4c431f; font-size:clamp(14px,.94vw,18px); font-weight:700; }
 .run-tip,.run-hint { position:absolute; left:50%; transform:translateX(-50%); margin:0; padding:9px 16px; border-radius:14px; background:#fffbedf5; border:1.5px solid #b9a56e; color:#3d4a2c; font-size:clamp(15px,1.2vw,19px); font-weight:700; text-align:center; pointer-events:none; max-width:min(calc(100% - 470px),520px); z-index:2; }
 .run-tip { bottom:20px; }
 .run-tip b { color:#2f6657; }
@@ -56,7 +56,7 @@
 .app .live-activity .run-stage .run-prompt .stage-action-pair>.full { min-height:46px; }
 .run-stuck { display:flex; align-items:center; gap:8px; margin:6px 0; padding:6px 10px; border-radius:12px; background:#eef4e2; font-size:16px; line-height:1.4; }
 .run-stuck img { width:44px; height:48px; object-fit:contain; flex:none; }
-.run-view-switch { flex:none; align-self:center; min-height:44px; padding:4px 12px; border-radius:999px; background:#fff9e9ed; border:1.5px solid #8a6a36; color:#4c431f; font-size:clamp(14px,1.05vw,17px); font-weight:700; white-space:nowrap; }
+.run-view-switch { flex:none; align-self:center; min-height:44px; padding:4px 12px; border-radius:999px; background:#fff9e9ed; border:1.5px solid #8a6a36; color:#4c431f; font-size:clamp(14px,.94vw,18px); font-weight:700; white-space:nowrap; }
 @media (max-height:560px) {
  .run-stage { min-height:230px; }
  .run-pad { grid-template-columns:repeat(3,52px); grid-template-rows:repeat(2,52px); gap:4px; }

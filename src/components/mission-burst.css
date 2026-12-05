@@ -13,13 +13,16 @@ html[data-reduced="true"] .mission-stamp { animation: none; }
 @media (prefers-reduced-motion: reduce) { .mission-burst i { display: none; } }
 @media (max-height: 520px) { .mission-stamp { width: 74px; font-size: 14px; top: 6px; right: 8px; } }
 /* 「새 의뢰 풀기」로 이끄는 단추: 빛이 퍼지고 화살표가 살짝 앞으로 */
-.live-activity .activity-footer > .primary[data-cta=true]:not(:disabled) { animation: cta-glow 1.6s ease-out infinite; }
+.live-activity .activity-footer > .primary[data-cta=true]:not(:disabled), .live-activity button[data-pulse=true]:not(:disabled) { position: relative; box-shadow: 0 0 0 2px #f0cd70; }
+.live-activity .activity-footer > .primary[data-cta=true]:not(:disabled)::after, .live-activity button[data-pulse=true]:not(:disabled)::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; box-shadow: 0 0 0 10px rgba(240, 205, 112, .55); pointer-events: none; opacity: 0; animation: cta-glow 1.6s ease-out infinite; }
 .live-activity .activity-footer > .primary[data-cta=true]:not(:disabled) > span[aria-hidden] { display: inline-block; animation: cta-nudge 1.6s ease-in-out infinite; }
-@keyframes cta-glow { 0% { box-shadow: 0 0 0 2px #f0cd70, 0 0 0 0 rgba(240, 205, 112, .75); } 70% { box-shadow: 0 0 0 2px #f0cd70, 0 0 0 14px rgba(240, 205, 112, 0); } 100% { box-shadow: 0 0 0 2px #f0cd70, 0 0 0 0 rgba(240, 205, 112, 0); } }
+@keyframes cta-glow { 0% { opacity: 0; } 25% { opacity: 1; } 75%, 100% { opacity: 0; } }
 @keyframes cta-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
 html[data-reduced="true"] .live-activity .activity-footer > .primary[data-cta=true],
-html[data-reduced="true"] .live-activity .activity-footer > .primary[data-cta=true] > span[aria-hidden] { animation: none; }
+html[data-reduced="true"] .live-activity .activity-footer > .primary[data-cta=true] > span[aria-hidden],
+html[data-reduced="true"] .live-activity .activity-footer > .primary[data-cta=true]::after,
+html[data-reduced="true"] .live-activity button[data-pulse=true]::after { animation: none; }
+@media (prefers-reduced-motion:reduce) { .live-activity .activity-footer > .primary::after, .live-activity button[data-pulse=true]::after { animation: none; } }
 .transfer-workspace { position: relative; }
 /* 지금 눌러야 할 활동 단추(예: S06 「끝까지 붓기」)도 같은 빛으로 */
-.live-activity button[data-pulse=true]:not(:disabled) { animation: cta-glow 1.6s ease-out infinite; }
 html[data-reduced="true"] .live-activity button[data-pulse=true] { animation: none; }

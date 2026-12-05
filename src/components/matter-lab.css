@@ -10,7 +10,7 @@
   padding:0;
   container-type:size;
   container-name:matter;
-  --wood-size:clamp(30px,min(11cqw,20cqh),84px);
+  --wood-size:clamp(30px,min(13cqw,24cqh),150px);
   --wood-hit:max(44px,var(--wood-size));
   --vessel-label-space:clamp(24px,11cqh,42px);
   overflow:hidden;
@@ -312,3 +312,5 @@ html[data-reduced=true] .matter-lab .air-bubbles i { animation:none; }
 .matter-lab .wood-block.in-glass::before { content: ''; position: absolute; left: -22%; right: -22%; bottom: -16%; height: 30%; border-radius: 50%; pointer-events: none; z-index: 1;
   border-bottom: 3px solid rgba(116, 190, 196, .75); background: linear-gradient(180deg, rgba(200, 236, 240, 0), rgba(200, 236, 240, .45)); }
 .matter-lab .wood-block.in-glass svg { filter: saturate(.85) brightness(.97); }
+/* 2026-12-05 the cup to try next glows softly; the shared gold fill would hide the glass */
+#root .app .live-activity .matter-lab .lab-vessel[data-next-action=true]:not(:disabled) { background:radial-gradient(ellipse at 50% 72%,#ffe7a166,#ffe7a100 70%); border-radius:18px; box-shadow:none; outline:3px dashed #d39a2b; outline-offset:-6px; }

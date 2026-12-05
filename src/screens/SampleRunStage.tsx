@@ -87,13 +87,15 @@ export default function SampleRunStage({onGuide,onClassic}:Props){
   :next?[`${runZones[next.zone].name} 구역의 ${shortNames[next.sampleId]} 시료로 걸어가요.`,shortNames[next.sampleId]]:[''];
  useEffect(()=>{onGuide(guide[0],guide[1]);},[guide[0],guide[1]]);
 
+ // Nothing to press yet: the sample to walk to is the one thing that glows.
+ const walkTo=ready&&!prompt&&!run.onPad&&!(nearStation&&!isRecorded(save,nearStation))?next?.id:undefined;
  const actionLabel=nearZone&&nearStation?.action!=='stomp'?nearZone.actionLabel:'시험하기';
  return <div ref={root} className="run-stage" data-run-ready={ready} data-near={run.near??''} data-can-act={run.canAct} data-on-pad={run.onPad} data-busy={run.busy} data-prompt={prompt?.id??''}>
   <div ref={host} className="run-canvas-host"/>
   {!ready&&<div className="run-loading loading" role="status">시험 길을 준비하고 있어요…</div>}
   <div className="run-labels" aria-hidden="true">
    {runZones.map((zone,i)=><span key={zone.experiment} ref={label(`zone-${i}`)} className={`run-sign ${progress[i].done===progress[i].total?'done':''}`}><b>{i+1}</b>{zone.name}</span>)}
-   {runStations.map(s=><span key={s.id} ref={label(s.id)} className={`run-label ${recorded.includes(s.id)?'done':''} ${next?.id===s.id?'next':''}`}><img src={`/assets/generated/materials/${s.sampleId}.webp`} alt="" draggable={false}/>{shortNames[s.sampleId]}{recorded.includes(s.id)?' ✓':''}</span>)}
+   {runStations.map(s=><span key={s.id} ref={label(s.id)} className={`run-label ${recorded.includes(s.id)?'done':''} ${next?.id===s.id?'next':''}`} data-next-action={walkTo===s.id||undefined}><img src={`/assets/generated/materials/${s.sampleId}.webp`} alt="" draggable={false}/>{shortNames[s.sampleId]}{recorded.includes(s.id)?' ✓':''}</span>)}
    <span ref={label('guide')} className="run-sign guide">{allDone?'모두 비교했어요!':'단단이'}</span>
   </div>
   <div className="run-top">
