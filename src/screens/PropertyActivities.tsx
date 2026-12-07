@@ -101,7 +101,7 @@ export function Assignments({onMessage}:{onMessage:(s:string)=>void}){
  </>}/></div><div className="tools">{sample&&<Panel title={done.includes(part)?partNames[part]+' 결정 완료':partNames[part]+'에 필요한 성질은?'}>
  <div className="selected-material"><MaterialThumb id={sample}/><b>{shortNames[sample]}</b></div>
  {evidence?<div className="evidence-card"><small>내가 남긴 관찰 기록</small><p>{evidence.result}</p></div>:<p className="evidence-card missing">이 재료의 {part==='window'?'빛 비추기':'누르고 놓기'} 기록이 없어요. 기록이 있는 다른 재료를 붙여요.</p>}
- {evidence&&!done.includes(part)&&<div className="property-choices" role="group" aria-label="필요한 성질" data-next-action={!retryMaterial||undefined}>{props.map(([value,label])=><Choice key={value} selected={property===value} wrong={!!feedback} onClick={()=>decide(value)}>{label}</Choice>)}</div>}
+ {evidence&&!done.includes(part)&&<div className="property-choices" role="group" aria-label="필요한 성질" data-next-action={!retryMaterial||undefined}>{props.map(([value,label])=><Choice key={value} selected={property===value} wrong={!!feedback&&!retryMaterial} onClick={()=>decide(value)}>{label}</Choice>)}</div>}
  {feedback&&<p className="assignment-feedback" role="alert">{feedback}</p>}
  <div className="mini-progress" aria-label="재료 결정 현황">{(['window','bumper'] as const).map(p=><span key={p} className={done.includes(p)?'done':''}>{partNames[p]} {done.includes(p)?'✓':'○'}</span>)}</div>
  </Panel>}</div></div>;

@@ -12,7 +12,7 @@ import {playSound} from '../services/audio';
 
 function shuffled(options:ChallengeOption[],seed:string){
  let n=[...seed].reduce((sum,c)=>(sum*31+c.charCodeAt(0))>>>0,23);const items=[...options];
- for(let i=items.length-1;i>0;i--){n=(Math.imul(n,1664525)+1013904223)>>>0;const j=n%(i+1);[items[i],items[j]]=[items[j],items[i]];}return items;
+ for(let i=items.length-1;i>0;i--){n=(Math.imul(n,1664525)+1013904223)>>>0;const j=(n>>>16)%(i+1);/* 아래 비트는 주기가 짧아 4지선다가 치우친다 */[items[i],items[j]]=[items[j],items[i]];}return items;
 }
 // 2026-11-21 S01-c: 글자 카드 대신 연필 그림 조각을 끌어 놓는다(scripts/prepare-pencil-parts.mjs).
 // 조각은 연필 순서(심·몸통·띠·지우개)로 붙어 있다가 갈라진다. 폭은 원본 조각 폭(372·1022·233·293) 비율로 줄 전체의 89.5%, 틈은 3.5%씩.
@@ -57,7 +57,7 @@ export function ChallengePanel({screen,onControlsChange}:{screen:Screen;onContro
  const {save,dispatch}=useGame();const list=challengesFor(screen),done=list.filter(c=>save.challengeResults.some(r=>r.id===c.id));
  const [celebrate,setCelebrate]=useState<string|null>(null),[answer,setAnswer]=useState<string[]>([]),[feedback,setFeedback]=useState(''),[wrong,setWrong]=useState(false),[tried,setTried]=useState(false),[briefed,setBriefed]=useState(false);
  // How often this question was missed, the wrong choices crossed out so far, and what was put in place for the learner (helpFor).
- const [misses,setMisses]=useState(0),[struck,setStruck]=useState<string[]>([]),[given,setGiven]=useState<string[]>([]);const wrongTried=useRef<string[]>([]),feedbackBox=useRef<HTMLDivElement>(null);
+ const [misses,setMisses]=useState(0),[struck,setStruck]=useState<string[]>([]),[given,setGiven]=useState<string[]>([]);const wrongTried=useRef<string[]>([]),feedbackBox=useRef<HTMLDivElement>(null),missAt=useRef(0);
  // F5 bonus round: a finished stage's requests can be played again in a new order. No result or card is given again;
  // solving one without any help marks it with a star in the 성취 기록 (reduceSave 'replay').
  const [replay,setReplay]=useState<number|null>(null),[round,setRound]=useState(0),[stars,setStars]=useState(0);
@@ -81,7 +81,7 @@ export function ChallengePanel({screen,onControlsChange}:{screen:Screen;onContro
   const n=misses+1,right=a.filter(x=>current.answer.includes(x)),bad=a.filter(x=>!current.answer.includes(x));
   wrongTried.current=[...new Set([...wrongTried.current,...bad])];
   const help=helpFor(current,n,wrongTried.current,a);
-  setMisses(n);setWrong(true);setFeedback(help.text);playSound(n>=3?'hint':'retry');
+  setMisses(n);setWrong(true);setFeedback(help.text);missAt.current=Date.now();playSound(n>=3?'hint':'retry');
   if(current.mode==='choice'){setStruck(help.struck);return;}
   // From the second miss the wrong picks are taken back (cards return to the tray) and the right ones stay.
   // From the third, what helpFor gives is put in place too; a right pick already counts as that help.
@@ -92,7 +92,9 @@ export function ChallengePanel({screen,onControlsChange}:{screen:Screen;onContro
   setGiven(locked);
   if(correctChallenge(current,next))succeed(next,n);else setAnswer(next);
  }
- function select(id:string){if(!current||celebrate||struck.includes(id)||given.includes(id)&&current.mode!=='choice')return;playSound('select');const next=current.mode==='choice'?[id]:answer.includes(id)?answer.filter(x=>x!==id):[...answer,id];setAnswer(next);setFeedback('');setWrong(false);if(complete(current,next))check(next);}
+ function select(id:string){if(!current||celebrate||struck.includes(id)||given.includes(id)&&current.mode!=='choice')return;
+  // 틀린 뒤 도움말이 뜨면 보기가 위로 밀린다. 같은 자리를 연달아 두드린 손가락이 다른 보기를 고르지 않게 잠깐 받지 않는다.
+  if(Date.now()-missAt.current<450)return;playSound('select');const next=current.mode==='choice'?[id]:answer.includes(id)?answer.filter(x=>x!==id):[...answer,id];setAnswer(next);setFeedback('');setWrong(false);if(complete(current,next))check(next);}
  function place(id:string,group:string){if(!current||celebrate)return;const next=answer.filter(x=>!x.startsWith(id+':')).concat(id+':'+group);setAnswer(next);setFeedback('');setWrong(false);if(complete(current,next))check(next);}
  function advance(){if(timer.current)clearTimeout(timer.current);timer.current=null;setCelebrate(null);setAnswer([]);setFeedback('');setWrong(false);}
  // How to answer is said once, in the activity footer's guide row.

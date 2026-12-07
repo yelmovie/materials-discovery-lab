@@ -63,7 +63,7 @@ export function MapPlay(p:Props){
  const ability=fx?mapAbilities[fx.k]:null;
  return <>
   {places.map(({d,i,state})=><button key={d.id} type="button" className="map-node" data-node="place" data-state={state} style={at(d,i===5?84:80)} aria-label={`${d.name}로 가기${state==='done'?' · 복구 완료':state==='locked'?' · 앞선 연구 기록 필요':''}`} onClick={()=>p.onDestination(i)}/>)}
-  {foes.map(i=><button key={`foe-${i}`} type="button" className="map-node" data-node="foe" style={at(roadNodes[villainRoads[i]],60)} aria-label={`${worldDestinations[i].name} 근처의 재료 바꿔치기 봇에게 가기`} onClick={()=>p.onWalk(roadNodes[villainRoads[i]])}/>)}
+  {foes.map(i=><button key={`foe-${i}`} type="button" className="map-node" data-node="foe" style={at(roadNodes[villainRoads[i]],60)} aria-label={`${worldDestinations[i].name} 근처의 재료 바꿔치기 봇에게 가기`} onClick={()=>p.onWalk(roadNodes[villainRoads[i]],()=>setTimeout(()=>document.querySelector<HTMLButtonElement>('.map-encounter-attack')?.click(),80)/* 도착하면 한 번 공격. 걷는 동안엔 공격 대상이 비어 있어 다음 프레임을 기다린다 */)}/>)}
   <button type="button" className="map-node" data-node="rest" style={at(roadNodes[restRoad],68)} aria-label="쉼터에서 모루의 길 안내 듣기" onClick={()=>p.onWalk(roadNodes[restRoad],p.onRest)}/>
   {mapAbilities.map((a,k)=><button key={a.id} type="button" className="map-node" data-node="chest" data-state={!unlocked(k)?'locked':found.includes(k)?'done':'open'} style={at(a.at,70)} aria-label={`능력 자리: ${a.name}${!unlocked(k)?' · 잠김':found.includes(k)?' · 반짝이 찾음':''}`} onClick={()=>useAbility(k)}/>)}
   {gems.map(k=><button key={`gem-${k}`} type="button" className="map-node is-gem" data-node="gem" style={at(beside(mapAbilities[k].at),44)} aria-label="숨은 반짝이 줍기" onClick={()=>collect(k)}/>)}

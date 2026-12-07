@@ -29,7 +29,9 @@ function Water({prediction,onSand}:{prediction:ReactNode;onSand:()=>void}){
  useEffect(()=>{if(step<3&&volumes[sequence[step][1]]===1000){setPouring(false);dispatch({type:'liquid',step:step+1});}},[volumes,step]);
  useEffect(()=>{
   if(!pouring||step>=3)return;
-  const timer=setInterval(()=>{const [from,to]=sequence[step];setVolumes(v=>transfer(v,from,to,34));},50);
+  // 컵이 받는 용기 위로 들려 기울 때까지(약 0.3초) 기다렸다가 물이 줄기 시작한다.
+  let wait=save.settings.reducedMotion?0:7;
+  const timer=setInterval(()=>{if(wait-->0)return;const [from,to]=sequence[step];setVolumes(v=>transfer(v,from,to,34));},50);
   const stop=()=>setPouring(false);window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);
   return()=>{clearInterval(timer);window.removeEventListener('blur',stop);document.removeEventListener('visibilitychange',stop);};
  },[pouring,step]);
@@ -37,7 +39,7 @@ function Water({prediction,onSand}:{prediction:ReactNode;onSand:()=>void}){
   setPouring(false);setHeld(false);let current=[...volumes];
   for(let stage=step;stage<3;stage++){const [from,to]=sequence[stage];while(current[from]>0){if(flow.isStopped())return;current=transfer(current,from,to,100);setVolumes([...current]);await flow.wait(save.settings.reducedMotion?45:90);}await flow.wait(180);}
  }});
- return <div className="activity-grid liquid-stage"><div className="workspace"><ExperimentCanvas kind="liquid" volumes={volumes} reduced={save.settings.reducedMotion}/>
+ return <div className="activity-grid liquid-stage"><div className="workspace"><ExperimentCanvas kind="liquid" volumes={volumes} reduced={save.settings.reducedMotion} pour={save.predictions.S06&&step<3?sequence[step]:undefined} moving={pouring} onHold={down=>{setHeld(down);setPouring(down);if(down)playSound('pour');}}/>
  {save.predictions.S06&&<div className="water-balance" aria-live="off">
   <strong>{correct?'흘리지 않아서 처음과 같은 양이에요':'흘리거나 더하지 않아요'}</strong>
  </div>}
@@ -143,8 +145,8 @@ function SandTransfer({startPour,onNext,onWater}:{startPour:boolean;onNext?:()=>
    {automatic?<p role="status">모래를 붓고 있어요.</p>:<button className={`${running?'secondary':'primary'} full sand-pour-button`} data-next-action={!running||undefined} onClick={()=>setRunning(!running)}>{running?'잠깐 멈추기':pourLabel}</button>}
   </>:!zoom?<p role="status">모래알을 확대하고 있어요.</p>:<>
    <div className="stage-conclusion-options" ref={answers} tabIndex={-1} role="group" aria-label="모래알의 상태 고르기" data-next-action={!correct||undefined}>
-    <Choice selected={correct} onClick={()=>dispatch({type:'prediction',key:'sandConclusion',value:'solid'})}>고체야</Choice>
     <Choice selected={wrong} wrong onClick={()=>dispatch({type:'prediction',key:'sandConclusion',value:'liquid'})}>액체야</Choice>
+    <Choice selected={correct} onClick={()=>dispatch({type:'prediction',key:'sandConclusion',value:'solid'})}>고체야</Choice>
    </div>
    {wrong&&<p className="sand-feedback" role="alert">알갱이 하나의 모양을 봐요. 옮기기 전과 같을까요?</p>}
    {correct&&<p className="sand-result" role="status">맞아요! 모래알은 하나하나 모양을 유지해요.</p>}

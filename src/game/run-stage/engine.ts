@@ -13,7 +13,7 @@ import {createRunInput} from './input';
 const GRAVITY=26,JUMP=8.4,ACCEL=40,AIR_ACCEL=12,DRAG=7.5,MAX_SPEED=ACCEL/DRAG,STEPS=5,RADIUS=.33,BODY=1.15;
 const REACH=1.05,HOLD_SECONDS=.9,STOMP_SECONDS=.35;
 
-export type RunHint='hold-longer'|'bump'|'step-off'|'respawn';
+export type RunHint='hold-longer'|'bump'|'step-off'|'respawn'|'let-go';
 export interface RunStatus {near:string|null;canAct:boolean;onPad:boolean;busy:boolean}
 export interface RunCallbacks {
  /** The hands-on motion is over and the sample waits for a description. */
@@ -54,7 +54,7 @@ export async function createRunStage(root:HTMLElement,canvas:HTMLCanvasElement,l
  const start=new THREE.Vector3(runCourse.startX,0,LANE.z);
  const body=new Capsule(new THREE.Vector3(start.x,RADIUS,start.z),new THREE.Vector3(start.x,BODY,start.z),RADIUS);
  const velocity=new THREE.Vector3(),step=new THREE.Vector3();
- let onFloor=true,sinceFloor=0,landing=0,stepIn=0,facing:Facing='right',pose:Pose='idle',flinch=0,safe=0,cheer=0,padUnder:Live|null=null,padTime=0,active:Live|null=null,status:RunStatus={near:null,canAct:false,onPad:false,busy:false};
+ let onFloor=true,sinceFloor=0,landing=0,stepIn=0,facing:Facing='right',pose:Pose='idle',flinch=0,safe=0,cheer=0,padUnder:Live|null=null,padTime=0,lean=0,active:Live|null=null,status:RunStatus={near:null,canAct:false,onPad:false,busy:false};
  const live=runStations.map(station=>({view:world.views.get(station.id)!,station,phase:'idle' as Phase,t:0,k:0,recorded:false,done:false}));
  const byId=new Map(live.map(item=>[item.station.id,item]));
  const patrols=world.patrols.map((patrol,i)=>({...patrol,z:LANE.z as number,direction:i%2?1:-1,rest:0,bumps:0,clock:i*.4}));
@@ -81,7 +81,7 @@ export async function createRunStage(root:HTMLElement,canvas:HTMLCanvasElement,l
  }
  function simulate(dt:number){
   // Landing on a sample holds the researcher there for a moment, so a running jump presses it instead of skimming over.
-  const held=!!active||landing>0,moveX=held?0:input.moveX,moveZ=held?0:input.moveZ,length=Math.hypot(moveX,moveZ)||1,push=(onFloor?ACCEL:AIR_ACCEL)*dt;
+  const held=!!active||landing>0,moveX=held?0:input.moveX||lean,moveZ=held?0:input.moveZ,length=Math.hypot(moveX,moveZ)||1,push=(onFloor?ACCEL:AIR_ACCEL)*dt;
   if(flinch<=0){velocity.x+=moveX/length*push;velocity.z+=moveZ/length*push;}
   // Unlike the example, the air slows the run-up as much as the floor does: jumps stay short,
   // so a child holding "right" lands on the sample instead of flying over it.
@@ -91,6 +91,7 @@ export async function createRunStage(root:HTMLElement,canvas:HTMLCanvasElement,l
   body.translate(step.copy(velocity).multiplyScalar(dt));
   collide();
   sinceFloor=onFloor?0:sinceFloor+dt;
+  if(onFloor&&velocity.y<=0)lean=0;
   if(body.start.y<-6)respawn();
  }
 
@@ -102,8 +103,20 @@ export async function createRunStage(root:HTMLElement,canvas:HTMLCanvasElement,l
  }
  function nearestBench(){
   let best:Live|null=null,gap=REACH;
-  for(const item of live){if(item.station.action==='stomp')continue;const d=Math.abs(item.station.x-body.start.x);if(d<gap){gap=d;best=item;}}
+  for(const item of live){
+   if(item.station.action==='stomp')continue;
+   // A stretched pull leaves the researcher further right; that spot stays in reach for a retest.
+   const right=body.start.x-item.station.x,d=right>0&&item.station.action==='pull'?Math.max(0,right-PULL.stretch):Math.abs(right);
+   if(d<gap){gap=d;best=item;}
+  }
   return best;
+ }
+ /** A tested pad that stands between the researcher and the next sample to test. */
+ function inTheWay(item:Live){const goal=live.find(other=>!other.recorded);return !!goal&&(goal.station.x-body.start.x)*(item.station.x-body.start.x)>0;}
+ /** The pad a jump is for: one still to be tested first, then a tested one in the way. */
+ function padCue(){
+  const pads=live.filter(item=>item.station.action==='stomp'&&Math.abs(item.station.x-body.start.x)<PAD.width/2+.9);
+  return pads.find(item=>!item.recorded)??pads.find(inTheWay)??pads[0];
  }
  function updateStations(dt:number){
   // Pads: stand on the sample, then step off and look at its shape.
@@ -121,14 +134,15 @@ export async function createRunStage(root:HTMLElement,canvas:HTMLCanvasElement,l
   }
   const near=nearestBench();
   if(!active&&near&&grounded()&&flinch<=0&&(near.phase==='idle'||near.phase==='shown')&&input.consumeAction()){
-   active=near;near.phase='acting';near.t=0;near.k=0;velocity.set(0,0,0);facing=near.station.action==='pull'?'left':'up';
+   active=near;near.phase='acting';near.t=0;near.k=0;near.done=false;velocity.set(0,0,0);facing=near.station.action==='pull'?'left':'up';
   }else input.consumeAction();
   if(active){
    const item=active,action=item.station.action;item.t+=dt;
    if(action==='pull'){
     if(item.phase==='acting'){
-     if(input.actionHeld){item.k=Math.min(1,item.k+dt/HOLD_SECONDS);if(item.k===1){item.done=true;item.phase='settling';item.t=0;}}
-     else{item.done=false;item.phase='settling';item.t=0;callbacks.onHint('hold-longer');}
+     // Fully pulled, the sample stays stretched until the finger lifts: the description never opens under a finger still on the button.
+     if(input.actionHeld){item.k=Math.min(1,item.k+dt/HOLD_SECONDS);if(item.k===1&&!item.done){item.done=true;item.t=0;input.releaseAssist();}else if(item.done&&item.t>1&&item.t-dt<=1)callbacks.onHint('let-go');}
+     else{if(!item.done)callbacks.onHint('hold-longer');item.phase='settling';item.t=0;}
     }else{
      // Let go: a stretched sample returns to its dashed outline.
      item.k=Math.max(0,item.k-dt*3.2);
@@ -148,7 +162,7 @@ export async function createRunStage(root:HTMLElement,canvas:HTMLCanvasElement,l
    }
   }
   const canAct=!active&&!!near&&grounded()&&(near.phase==='idle'||near.phase==='shown');
-  const padNear=live.find(item=>item.station.action==='stomp'&&Math.abs(item.station.x-body.start.x)<PAD.width/2+.9);
+  const padNear=padCue();
   const next:RunStatus={near:(near??padNear)?.station.id??null,canAct,onPad:!!padUnder,busy:!!active};
   if(next.near!==status.near||next.canAct!==status.canAct||next.onPad!==status.onPad||next.busy!==status.busy){status=next;callbacks.onStatus(next);}
  }
@@ -204,7 +218,10 @@ export async function createRunStage(root:HTMLElement,canvas:HTMLCanvasElement,l
   if(!document.hidden){
    if(!paused){
     flinch=Math.max(0,flinch-dt);safe=Math.max(0,safe-dt);cheer=Math.max(0,cheer-dt);landing=Math.max(0,landing-dt);
-    if(!active&&grounded()&&flinch<=0&&velocity.y<=0&&input.consumeJump()){velocity.y=JUMP;onFloor=false;sinceFloor=1;callbacks.onMove?.('jump');}else input.consumeJump();
+    if(!active&&grounded()&&flinch<=0&&velocity.y<=0&&input.consumeJump()){
+     // 「점프」만 눌러도 곁의 발판 쪽으로 뛰어오른다. 안내는 「점프」로 올라가라는데 제자리에서만 뛰면 발판에 못 올랐다.
+     const pad=padCue();if(pad&&(!pad.recorded||inTheWay(pad))&&!input.moveX&&!input.moveZ&&feet()<.1&&Math.abs(LANE.z-body.start.z)<PAD.depth/2+RADIUS)lean=Math.sign(pad.station.x-body.start.x);
+     velocity.y=JUMP;onFloor=false;sinceFloor=1;callbacks.onMove?.('jump');}else input.consumeJump();
     for(let i=0;i<STEPS;i++)simulate(dt/STEPS);
     updateStations(dt);updatePatrols(dt);
     const moving=Math.hypot(velocity.x,velocity.z)>.6;

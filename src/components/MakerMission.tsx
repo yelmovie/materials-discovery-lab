@@ -27,11 +27,12 @@ function Bench({order,onGuide}:{order:MakerOrder;onGuide?:Guide}){
  const [drag,setDrag]=useState<{slot:string;id:string;x:number;y:number}|null>(null),[pop,setPop]=useState<string|null>(null);
  const grabbed=useRef<{slot:string;id:string;x:number;y:number;moved:boolean}|null>(null),suppressClick=useRef(false),popTimer=useRef(0);
  useEffect(()=>()=>clearTimeout(popTimer.current),[]);
- function grabChoice(e:React.PointerEvent<HTMLButtonElement>,slot:string,id:string){if(running||e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);grabbed.current={slot,id,x:e.clientX,y:e.clientY,moved:false};}
+ function grabChoice(e:React.PointerEvent<HTMLButtonElement>,slot:string,id:string){if(running||e.button!==0)return;suppressClick.current=false;/* 손가락 끌기 뒤에는 click이 오지 않아 깃발이 남는다 */e.currentTarget.setPointerCapture(e.pointerId);grabbed.current={slot,id,x:e.clientX,y:e.clientY,moved:false};}
  function moveChoice(e:React.PointerEvent){const g=grabbed.current;if(!g)return;if(!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<8)return;g.moved=true;setDrag({slot:g.slot,id:g.id,x:e.clientX,y:e.clientY});}
  function dropChoice(e:React.PointerEvent){const g=grabbed.current;grabbed.current=null;if(!g?.moved)return;setDrag(null);suppressClick.current=true;
   if(document.elementFromPoint(e.clientX,e.clientY)?.closest('.maker-scene'))place(g.slot,g.id);}
- function activate(slot:string){if(running)return;if(selected?.slot===slot)place(slot,selected.id);else{setSelected(null);setLookingAt(slot);}}
+ // 고른 재료는 끌어 놓을 때처럼 그림의 어느 자리를 눌러도 제 자리에 끼워진다.
+ function activate(slot:string){if(running)return;if(selected)place(selected.slot,selected.id);else setLookingAt(slot);}
  const results=evaluateOrder(order,parts),failed=results.filter(r=>!r.pass),pass=failed.length===0;
  const missing=order.slots.filter(s=>!parts[s.id]).length,ready=missing===0,running=phase==='running';
  const canDeliver=canCompleteInvestigation(save,order.screen as Screen),pending=useRef(false);

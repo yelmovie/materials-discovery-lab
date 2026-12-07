@@ -2,10 +2,10 @@ import {useEffect,useRef,useId,useState,type CSSProperties} from 'react';
 import Phaser from 'phaser';
 import {materials,sampleColors,shortNames,type Experiment} from '../domain/model';
 import './experiment-stage.css';
-export interface ExperimentProps {kind:'samples'|'solid'|'liquid'|'air'|'sand'|'bag';sample?:string;experiment?:Experiment;active?:boolean;moving?:boolean;solid?:number;volumes?:number[];airDown?:boolean;vent?:boolean;showAir?:boolean;inflated?:boolean;pumps?:number;onAction?:(i:number)=>void;reduced?:boolean}
+export interface ExperimentProps {kind:'samples'|'solid'|'liquid'|'air'|'sand'|'bag';sample?:string;experiment?:Experiment;active?:boolean;moving?:boolean;solid?:number;volumes?:number[];airDown?:boolean;vent?:boolean;showAir?:boolean;inflated?:boolean;pumps?:number;onAction?:(i:number)=>void;reduced?:boolean;pour?:readonly number[];onHold?:(down:boolean)=>void}
 export default function ExperimentCanvas(props:ExperimentProps){
  if(props.kind==='samples')return <SampleExperiment {...props}/>;
- if(props.kind==='liquid')return <LiquidExperiment volumes={props.volumes??[1000,0,0]} reduced={props.reduced}/>;
+ if(props.kind==='liquid')return <LiquidExperiment volumes={props.volumes??[1000,0,0]} reduced={props.reduced} pour={props.pour} moving={props.moving} onHold={props.onHold}/>;
  if(props.kind==='sand')return <SandExperiment/>;
  if(props.kind==='bag')return <BagExperiment inflated={!!props.inflated} pumps={props.pumps??(props.inflated?3:0)} reduced={props.reduced} onPump={props.onAction&&(()=>props.onAction!(0))}/>;
  return <CanvasExperiment {...props}/>;
@@ -123,21 +123,54 @@ function ElasticSample({uid,art,stretchy,transparent,idle,moving,reduced,onPull}
  </g>;
 }
 
-function LiquidExperiment({volumes,reduced}:{volumes:number[];reduced?:boolean}){
+// 기울인 컵 안의 물: 컵 안쪽 좌표(왼쪽 위 0,0)에서 아래쪽(중력) 방향으로 level보다 깊은 부분의 다각형
+function tiltedWater(w:number,h:number,angle:number,level:number){
+ const gx=Math.sin(angle),gy=Math.cos(angle),box=[[0,0],[w,0],[w,h],[0,h]],out:number[][]=[];
+ box.forEach((p,i)=>{const q=box[(i+1)%4],a=p[0]*gx+p[1]*gy-level,b=q[0]*gx+q[1]*gy-level;if(a>=0)out.push(p);if(a>=0!==b>=0){const t=a/(a-b);out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]);}});
+ return out;
+}
+const polygonArea=(poly:number[][])=>Math.abs(poly.reduce((sum,p,i)=>{const q=poly[(i+1)%poly.length];return sum+p[0]*q[1]-q[0]*p[1];},0))/2;
+// f가 줄어드는 함수일 때 f(x)=0인 x
+const solveDown=(f:(x:number)=>number,lo:number,hi:number)=>{for(let i=0;i<24;i++){const mid=(lo+hi)/2;if(f(mid)>0)lo=mid;else hi=mid;}return (lo+hi)/2;};
+
+function LiquidExperiment({volumes,reduced,pour,moving,onHold}:{volumes:number[];reduced?:boolean;pour?:readonly number[];moving?:boolean;onHold?:(down:boolean)=>void}){
  const uid=useId().replace(/:/g,''),widths=[77,110,66],heights=[133,94,157],capacities=[1400,1600,1200];
+ // 붓는 컵은 받는 용기 위로 들려 기울고(lift 0→1), 손을 떼거나 다 부으면 제자리로 돌아온다.
+ const root=useRef<HTMLDivElement>(null),active=useRef<readonly number[]|undefined>(undefined),lift=useRef(0),gap=useRef(0),[,redraw]=useState(0);
+ if(moving&&pour&&active.current!==pour){active.current=pour;lift.current=0;}
+ useEffect(()=>{
+  const pair=active.current,cells=root.current?.children;if(!pair||!cells)return;
+  if(moving){const svg=cells[pair[0]].querySelector('svg');gap.current=(cells[pair[1]].getBoundingClientRect().left-cells[pair[0]].getBoundingClientRect().left)/(svg?.getScreenCTM()?.a||1);}
+  const goal=moving?1:0;if(reduced){lift.current=goal;redraw(n=>n+1);return;}
+  let frame=0,last=performance.now();
+  const tick=(now:number)=>{const d=(now-last)/320;last=now;lift.current=Math.max(0,Math.min(1,lift.current+(moving?d:-d)));redraw(n=>n+1);if(lift.current!==goal)frame=requestAnimationFrame(tick);};
+  frame=requestAnimationFrame(tick);return()=>cancelAnimationFrame(frame);
+ },[moving,reduced]);
+ const e=lift.current*lift.current*(3-2*lift.current),from=e>0?active.current?.[0]:undefined,to=active.current?.[1]??0;
  return <figure className={`experiment-canvas experiment-stage liquid-simulation ${reduced?'motion-reduced':''}`}>
   <figcaption className="experiment-stage-heading"><span className="experiment-eyebrow">물(액체)을 옮겨 비교하기</span><strong>물높이와 용기에 담긴 모양을 살펴봐요.</strong></figcaption>
-  <div className="liquid-vessels" role="img" aria-label={`처음 물의 양을 100으로 볼 때, 처음 컵 ${volumes[0]/10}, 넓은 용기 ${volumes[1]/10}, 길쭉한 용기 ${volumes[2]/10}만큼 담겨 있어요. 옮기는 동안 물을 흘리지 않았어요.`}>
+  <div ref={root} className="liquid-vessels" role="img" aria-label={`처음 물의 양을 100으로 볼 때, 처음 컵 ${volumes[0]/10}, 넓은 용기 ${volumes[1]/10}, 길쭉한 용기 ${volumes[2]/10}만큼 담겨 있어요. 옮기는 동안 물을 흘리지 않았어요.`}>
    {['처음 컵','넓은 용기','길쭉한 용기'].map((name,i)=>{
-    const w=widths[i],h=heights[i],left=80-w/2,top=180-h,waterH=Math.max(0,Math.min(volumes[i]??0,capacities[i]))/capacities[i]*h,waterY=180-waterH,baseline=180-1000/capacities[0]*heights[0];
-    return <div className={`liquid-vessel ${volumes[i]>0?'has-water':''}`} key={name}>
-     <svg viewBox="0 0 160 204" aria-hidden="true"><defs><linearGradient id={`${uid}-glass-${i}`}><stop stopColor="#def1ed" stopOpacity=".8"/><stop offset=".5" stopColor="#fbfffc" stopOpacity=".3"/><stop offset="1" stopColor="#c2dedc" stopOpacity=".7"/></linearGradient><linearGradient id={`${uid}-water-${i}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#82d9e9"/><stop offset="1" stopColor="#3ba7c7"/></linearGradient></defs>
+    const w=widths[i],h=heights[i],left=80-w/2,top=180-h,fill=Math.max(0,Math.min(volumes[i]??0,capacities[i]))/capacities[i],waterH=fill*h,waterY=180-waterH,baseline=180-1000/capacities[0]*heights[0];
+    const lifted=i===from,grab=!!onHold&&pour?.[0]===i,glass=<path d={`M0 0v${h-4}q0 4 4 4h${w-8}q4 0 4-4V0`} fill={`url(#${uid}-glass-${i})`} stroke="#668f8b" strokeWidth="3"/>,art=<image href={`${import.meta.env.BASE_URL}assets/generated/lab-glass.webp`} x="-4" y="-6" width={w+8} height={h+15} preserveAspectRatio="none"/>;
+    let cup=<g transform={`translate(${left} ${top})`}>{glass}<rect className="liquid-fill" x="3" y={h-waterH} width={w-6} height={waterH} rx="2" fill={`url(#${uid}-water-${i})`} opacity=".88"/>{waterH>0&&<ellipse className="liquid-surface" cx={w/2} cy={h-waterH} rx={w/2-3} ry="3" fill="#a6e7ee" stroke="#3b9fb8" strokeWidth="1.5"/>}{art}</g>,stream=null;
+    if(lifted){
+     const dir=to>i?1:-1,inner=w-6,area=fill*inner*h,lipX=dir>0?inner:0;
+     // 물 표면이 컵 입구 끝에 닿는 기울기까지 기울인다: 남은 물이 적을수록 더 눕는다.
+     const full=solveDown(a=>polygonArea(tiltedWater(inner,h,dir*a,Math.sin(dir*a)*lipX))-area,0,Math.PI/2),angle=dir*e*full;
+     const water=tiltedWater(inner,h,angle,solveDown(c=>polygonArea(tiltedWater(inner,h,angle,c))-area,Math.min(0,Math.sin(angle)*inner),Math.max(0,Math.sin(angle)*inner)+Math.cos(angle)*h));
+     const homeX=left+(dir>0?w:0),spoutX=80+gap.current-dir*(widths[to]/2-8),spoutY=180-heights[to]-16,x=homeX+(spoutX-homeX)*e,y=top+(spoutY-top)*e-Math.sin(Math.PI*e)*24;
+     const targetWater=Math.max(0,Math.min(volumes[to]??0,capacities[to]))/capacities[to]*heights[to];
+     cup=<g transform={`translate(${x} ${y}) rotate(${angle*180/Math.PI}) translate(${dir>0?-w:0} 0)`}>{glass}{water.length>2&&<polygon className="liquid-fill" points={water.map(p=>`${p[0]+3},${p[1]}`).join(' ')} fill={`url(#${uid}-water-${i})`} stroke="#a6e7ee" strokeWidth="1.5" strokeLinejoin="round" opacity=".88"/>}{art}</g>;
+     if(moving&&lift.current===1&&fill>0)stream=<path className="liquid-stream" d={`M${spoutX} ${spoutY}V${178-targetWater}`} stroke="#5cc0d8" strokeWidth="5" strokeLinecap="round" opacity=".85"/>;
+    }
+    return <div className={`liquid-vessel ${volumes[i]>0?'has-water':''} ${lifted?'is-pouring':''}`} key={name}>
+     <svg viewBox="0 -84 160 288" aria-hidden="true"><defs><linearGradient id={`${uid}-glass-${i}`}><stop stopColor="#def1ed" stopOpacity=".8"/><stop offset=".5" stopColor="#fbfffc" stopOpacity=".3"/><stop offset="1" stopColor="#c2dedc" stopOpacity=".7"/></linearGradient><linearGradient id={`${uid}-water-${i}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#82d9e9"/><stop offset="1" stopColor="#3ba7c7"/></linearGradient></defs>
       <ellipse cx="80" cy="188" rx={w/2+12} ry="7" fill="#597c70" opacity=".12"/>
-      <path d={`M${left} ${top}v${h-4}q0 4 4 4h${w-8}q4 0 4-4V${top}`} fill={`url(#${uid}-glass-${i})`} stroke="#668f8b" strokeWidth="3"/>
-      <rect className="liquid-fill" x={left+3} y={waterY} width={w-6} height={waterH} rx="2" fill={`url(#${uid}-water-${i})`} opacity=".88"/>
-      {waterH>0&&<ellipse className="liquid-surface" cx="80" cy={waterY} rx={w/2-3} ry="3" fill="#a6e7ee" stroke="#3b9fb8" strokeWidth="1.5"/>}
-      <image href={`${import.meta.env.BASE_URL}assets/generated/lab-glass.webp`} x={left-4} y={top-6} width={w+8} height={h+15} preserveAspectRatio="none"/>
+      {stream}<g className={grab&&!moving&&!lifted?'liquid-ready':undefined}>{cup}</g>
       {i===0&&<path d={`M${left-8} ${baseline}h${w+16}`} stroke="#bc8445" strokeWidth="2.5" strokeDasharray="5 4"/>}
+      {/* 붓는 컵을 손가락으로 누르고 있는 동안 붓는다(옆의 「누르는 동안 붓기」와 같다) */}
+      <rect className="liquid-grab" x={left-8} y={top-8} width={w+16} height={h+16} fill="transparent" pointerEvents={grab?'all':'none'} onPointerDown={ev=>{ev.currentTarget.setPointerCapture(ev.pointerId);onHold?.(true);}} onPointerUp={()=>onHold?.(false)} onPointerCancel={()=>onHold?.(false)} onLostPointerCapture={()=>onHold?.(false)}/>
      </svg>
      <span className="liquid-vessel-name">{name}</span>
     </div>;

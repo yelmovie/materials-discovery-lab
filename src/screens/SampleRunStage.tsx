@@ -22,6 +22,7 @@ const hintText:Record<RunHint,string>={
  'hold-longer':'조금 더 오래 꾹 누르고 있어요!',
  bump:'앗! 방해꾼이 지나갈 때를 기다리거나 뛰어넘어요.',
  'step-off':'발판에서 내려와 모양을 살펴봐요.',
+ 'let-go':'이제 손을 떼고 모양이 돌아오는지 봐요.',
  respawn:'구역 입구로 돌아왔어요.',
 };
 const directions=[['up','위로 이동'],['left','왼쪽으로 이동'],['down','아래로 이동'],['right','오른쪽으로 이동']] as const;
@@ -81,6 +82,7 @@ export default function SampleRunStage({onGuide,onClassic}:Props){
  const guide=!ready?['시험 길을 준비하고 있어요…']
   :prompt?[`${askedZone!.lookFor}의 변화를 떠올려 맞는 설명을 눌러요.`,askedZone!.lookFor]
   :run.onPad?['발판에서 내려와 모양이 돌아오는지 봐요.','내려와']
+  :run.busy&&nearZone?[`${nearZone.lookFor}${hasBatchim(nearZone.lookFor)?'을':'를'} 잘 봐요.`,nearZone.lookFor]
   :nearStation&&nearStation.action==='stomp'&&!isRecorded(save,nearStation)?['「점프」로 발판에 뛰어올라 밟아요.','점프']
   :nearStation&&run.canAct&&!isRecorded(save,nearStation)?[nearStation.action==='pull'?'「당기기」를 꾹 누르고 있어요.':`「${nearZone!.actionLabel}」 버튼으로 시험해요.`,nearZone!.actionLabel]
   :allDone?['네 가지 시험을 모두 비교했어요!']
@@ -113,9 +115,10 @@ export default function SampleRunStage({onGuide,onClassic}:Props){
   </div>
   {prompt&&asked&&<section className="run-prompt tool-panel" aria-live="polite">
    <h3><img src={`/assets/generated/materials/${asked.sampleId}.webp`} alt="" draggable={false}/>{shortNames[asked.sampleId]}에서 본 것은?</h3>
-   <div className="sample-answer-options" data-next-action="true">{stationOptions(asked).map(option=><button key={option} type="button" className={`choice activity-choice ${prompt.answer===option?'selected':''}`} aria-pressed={prompt.answer===option} onClick={()=>pick(option)}><span className="activity-choice-label">{option}</span><span aria-hidden="true">{prompt.answer===option?'✓':''}</span></button>)}</div>
+   {/* 안내 글은 보기 위에 둔다. 아래에 끼우면 바닥에 붙은 판이 자라 보기가 밀려 올라가고, 같은 자리를 다시 누르면 다른 보기가 눌렸다. */}
    {prompt.feedback&&<p className="sample-feedback retry" role="status">{prompt.feedback}</p>}
    {stuck&&<p className="run-stuck"><img src="/assets/characters/dandani.webp" alt="단단이" draggable={false}/><span>{watch[asked.action]}</span></p>}
+   <div className="sample-answer-options" data-next-action="true">{stationOptions(asked).map(option=><button key={option} type="button" className={`choice activity-choice ${prompt.answer===option?'selected is-wrong':''}`} aria-pressed={prompt.answer===option} onClick={()=>pick(option)}><span className="activity-choice-label">{option}</span>{prompt.answer===option?<span className="activity-choice-check" aria-hidden="true">↻</span>:<span aria-hidden="true"/>}</button>)}</div>
    <div className="stage-action-pair"><button type="button" className="secondary full" onClick={retest}>다시 시험하기 ↻</button>{stuck&&<button type="button" className="secondary full" onClick={()=>onClassic()}>기존 방식으로 하기</button>}</div>
   </section>}
  </div>;
