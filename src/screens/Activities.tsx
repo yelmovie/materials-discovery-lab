@@ -8,7 +8,6 @@ import {ChallengePanel,type ChallengeControls} from '../components/ChallengePane
 import {challengesFor} from '../domain/challenges';
 import {prePredictions,preKey} from '../domain/prePredictions';
 import {Companion} from '../components/Companion';
-import {GestureButton,type Gesture} from '../components/GestureButton';
 import {DragBoard} from '../components/DragBoard';
 import {SolidLab,AirLab} from '../components/MatterLab';
 import {Modal} from '../components/Modal';
@@ -16,7 +15,7 @@ import {ExperimentPlaybackProvider,PlaybackButton,useExperimentPlayback} from '.
 import {guidance} from '../domain/guidance';
 import {playSound} from '../services/audio';
 import {needText,Panel,Choice,Info,type ActivityCue,GuideContext,useActivityGuide,GuideText,MaterialThumb,ExperimentCanvas} from './activity-kit';
-import {Samples,Assignments} from './PropertyActivities';
+import {Samples,Assignments,QuickRecord} from './PropertyActivities';
 import {UmbrellaBlueprint} from './UmbrellaBlueprint';
 import {Liquid} from './LiquidActivities';
 import ObjectViewport from '../game/ObjectViewport';
@@ -36,10 +35,10 @@ function firstSampleView(reduced:boolean,demo:boolean,finished:boolean):'3d'|'2d
  // phone-height screens (too short for the walkway and its buttons) start on the classic screen.
  return reduced||demo||finished||matchMedia('(prefers-reduced-motion: reduce),(max-height: 499px)').matches?'2d':'3d';
 }
-// back: this visit is a side trip (S03 to fill a record for the design, S09 to fix a part after a failed test); the footer button returns instead of finishing.
-type ActivityProps={screen:Screen;onFinish:()=>void;onConcept:()=>void;onNavigate:(s:Screen)=>void;onMessage:(s:string)=>void;back?:{label:string;go:()=>void;quiet?:boolean}};
+// back: this visit is a side trip (S03 opened while the design still lacks a record); the footer button returns instead of finishing.
+type ActivityProps={screen:Screen;onFinish:()=>void;onConcept:()=>void;onMessage:(s:string)=>void;back?:{label:string;go:()=>void;quiet?:boolean}};
 export function Activity(props:ActivityProps){return <ExperimentPlaybackProvider><ActivityInner {...props}/></ExperimentPlaybackProvider>;}
-function ActivityInner({screen,onFinish,onConcept,onNavigate,onMessage,back}:ActivityProps){
+function ActivityInner({screen,onFinish,onConcept,onMessage,back}:ActivityProps){
  const {save,demo}=useGame(),baseReady=canCompleteInvestigation(save,screen),ready=canComplete(save,screen);
  const guideId=useId(),[instruction,setInstruction]=useState<ActivityCue>({text:''});
  const [view,setView]=useState<'lab'|'challenge'|'build'>(()=>save.makerDrafts?.[screen]&&!save.deliveries?.[screen]?'build':'lab'),[challengeControls,setChallengeControls]=useState<ChallengeControls|null>(null);
@@ -69,7 +68,7 @@ function ActivityInner({screen,onFinish,onConcept,onNavigate,onMessage,back}:Act
  return <GuideContext.Provider value={setInstruction}>
   <div className="activity-toolbar"><nav className="learning-rail" aria-label="활동 순서"><button aria-label="1 직접 탐구" aria-current={view==='lab'?'step':undefined} onClick={()=>setView('lab')}><b>1</b><span className="rail-label">탐구 {baseReady?'✓':''}</span></button>{hasMaker&&<><span aria-hidden="true">→</span><button aria-label={`2 주문 제작${makerDone?' 완료':''}`} disabled={!baseReady} aria-current={view==='build'?'step':undefined} onClick={()=>setView('build')}><b>2</b><span className="rail-label">주문 제작 {makerDone?'✓':''}</span></button></>}<span aria-hidden="true">→</span><button aria-label={`${hasMaker?3:2} 새 의뢰 ${done}/${total}`} disabled={!baseReady} aria-current={view==='challenge'?'step':undefined} onClick={()=>setView('challenge')}><b>{hasMaker?3:2}</b><span className="rail-label">새 의뢰 {done===total?'✓':''}</span></button><span aria-hidden="true">→</span><button aria-label={`${hasMaker?4:3} ${CONCEPT_SECONDS}초 개념 보기`} disabled={demo?!baseReady:!ready} onClick={onConcept}><b>{hasMaker?4:3}</b><span className="rail-label">개념 보기</span></button></nav>{screen==='S03'&&view==='lab'&&!runStage&&!runFailed&&canDraw3d()&&<button type="button" className="run-view-switch" onClick={()=>chooseSampleView('3d')}>3D 시험 길로 하기</button>}{demo&&view==='lab'&&!runStage&&<PlaybackButton/>}</div>
   {view==='build'&&baseReady?<MakerMission screen={screen} onGuide={reportMaker}/>:view==='challenge'&&baseReady?<ChallengePanel screen={screen} onControlsChange={setChallengeControls}/>:guessFirst?<PreGuess screen={screen}/>:<Suspense fallback={<div className="loading">실험 도구를 준비하고 있어…</div>}>
-   {screen==='S01'||screen==='S02'?<Umbrella screen={screen} onMessage={onMessage}/>:screen==='S03'?(runStage?<SampleRun onClassic={failed=>chooseSampleView('2d',failed)}/>:<Samples detour={!!back}/>):screen==='S04'?<Assignments onMessage={onMessage}/>:screen==='S05'?<Solid/>:screen==='S06'?<Liquid prediction={<Prediction id="S06"/>} onNext={baseReady?continueActivity:undefined}/>:screen==='S07'||screen==='S08'?<Air screen={screen}/>:<Invent screen={screen} onNavigate={onNavigate}/>}
+   {screen==='S01'||screen==='S02'?<Umbrella screen={screen} onMessage={onMessage}/>:screen==='S03'?(runStage?<SampleRun onClassic={failed=>chooseSampleView('2d',failed)}/>:<Samples detour={!!back}/>):screen==='S04'?<Assignments onMessage={onMessage}/>:screen==='S05'?<Solid/>:screen==='S06'?<Liquid prediction={<Prediction id="S06"/>} onNext={baseReady?continueActivity:undefined}/>:screen==='S07'||screen==='S08'?<Air screen={screen}/>:<Invent screen={screen}/>}
   </Suspense>}
   <footer className={`activity-footer${liquidLab?' liquid-lab-footer':''}`}><Companion key={screen} screen={screen}/><span id={guideId} className="next-step" role="status"><GuideText {...cue}/></span>{!liquidLab&&<button className={`primary ${view==='build'&&!makerDone||returning&&back.quiet?'optional-action':''}`} hidden={nextDisabled} aria-describedby={guideId} data-next-action={(!nextDisabled&&(view==='build'?makerDone:!(returning&&back.quiet)))||undefined} data-cta={(!nextDisabled&&nextLabel==='새 의뢰 풀기')||undefined} disabled={nextDisabled} onClick={continueActivity}>{returning?back.label:nextLabel} <span aria-hidden="true">→</span></button>}</footer>
  </GuideContext.Provider>;
@@ -148,22 +147,32 @@ function Air({screen}:{screen:'S07'|'S08'}){
  <button className="secondary full air-retry" onClick={repeat}>같은 조건으로 다시 실험하기</button>{retesting&&!vent&&<p className="small-note air-reset" role="status">{screen==='S08'?'시작 조건: 같은 컵 · 같은 깊이 · 입구 아래 · 배출구 닫힘 · 마른 휴지':'시작 조건: 컵은 물 밖 · 배출구 닫힘 · 마른 휴지부터 확인해요'}</p>}
  </div></div>;
 }
-const testGestures:Record<Test,{gesture:Gesture;icon:string;label:string;hint:string}>={
- rain:{gesture:'hold',icon:'🚿',label:'물뿌리개 꾹 누르기',hint:'같은 양의 물을 뿌려요'},
- light:{gesture:'swipe',icon:'💡',label:'손전등 스위치 밀기',hint:'끝까지 밀어 빛을 켜요'},
- impact:{gesture:'hold',icon:'⬇',label:'누름판 꾹 누르기',hint:'같은 힘으로 모서리를 눌러요'},
-};
-function Invent({screen,onNavigate}:{screen:'S09'|'S10';onNavigate:(s:Screen)=>void}){
- const {save,dispatch}=useGame();const [selected,setSelected]=useState<string>(()=>{const failed=currentResults(save).find(r=>!r.pass);return failed?({rain:'body',light:'window',impact:'bumper'} as const)[failed.testId]:'body';}),[active,setActive]=useState<Test|null>(null),[chosenTest,setChosenTest]=useState<Test|null>(null);const part=parts.includes(selected as Part)?selected as Part:null;
- const timer=useRef<ReturnType<typeof setTimeout>|null>(null);useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current);},[]);
- function run(testId:Test){if(active)return;playSound('experiment');setActive(testId);setSelected(testId==='rain'?'body':testId==='light'?'window':'bumper');const revision=save.design.revision,attemptId=save.design.attemptId;timer.current=setTimeout(()=>{dispatch({type:'test',testId,revision,attemptId});playSound(evaluateTest(save,testId).pass?'success':'retry');setActive(null);setChosenTest(null);},save.settings.reducedMotion?250:1200);}
+const testPart={rain:'body',light:'window',impact:'bumper'} as const;
+function Invent({screen}:{screen:'S09'|'S10'}){
+ const {save,dispatch}=useGame();const [selected,setSelected]=useState<string>(()=>{const failed=currentResults(save).find(r=>!r.pass);return failed?testPart[failed.testId]:'body';}),[active,setActive]=useState<Test|null>(null),[going,setGoing]=useState(false);const part=parts.includes(selected as Part)?selected as Part:null;
+ // quick: 놓은 재료에 빠진 기록을 그 자리에서 채우는 짧은 시험이 열린 부품. swap: 걸리지 않은 부품도 10번에서 바꿔 끼우려고 재료 고르기를 연 상태.
+ const [quick,setQuick]=useState<Part|null>(null),[swap,setSwap]=useState(false),[quickCue,setQuickCue]=useState<ActivityCue>({text:''});
+ const reportQuick=useCallback((text:string,focus?:string)=>setQuickCue({text,focus}),[]);
+ const alive=useRef(true);useEffect(()=>()=>{alive.current=false;},[]);
+ // 시험 코스(2026-12-07): 보관함이 비 → 빛 → 모서리 구간을 한 번에 지나가고, 구간마다 지금 설계로 판정을 남긴다. 걸린 부품이 있으면 그 부품을 고른 채로 멈춘다.
+ async function course(wait:(ms:number)=>Promise<void>,stopped:()=>boolean){
+  if(going)return;setGoing(true);setSwap(false);
+  try{
+   for(const t of tests){if(stopped())return;setSelected(testPart[t]);setActive(t);playSound('experiment');await wait(save.settings.reducedMotion?250:1200);if(stopped())return;dispatch({type:'test',testId:t,revision:save.design.revision,attemptId:save.design.attemptId});playSound(evaluateTest(save,t).pass?'success':'retry');setActive(null);await wait(200);}
+   const stuck=tests.find(t=>!evaluateTest(save,t).pass);if(stuck&&!stopped())setSelected(testPart[stuck]);
+  }finally{if(alive.current){setActive(null);setGoing(false);}}
+ }
  const results=currentResults(save);
  const evidenceFor=(p:Part)=>requiredLinks[p].map(experiment=>({experiment,observation:save.observations.find(o=>o.sampleId===save.design.parts[p].sampleId&&o.experiment===experiment)}));
+ const lackOf=(p:Part|null)=>p&&save.design.needs.includes(p)?evidenceFor(p).find(e=>!e.observation)?.experiment:undefined;
  const selectedEvidence=part?evidenceFor(part):[];
  const hasRequiredEvidence=!!part&&selectedEvidence.every(({observation})=>!!observation);
  const nextPart=parts.find(p=>!save.design.needs.includes(p)||!linkedCorrectly(save,p)),failedTest=results.find(r=>!r.pass),untested=tests.find(t=>!results.some(r=>r.testId===t));
- const failedPart=failedTest?({rain:'body',light:'window',impact:'bumper'} as const)[failedTest.testId]:null;
- const currentTest=chosenTest??failedTest?.testId??untested??'rain';
+ const failedPart=failedTest?testPart[failedTest.testId]:null;
+ // 10번에서 재료를 바꿔 끼울 부품: 코스에서 걸린 부품, 재료나 기록이 빠진 부품, 스스로 바꾸려고 고른 부품 순이다.
+ const fixPart=screen==='S10'&&!going?failedPart??nextPart??(swap?part:null):null;
+ const quickLack=lackOf(quick);
+ useEffect(()=>{if(quick&&!quickLack)setQuick(null);},[quick,quickLack]);
  const testFocus=active?({rain:'물방울',light:'창 안의 표시',impact:'눌린 보호대'}[active]):'';
  const displayDesign=screen==='S09'?{...save.design,parts:{...save.design.parts}}:save.design;
  if(screen==='S09'){
@@ -171,13 +180,27 @@ function Invent({screen,onNavigate}:{screen:'S09'|'S10';onNavigate:(s:Screen)=>v
    if(!save.design.needs.includes(p))displayDesign.parts[p]={...save.design.parts[p],sampleId:''};
   }
  }
+ // 기록이 빠진 부품은 「필요한 성질」 카드를 접는다: 폰 가로에서도 「여기서 바로 시험하기」가 보여야 하고, 같은 글이 부품 칸에 있다.
  // Placing a card is the design decision: the part is marked as needed and the student's own records are attached.
- function place(p:Part,m:string){setSelected(p);dispatch({type:'material',part:p,sampleId:m});dispatch({type:'need',part:p,enabled:true});for(const e of requiredLinks[p]){const o=save.observations.find(o=>o.sampleId===m&&o.experiment===e);if(o)dispatch({type:'link',part:p,id:o.id,enabled:true});}playSound(requiredLinks[p].every(e=>save.observations.some(o=>o.sampleId===m&&o.experiment===e))?'success':'retry');}
- useActivityGuide(screen==='S09'?(nextPart?(part&&save.design.needs.includes(part)&&!hasRequiredEvidence?'이 재료는 근거 기록이 부족해요. 다른 재료를 놓거나 시험실에서 기록을 더 모아요.':`「${partNames[nextPart]}」 칸에 필요한 성질을 읽고 재료 카드를 놓아요.`):'세 부품의 재료와 근거가 모두 정해졌어요!'):active?`${testFocus}의 변화를 살펴봐요.`:!designReady(save)?'「재료·근거 수정하기」에서 설계를 마쳐요.':failedTest?`${failedTest.feedback} 「재료·근거 수정하기」로 고쳐요.`:untested?`「${testGestures[currentTest].label}」로 ${testNames[currentTest]}을 해요.`:'현재 설계의 시험 결과를 살펴봐요.',screen==='S09'?(nextPart?partNames[nextPart]:'근거'):active?testFocus:!designReady(save)?'재료·근거 수정하기':failedTest?'결과':untested?testNames[untested]:'시험 결과');
- useExperimentPlayback({label:screen==='S10'?'세 가지 시험 재생':'',enabled:screen==='S10'&&!active&&designReady(save),run:async flow=>{try{for(const t of tests){if(flow.isStopped())return;setSelected(t==='rain'?'body':t==='light'?'window':'bumper');setActive(t);playSound('experiment');await flow.wait(save.settings.reducedMotion?250:1200);if(flow.isStopped())return;dispatch({type:'test',testId:t,revision:save.design.revision,attemptId:save.design.attemptId});playSound(evaluateTest(save,t).pass?'success':'retry');setActive(null);await flow.wait(200);}}finally{setActive(null);}}});
- return <div className={`activity-grid invention-stage ${screen==='S09'?'material-placement-stage':''}`}><div className="workspace"><ObjectViewport kind="box" selected={selected} onSelect={setSelected} design={displayDesign} effect={active??undefined}/>{screen==='S09'&&<DragBoard label="재료 카드를 끌어 부품 칸에 놓아요 (눌러서 옮겨도 돼요)" tokens={materials.map(m=>({id:m.id,label:shortNames[m.id],color:sampleColors[m.id],image:`/assets/generated/materials/${m.id}.webp`}))} slots={parts.map(p=>({id:p,label:partNames[p],next:p===nextPart&&!(part&&save.design.needs.includes(part)&&!hasRequiredEvidence),detail:needText[p],filled:save.design.needs.includes(p)?shortNames[save.design.parts[p].sampleId]+(linkedCorrectly(save,p)?' · 기록 있음':' · 기록 부족'):undefined}))} onPlace={(m,p)=>place(p as Part,m)}/>}</div><div className="tools">
+ function place(p:Part,m:string){setSelected(p);setSwap(false);dispatch({type:'material',part:p,sampleId:m});dispatch({type:'need',part:p,enabled:true});for(const e of requiredLinks[p]){const o=save.observations.find(o=>o.sampleId===m&&o.experiment===e);if(o)dispatch({type:'link',part:p,id:o.id,enabled:true});}playSound(requiredLinks[p].every(e=>save.observations.some(o=>o.sampleId===m&&o.experiment===e))?'success':'retry');}
+ const fixLack=lackOf(fixPart),fixName=fixPart?partNames[fixPart]:'';
+ const guide:ActivityCue=quick&&quickLack?quickCue
+  :screen==='S09'?(nextPart?(part&&save.design.needs.includes(part)&&!hasRequiredEvidence?{text:'이 재료는 기록이 없어요. 「여기서 바로 시험하기」로 기록을 채우거나 다른 재료를 놓아요.',focus:'여기서 바로 시험하기'}:{text:`「${partNames[nextPart]}」 칸에 필요한 성질을 읽고 재료 카드를 놓아요.`,focus:partNames[nextPart]}):{text:'세 부품의 재료와 근거가 모두 정해졌어요!',focus:'근거'})
+  :active?{text:`${testFocus}의 변화를 살펴봐요.`,focus:testFocus}
+  :fixPart&&failedPart===fixPart?{text:`${failedTest!.feedback} 「${fixName}」 재료를 바꿔 끼워요.`,focus:fixName}
+  :fixLack?{text:'이 재료는 기록이 없어요. 「여기서 바로 시험하기」로 기록을 채우거나 다른 재료를 골라요.',focus:'여기서 바로 시험하기'}
+  :fixPart?{text:`「${fixName}」에 끼울 재료를 골라요.`,focus:fixName}
+  :untested?{text:`「${save.testResults.length?'다시 출발':'코스 출발'}」을 누르면 보관함이 비, 빛, 모서리 구간을 차례로 지나가요.`,focus:'출발'}
+  :{text:'현재 설계의 시험 결과를 살펴봐요.',focus:'시험 결과'};
+ useActivityGuide(guide.text,guide.focus);
+ useExperimentPlayback({label:screen==='S10'?'세 가지 시험 재생':'',enabled:screen==='S10'&&!going&&designReady(save),run:flow=>course(flow.wait,flow.isStopped)});
+ if(quick&&quickLack)return <QuickRecord experiment={quickLack} sampleId={save.design.parts[quick].sampleId} onGuide={reportQuick} onBack={()=>{setQuick(null);if(screen==='S10')setSwap(true);}}/>;
+ return <div className={`activity-grid invention-stage ${screen==='S09'?'material-placement-stage':''}`}><div className="workspace"><ObjectViewport kind="box" selected={selected} onSelect={setSelected} design={displayDesign} effect={active??undefined} flag={screen==='S10'&&!going&&failedPart||undefined}/>{screen==='S09'&&<DragBoard label="재료 카드를 끌어 부품 칸에 놓아요 (눌러서 옮겨도 돼요)" tokens={materials.map(m=>({id:m.id,label:shortNames[m.id],color:sampleColors[m.id],image:`/assets/generated/materials/${m.id}.webp`}))} slots={parts.map(p=>({id:p,label:partNames[p],next:p===nextPart&&!(part&&save.design.needs.includes(part)&&!hasRequiredEvidence),detail:needText[p],filled:save.design.needs.includes(p)?shortNames[save.design.parts[p].sampleId]+(linkedCorrectly(save,p)?' · 기록 있음':' · 기록 부족'):undefined}))} onPlace={(m,p)=>place(p as Part,m)}/>}</div><div className="tools">
  {screen==='S09'?<Panel title={part?`${partNames[part]} 설계`:`${partNames[selected as keyof typeof partNames]} 안내`}>
- {part?<>{failedTest&&failedPart===part&&<p className="sample-feedback retry" role="status">{failedTest.feedback} 이 부품의 재료를 다시 골라요.</p>}<div className="selected-material">{save.design.needs.includes(part)?<><MaterialThumb id={save.design.parts[part].sampleId}/>재료 <b>{shortNames[save.design.parts[part].sampleId]}</b></>:<b>아직 재료를 놓지 않았어요</b>}<span>{parts.filter(p=>save.design.needs.includes(p)&&linkedCorrectly(save,p)).length}/3</span></div><div className="evidence-card need"><small>필요한 성질</small><p>{needText[part]}</p></div>{save.design.needs.includes(part)&&<div className="design-evidence-pair">{selectedEvidence.map(({experiment,observation})=>observation?<div key={experiment} className="evidence-card linked"><small>{experimentNames[experiment]} 기록 ✓</small><p>{observation.result}</p></div>:<p key={experiment} className="evidence-card missing">{experimentNames[experiment]} 기록이 없어요.</p>)}</div>}{save.design.needs.includes(part)&&!hasRequiredEvidence&&<button className="stage-info-button" data-next-action="true" onClick={()=>onNavigate('S03')}>시험실에서 근거 더 모으기 ↗</button>}</>:<p>{selected==='lid'?'뚜껑 재료는 몸체와 함께 바뀌어. 몸체를 선택해서 바꿔 봐.':'이번 의뢰에서는 손잡이 재료를 바꾸지 않아.'}</p>}
- </Panel>:<><div className="compact-panel-top"><span className="stage-count">지금 설계 · {results.filter(r=>r.pass).length}/3 통과</span><Info label="시험 도움말"><p>{keyConcepts.S10.observe} 재료를 바꾸면 고친 모형으로 다시 시험해요.</p></Info></div><Panel title="세 가지 모형 시험"><div className="compact-test-list">{tests.map(t=>{const r=results.find(r=>r.testId===t);return <div className={`compact-test-row ${r?r.pass?'pass':'retry':''}`} key={t}><button aria-label={testNames[t]} aria-pressed={currentTest===t} disabled={!!active||!designReady(save)} onClick={()=>{setChosenTest(t);setSelected(t==='rain'?'body':t==='light'?'window':'bumper');}}><span className="test-name-long">{testNames[t]}</span><span className="test-name-short">{t==='rain'?'비 시험':t==='light'?'빛 시험':'누르기 시험'}</span><span className="test-state">{active===t?'시험 중…':r?r.pass?'통과 ✓':'다시 시험':currentTest===t?'준비':'고르기'}</span></button>{r&&<Info next={!active&&failedTest?.testId===t} label="결과" title={testNames[t]}><p>{r.feedback}</p></Info>}</div>;})}</div>{designReady(save)&&!active&&<GestureButton className="test-gesture" next={!failedTest&&!!untested} gesture={testGestures[currentTest].gesture} icon={testGestures[currentTest].icon} label={testGestures[currentTest].label} hint={`${testNames[currentTest]} · ${testGestures[currentTest].hint}`} onDone={()=>run(currentTest)}/>}<button className="secondary full test-simple-run" disabled={!!active||!designReady(save)} onClick={()=>run(currentTest)}>시험하기</button></Panel><button className={`${failedTest||!designReady(save)?'primary':'secondary'} full revision-button`} data-next-action={(!designReady(save)||!!failedTest)&&!active||undefined} disabled={!!active} onClick={()=>onNavigate('S09')}>재료·근거 수정하기</button></>}
+ {part?<>{failedTest&&failedPart===part&&<p className="sample-feedback retry" role="status">{failedTest.feedback} 이 부품의 재료를 다시 골라요.</p>}<div className="selected-material">{save.design.needs.includes(part)?<><MaterialThumb id={save.design.parts[part].sampleId}/>재료 <b>{shortNames[save.design.parts[part].sampleId]}</b></>:<b>아직 재료를 놓지 않았어요</b>}<span>{parts.filter(p=>save.design.needs.includes(p)&&linkedCorrectly(save,p)).length}/3</span></div>{(hasRequiredEvidence||!save.design.needs.includes(part))&&<div className="evidence-card need"><small>필요한 성질</small><p>{needText[part]}</p></div>}{save.design.needs.includes(part)&&<div className="design-evidence-pair">{selectedEvidence.map(({experiment,observation})=>observation?<div key={experiment} className="evidence-card linked"><small>{experimentNames[experiment]} 기록 ✓</small><p>{observation.result}</p></div>:<p key={experiment} className="evidence-card missing">{experimentNames[experiment]} 기록이 없어요.</p>)}</div>}{save.design.needs.includes(part)&&!hasRequiredEvidence&&<button className="stage-info-button" data-next-action="true" onClick={()=>setQuick(part)}>여기서 바로 시험하기</button>}</>:<p>{selected==='lid'?'뚜껑 재료는 몸체와 함께 바뀌어. 몸체를 선택해서 바꿔 봐.':'이번 의뢰에서는 손잡이 재료를 바꾸지 않아.'}</p>}
+ </Panel>:<><div className="compact-panel-top"><span className="stage-count">지금 설계 · {results.filter(r=>r.pass).length}/3 통과</span><Info label="시험 도움말"><p>{keyConcepts.S10.observe} 재료를 바꾸면 고친 모형으로 다시 시험해요.</p></Info></div><Panel title="시험 코스 · 비 → 빛 → 모서리"><div className="compact-test-list course-track">{tests.map(t=>{const r=results.find(r=>r.testId===t);return <div className={`compact-test-row ${active===t?'now':''} ${r?r.pass?'pass':'retry':''}`} key={t}><button aria-label={testNames[t]} disabled={going} onClick={()=>setSelected(testPart[t])}><span className="test-name-long">{testNames[t]}</span><span className="test-name-short">{t==='rain'?'비 시험':t==='light'?'빛 시험':'누르기 시험'}</span><span className="test-state">{active===t?'지나는 중…':r?r.pass?'통과 ✓':'걸림 ✗':'대기'}</span></button>{r&&<Info label="결과" title={testNames[t]}><p>{r.feedback}</p></Info>}</div>;})}</div>
+ {fixPart?<div className="course-fix"><p className={`sample-feedback ${failedPart===fixPart||fixLack?'retry':''}`} role="status">{failedPart===fixPart?failedTest!.feedback:fixLack?`「${shortNames[save.design.parts[fixPart].sampleId]}」의 「${experimentNames[fixLack]}」 기록이 없어요.`:`「${fixName}」에 끼울 재료를 골라요.`}</p>{fixLack&&<button className="primary full" data-next-action="true" onClick={()=>setQuick(fixPart)}>여기서 바로 시험하기</button>}<div className="sample-grid course-materials" data-next-action={!fixLack||undefined}>{materials.map(m=><Choice key={m.id} selected={save.design.needs.includes(fixPart)&&save.design.parts[fixPart].sampleId===m.id} ariaLabel={`${fixName}에 ${shortNames[m.id]} 끼우기`} onClick={()=>place(fixPart,m.id)}><MaterialThumb id={m.id}/>{shortNames[m.id]}</Choice>)}</div></div>
+ :<button className="primary full test-simple-run" data-next-action={!!untested&&!going||undefined} disabled={going||!designReady(save)} onClick={()=>void course(ms=>new Promise(r=>setTimeout(r,ms)),()=>!alive.current)}>{going?'코스를 지나는 중…':save.testResults.length?'다시 출발 →':'코스 출발 →'}</button>}</Panel>
+ {!fixPart&&!going&&part&&<button className="secondary full revision-button" onClick={()=>setSwap(true)}>「{partNames[part]}」 재료 바꾸기</button>}</>}
  </div></div>;
 }

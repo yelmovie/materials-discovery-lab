@@ -260,26 +260,19 @@ def main():
             page.screenshot(path=str(OUT / 'S09-start.png'))
             for mat, slot in [('금속', 'body'), ('투명 플라스틱', 'window'), ('부드러운 고무', 'bumper')]:
                 tap(page.locator('.drag-token', has_text=re.compile('^' + mat))); tap(page.locator(f'[data-drop-slot="{slot}"]'))
-            # Metal has no water record yet: the designed trip back to the lab.
+            # Metal has no water record yet: the short test right on the design screen fills it.
             tap(page.get_by_role('button', name=re.compile('몸체 살펴보기')))
-            tap(page.get_by_role('button', name=re.compile('시험실에서 근거 더 모으기')))
-            to_next(page, 'S03')
-            where = 'S09'
-            tap(page.get_by_role('button', name=re.compile('물방울 떨어뜨리기')))
-            tap(page.get_by_role('button', name=re.compile('다른 재료도 시험하기')))
-            tap(page.locator('.modal .choice', has_text='금속'))
+            tap(page.get_by_role('button', name=re.compile('여기서 바로 시험하기')))
+            tap(page.locator('.quick-record-stage .sample-simple-run'))
             page.wait_for_selector('.sample-answer-options', timeout=6000)
             tap(page.locator('.sample-answer-options .choice', has_text=model['results']['water_absorption']['금속']))
-            tap(page.get_by_role('button', name=re.compile('설계로 돌아가기')))
-            to_next(page, 'S09')
-            tap(page.locator('.drag-token', has_text=re.compile('^금속'))); tap(page.locator('[data-drop-slot="body"]'))
+            page.wait_for_selector('.invention-stage', timeout=6000)
             page.screenshot(path=str(OUT / 'S09.png'))
             challenges(page, 'S09', refs); concept(page, None)
             to_next(page, 'S10')
-            for t in ['비 시험', '빛 시험', '모서리 누르기 시험']:
-                tap(page.get_by_role('button', name=t, exact=True))
-                gesture(page, page.locator('.test-gesture'))
-                page.wait_for_timeout(1600)
+            # One start runs the whole course: rain, light, corner.
+            tap(page.locator('.test-simple-run'))
+            page.wait_for_function('()=>document.querySelectorAll(".course-track .compact-test-row.pass").length===3', timeout=15000)
             page.screenshot(path=str(OUT / 'S10.png'))
             challenges(page, 'S10', refs); concept(page, '불이 켜진 공방')
             page.wait_for_function('()=>location.hash==="#world"', timeout=15000)

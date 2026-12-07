@@ -82,7 +82,7 @@ export function resultFor(experiment:Experiment,sampleId:string):string {
 }
 export function makeObservation(experiment:Experiment,sampleId:string,origin:Origin):Observation {return {id:observationId(experiment,sampleId),experiment,sampleId,conditionId:'standard',result:resultFor(experiment,sampleId),origin};}
 export function linkedCorrectly(s:Save,p:Part):boolean {const choice=s.design.parts[p];return requiredLinks[p].every(e=>choice.observationIds.some(id=>s.observations.some(o=>o.id===id&&o.sampleId===choice.sampleId&&o.experiment===e&&o.origin===s.origin)));}
-/** The first record a placed design part still lacks (S09 → S03 detour): which test on which material. */
+/** The first record a placed design part still lacks (filled in place on S09/S10, or in the S03 lab): which test on which material. */
 export function missingDesignEvidence(s:Save):{part:Part;experiment:Experiment;sampleId:string}|null{
  for(const part of parts){if(!s.design.needs.includes(part))continue;const sampleId=s.design.parts[part].sampleId;
   for(const experiment of requiredLinks[part])if(!s.observations.some(o=>o.sampleId===sampleId&&o.experiment===experiment&&o.origin===s.origin))return {part,experiment,sampleId};}
@@ -202,7 +202,8 @@ export function reduceSave(original:Save,a:Action,admin=false):Save {
  }break;
  case 'inspect':if(s.lastRoute==='S01')c.inspected=add(c.inspected,a.part);break;
  case 'match':if(s.lastRoute==='S02'&&c.inspected.includes(a.evidence)&&a.evidence===a.part&&a.material===({canopy:'천',frame:'금속',handle:'나무'}[a.part]))c.matched=add(c.matched,a.part);break;
- case 'observe':if(s.lastRoute==='S03'&&materials.some(m=>m.id===a.sampleId)&&a.answer===resultFor(a.experiment,a.sampleId)){const o=makeObservation(a.experiment,a.sampleId,s.origin);s.observations=s.observations.filter(x=>x.id!==o.id).concat(o);refreshPlacedEvidence(s);}break;
+ // 시험실(S03)에서는 어떤 재료든 기록한다. 설계(S09)·시험(S10) 화면에서는 놓은 부품에 필요한 기록만 그 자리에서 채운다.
+ case 'observe':if((s.lastRoute==='S03'||(s.lastRoute==='S09'||s.lastRoute==='S10')&&s.design.needs.some(p=>s.design.parts[p].sampleId===a.sampleId&&requiredLinks[p].includes(a.experiment)))&&materials.some(m=>m.id===a.sampleId)&&a.answer===resultFor(a.experiment,a.sampleId)){const o=makeObservation(a.experiment,a.sampleId,s.origin);s.observations=s.observations.filter(x=>x.id!==o.id).concat(o);refreshPlacedEvidence(s);}break;
  case 'assignment':{const m=materials.find(m=>m.id===a.sampleId);const e=a.part==='window'?'light_transmission':'compression_recovery';if(s.lastRoute==='S04'&&m&&(a.part==='window'?m.transparent&&a.property==='transparent':m.cushioning&&a.property==='cushioning')&&s.observations.some(o=>o.id===a.observationId&&o.sampleId===a.sampleId&&o.experiment===e&&o.origin===s.origin)){c.assignments=add(c.assignments,a.part);c.assignmentMaterials={...c.assignmentMaterials,[a.part]:a.sampleId};}break;}
  case 'prediction':
   // A guess before a lab (L1): any listed option, changeable; it never gates progress in the domain.

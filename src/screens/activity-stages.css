@@ -151,6 +151,29 @@ html[data-reduced=true] .learning-object .object-model-layer,html[data-reduced=t
 .invention-stage .compact-test-row.retry>button { background:#fff0d9; border-color:#c7a46b; }
 .invention-stage .compact-test-row>.stage-info-button { flex:none; min-width:48px; }
 .invention-stage .revision-button { min-height:36px; margin-top:6px; padding:6px; font-size:15px; }
+/* 10번 시험 코스(2026-12-07): 세 시험이 한 줄로 이어진 구간이다. 지나는 구간은 테두리로, 걸린 구간과 그 부품은 붉게 보인다. */
+.invention-stage .course-track { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.invention-stage .course-track .compact-test-row { flex-direction:column; gap:4px; }
+.invention-stage .course-track .compact-test-row>button { flex:none; flex-direction:column; justify-content:center; width:100%; min-height:44px; padding:4px; gap:2px; }
+.invention-stage .course-track .compact-test-row.now>button { box-shadow:inset 0 0 0 3px #2f7a5e; }
+.invention-stage .course-track .compact-test-row.retry>button { background:#fde3dc; border-color:#c8553d; color:#8a2c1a; }
+.invention-stage .course-fix { display:grid; gap:6px; margin-top:8px; min-width:0; }
+.invention-stage .course-fix .sample-feedback { margin:0; }
+.invention-stage .course-track .test-name-long { display:none; }
+.invention-stage .course-track .test-name-short { display:block; }
+.invention-stage .course-materials { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+/* 시험실 재료 고르기(.sample-grid)의 글자 규칙보다 앞서야 해서 선택자를 길게 쓴다. 재료 이름은 낱말 단위로만 줄을 바꾼다. */
+.app .live-activity .invention-stage .course-materials :is(.choice,.activity-choice-label) { font-size:14px; line-height:1.2; overflow-wrap:normal; word-break:keep-all; }
+.app .live-activity .invention-stage .course-materials .choice { min-height:44px; padding:5px; margin:0; }
+/* 폰 가로: 아래 안내 줄이 같은 말을 하므로 결과 글은 접고, 재료는 그림 없이 세 칸으로 놓아 여섯 개가 한 화면에 들어오게 한다. */
+@media (max-height:520px) {
+ .invention-stage .course-fix { margin-top:5px; gap:5px; }
+ .invention-stage .course-fix .sample-feedback,.invention-stage .course-materials .material-thumb,.quick-record-stage .sample-feedback { display:none; }
+ .invention-stage .course-materials { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .app .live-activity .invention-stage .course-materials :is(.choice,.activity-choice-label) { font-size:13px; }
+ .app .live-activity .invention-stage .course-materials .choice { padding:3px; }
+}
+.object-area.learning-object .object-marker.flagged { background:#c8553d; border-color:#8a2c1a; color:#fff; box-shadow:0 0 0 4px rgba(200,85,61,.35); }
 .stage-detail-modal .modal-content { font-size:18px; line-height:1.6; }
 .stage-detail-modal h2 { padding-right:30px; }
 .stage-detail-modal p { margin:12px 0; }

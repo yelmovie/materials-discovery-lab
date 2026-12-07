@@ -36,7 +36,7 @@ const demoSteps:{route:Route;phase:Phase}[]=[...screens.map(s=>({route:s.id as R
 type ModalKind='settings'|'evidence'|'mission'|'reward'|'reset'|'restart'|'story'|'concept'|null;
 export default function App(){
  const {save,student,demo,notice,dispatch}=useGame();
- const [modal,setModal]=useState<ModalKind>(null),[selectedStage,setSelectedStage]=useState(0),[target,setTarget]=useState<number|null>(null),[arrived,setArrived]=useState<number|null>(null),[toast,setToast]=useState(''),[returnToDesign,setReturnToDesign]=useState(false),[returnToTest,setReturnToTest]=useState(false),[direction,setDirection]=useState<MapDirection|null>(null),[guide,setGuide]=useState(false),[conceptAdvance,setConceptAdvance]=useState(false),[storyStep,setStoryStep]=useState(0),[hand,setHand]=useState(false),[overview,setOverview]=useState(false),[reveal,setReveal]=useState<number|null>(null);
+ const [modal,setModal]=useState<ModalKind>(null),[selectedStage,setSelectedStage]=useState(0),[target,setTarget]=useState<number|null>(null),[arrived,setArrived]=useState<number|null>(null),[toast,setToast]=useState(''),[returnToDesign,setReturnToDesign]=useState(false),[direction,setDirection]=useState<MapDirection|null>(null),[guide,setGuide]=useState(false),[conceptAdvance,setConceptAdvance]=useState(false),[storyStep,setStoryStep]=useState(0),[hand,setHand]=useState(false),[overview,setOverview]=useState(false),[reveal,setReveal]=useState<number|null>(null);
  const guideAnchor=useRef<HTMLDivElement>(null),guidedDoor=useRef<number|null>(null);
  const labels=useRef<HTMLElement>(null),pendingReveal=useRef<number|null>(null);
  const [clearCore,setClearCore]=useState(false);
@@ -104,7 +104,7 @@ export default function App(){
  // 헤더 소리 버튼은 전체 켜기·끄기: 배경 음악·효과음·목소리 중 하나라도 들리면 「끄기」(전체 음소거), 모두 꺼져 있으면 「켜기」(꺼 둔 갈래가 전부면 기본 크기로 켠다).
  const soundOn=!save.settings.muted&&(save.settings.bgm>0||save.settings.sfx>0||save.settings.voice);
  function toggleSound(){const s=save.settings;dispatch({type:'settings',value:soundOn?{muted:true}:s.bgm>0||s.sfx>0||s.voice?{muted:false}:{muted:false,bgm:.2,sfx:.4,voice:true}});}
- function navigate(next:Route,nextPhase:Phase='activity'){history.current.push({route,phase});if(next==='home'||next==='world'){setReturnToDesign(false);setReturnToTest(false);}dispatch({type:'navigate',route:next,phase:nextPhase});setModal(null);clickSound();}
+ function navigate(next:Route,nextPhase:Phase='activity'){history.current.push({route,phase});if(next==='home'||next==='world'){setReturnToDesign(false);}dispatch({type:'navigate',route:next,phase:nextPhase});setModal(null);clickSound();}
  function back(){if(modal){setModal(null);return;}const previous=history.current.pop();if(previous&&(demo||canAccess(save,previous.route,previous.phase)))dispatch({type:'navigate',...previous});else if(route==='world')dispatch({type:'navigate',route:'home'});else if(screen)dispatch({type:'navigate',route:'world'});}
  useEffect(()=>updateAudio(save.settings),[save.settings]);
  useEffect(()=>setMusic(phase==='ending'||phase==='certificate'?'finale':'main'),[phase]);
@@ -228,7 +228,7 @@ export default function App(){
  </button></div>
  </div></div>}
  {screen&&<>{isActivity?<>{activityHeading}{demoToolbar}</>:<div className="final-toprail">{activityHeading}{demoToolbar}</div>}
- <div className="stage-body">{isActivity?(Activity?<Activity key={`${demo}-${route}`} screen={screen.id as Screen} onFinish={finish} onConcept={()=>{setConceptAdvance(false);setModal('concept');}} onMessage={setToast} onNavigate={s=>{if(route==='S09'&&s==='S03')setReturnToDesign(true);if(route==='S10'&&s==='S09')setReturnToTest(true);navigate(s);}} back={route==='S03'&&(returnToDesign||designPending)?{label:'설계로 돌아가기',quiet:designPending,go:()=>{setReturnToDesign(false);navigate('S09');}}:route==='S09'&&returnToTest&&canAccess(save,'S10')?{label:'시험하러 돌아가기',go:()=>{setReturnToTest(false);navigate('S10');}}:undefined}/>:<div className="loading" role="status">{activityFailed?<><p>실험 도구를 열지 못했어요.</p><button className="secondary" onClick={()=>location.reload()}>다시 열기</button></>:<>실험 도구를 준비하고 있어요…</>}</div>):<Suspense fallback={<div className="loading">연구 기록을 펼쳐요…</div>}><FinalPanels key={`${demo}-${phase}`} navigate={p=>navigate('S10',p)}/></Suspense>}</div>
+ <div className="stage-body">{isActivity?(Activity?<Activity key={`${demo}-${route}`} screen={screen.id as Screen} onFinish={finish} onConcept={()=>{setConceptAdvance(false);setModal('concept');}} onMessage={setToast} back={route==='S03'&&(returnToDesign||designPending)?{label:'설계로 돌아가기',quiet:designPending,go:()=>{setReturnToDesign(false);navigate('S09');}}:undefined}/>:<div className="loading" role="status">{activityFailed?<><p>실험 도구를 열지 못했어요.</p><button className="secondary" onClick={()=>location.reload()}>다시 열기</button></>:<>실험 도구를 준비하고 있어요…</>}</div>):<Suspense fallback={<div className="loading">연구 기록을 펼쳐요…</div>}><FinalPanels key={`${demo}-${phase}`} navigate={p=>navigate('S10',p)}/></Suspense>}</div>
 </>}
  </main>
  {toast&&<div className="toast" role="status">{toast}<button aria-label="알림 닫기" onClick={()=>setToast('')}>×</button></div>}

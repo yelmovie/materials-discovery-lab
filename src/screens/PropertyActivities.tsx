@@ -15,6 +15,22 @@ export const sampleGestures:Record<Experiment,{gesture:Gesture;icon:string;label
  water_absorption:{gesture:'hold',icon:'💧',label:'스포이트 짜기',hint:'꾹 눌러 물방울을 떨어뜨려요'},
  compression_recovery:{gesture:'hold',icon:'⬇',label:'꾹 눌렀다 놓기',hint:'누름판을 꾹 눌러요'},
 };
+const lookAt:Record<Experiment,string>={elastic_return:'당긴 뒤의 모양',light_transmission:'뒤쪽 표시',water_absorption:'물방울',compression_recovery:'누른 뒤의 모양'};
+// 설계(S09)·시험(S10) 화면에서 놓은 재료에 빠진 기록 하나를 그 자리에서 채우는 짧은 시험(2026-12-07).
+// 시험실의 한 번 시험과 같은 그림, 같은 답 고르기다. 맞게 고르면 기록이 생기고 부모가 이 화면을 닫는다.
+export function QuickRecord({experiment,sampleId,onGuide,onBack}:{experiment:Experiment;sampleId:string;onGuide:(text:string,focus?:string)=>void;onBack:()=>void}){
+ const {save,dispatch}=useGame();const [phase,setPhase]=useState<'ready'|'running'|'observed'>('ready'),[answer,setAnswer]=useState('');
+ useEffect(()=>{setPhase('ready');setAnswer('');},[experiment,sampleId]);
+ useEffect(()=>{if(phase!=='running')return;const timer=setTimeout(()=>setPhase('observed'),save.settings.reducedMotion?300:1100);return()=>clearTimeout(timer);},[phase,save.settings.reducedMotion]);
+ const result=resultFor(experiment,sampleId),options=[result,resultFor(experiment,materials.find(m=>resultFor(experiment,m.id)!==result)!.id)].sort(),look=lookAt[experiment],wrong=!!answer&&answer!==result,tool=sampleGestures[experiment];
+ function run(){setPhase('running');setAnswer('');playSound(experiment==='water_absorption'?'pour':'experiment');}
+ function pick(o:string){setAnswer(o);if(o===result){dispatch({type:'observe',experiment,sampleId,answer:o});playSound('record');}else playSound('retry');}
+ const cue=phase==='ready'?`「${shortNames[sampleId]}」의 「${experimentNames[experiment]}」 기록을 여기서 채워요. ${experiment==='elastic_return'?'그림 속 집게를 바깥으로 쭉 당겼다가 놓아요.':`「${tool.label}」로 시험해요.`}`:phase==='running'?`${look}의 변화에 주목해요.`:wrong?`${look}부터 다시 보고 설명을 골라요.`:`${look}의 변화를 보고 맞는 설명을 눌러요.`,focus=phase==='ready'?(experiment==='elastic_return'?'집게':tool.label):look;
+ useEffect(()=>{onGuide(cue,focus);},[onGuide,cue,focus]);
+ return <div className="activity-grid samples-stage quick-record-stage"><div className="workspace"><div className="direct-experiment"><ExperimentCanvas kind="samples" sample={sampleId} experiment={experiment} active={phase!=='ready'} moving={phase==='running'} reduced={save.settings.reducedMotion} onAction={()=>{if(phase!=='running')run();}}/>{phase==='ready'&&experiment!=='elastic_return'&&<GestureButton className="experiment-run-button" next gesture={tool.gesture} icon={tool.icon} label={tool.label} hint={`${shortNames[sampleId]} · ${tool.hint}`} onDone={run}/>}</div></div><div className="tools"><Panel title={phase==='observed'?`${shortNames[sampleId]}에서 본 것은?`:`${shortNames[sampleId]} · ${experimentNames[experiment]}`}>
+ {phase!=='observed'?<button className="primary full sample-simple-run" data-next-action={phase==='ready'&&experiment==='elastic_return'||undefined} disabled={phase!=='ready'} onClick={run}>실험하기</button>:<><div className="sample-answer-options" data-next-action="true">{options.map(o=><Choice key={o} selected={answer===o} wrong={answer!==result} onClick={()=>pick(o)}>{o}</Choice>)}</div>{wrong&&<p className="sample-feedback retry" role="status">「다시 실험 보기」로 {look}{hasBatchim(look)?'을':'를'} 한 번 더 보고 비교해요.</p>}<div className="stage-action-pair"><button className="secondary full" onClick={run}>다시 실험 보기 ↻</button><button className="secondary full" onClick={onBack}>다른 재료 고르기</button></div></>}
+ {phase!=='observed'&&<button className="stage-info-button" disabled={phase==='running'} onClick={onBack}>다른 재료 고르기</button>}</Panel></div></div>;
+}
 // detour: the learner came from the design (S09) to fill a missing record. The lab opens on that test and material and says so.
 export function Samples({detour=false}:{detour?:boolean}){
  const {save,dispatch}=useGame();const need=detour?missingDesignEvidence(save):null,needKey=need?`${need.experiment}:${need.sampleId}`:'';
@@ -34,7 +50,7 @@ export function Samples({detour=false}:{detour?:boolean}){
  // After a correct record the next sample is set up by itself; the student still starts each test.
  useEffect(()=>{if(!(recorded&&phase==='observed'&&feedback&&hasNext))return;const t=setTimeout(continueComparing,save.settings.reducedMotion?700:1600);return()=>clearTimeout(t);},[recorded,phase,feedback,hasNext]);
  function pick(o:string){if(recorded)return;setAnswer(o);if(o===result){dispatch({type:'observe',experiment,sampleId:sample,answer:o});setFeedback('관찰 기록 완료!');playSound('record');}else{setFeedback(`「다시 실험 보기」로 ${lookFor}${hasBatchim(lookFor)?'을':'를'} 한 번 더 보고 비교해요.`);playSound('retry');}}
- const lookFor={elastic_return:'당긴 뒤의 모양',light_transmission:'뒤쪽 표시',water_absorption:'물방울',compression_recovery:'누른 뒤의 모양'}[experiment];
+ const lookFor=lookAt[experiment];
  const allDone=experiments.every(e=>requiredComparisons[e].every(m=>save.observations.some(o=>o.id===observationId(e,m))));
  const wanted=need&&experiment===need.experiment&&sample===need.sampleId?`설계에 쓸 「${shortNames[need.sampleId]}」의 「${experimentNames[need.experiment]}」 기록이 없어요. `:'';
  useActivityGuide(detour&&!need&&phase!=='running'?'설계에 필요한 기록을 채웠어요. 「설계로 돌아가기」를 눌러요.':phase==='ready'?wanted+(experiment==='elastic_return'?'그림 속 집게를 잡고 바깥으로 쭉 당겼다가 놓아요.':`「${sampleGestures[experiment].label}」로 직접 실험해요.`):phase==='running'?`${lookFor}의 변화에 주목해요.`:recorded?(allDone?'네 가지 시험을 모두 비교했어요!':advanceExperiment?'좋아요! 곧 다음 시험으로 넘어가요.':'좋아요! 곧 다른 재료로 같은 시험을 해요.'):feedback?`${lookFor}부터 다시 보고 설명을 골라요.`:`${lookFor}의 변화를 보고 맞는 설명을 눌러요.`,phase==='ready'?(experiment==='elastic_return'?'집게':sampleGestures[experiment].label):recorded?(advanceExperiment?'다음 시험':'다른 재료'):lookFor);

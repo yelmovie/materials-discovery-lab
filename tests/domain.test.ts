@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {freshSave,demoSave,reduceSave,canAccess,canComplete,currentPass,canFinalize,designReady,makeObservation,requiredLinks,tests,evaluateTest,transfer,airTrial,comparableAir,type Save,type Part} from '../src/domain/model';
+import {freshSave,demoSave,reduceSave,canAccess,canComplete,currentPass,canFinalize,designReady,makeObservation,requiredLinks,tests,evaluateTest,resultFor,transfer,airTrial,comparableAir,type Save,type Part} from '../src/domain/model';
 import {clearSave,decodeSave,loadSave,persist,persistIfUnchanged,RECOVERY_KEY,SAVE_KEY,type StorageLike} from '../src/services/storage';
 import {challenges,challengesFor} from '../src/domain/challenges';
 import {sessionReducer} from '../src/state/GameContext';
@@ -67,6 +67,18 @@ describe('controlled experiments',()=>{
  it('cannot skip liquid destinations or conclude before returning',()=>{let s=ready();s.lastRoute='S06';s.checkpoints.liquidStep=0;s=reduceSave(s,{type:'liquid',step:3});expect(s.checkpoints.liquidStep).toBe(0);for(const step of [1,2])s=reduceSave(s,{type:'liquid',step});expect(canComplete(s,'S06')).toBe(false);s=reduceSave(s,{type:'liquid',step:3});expect(canComplete(s,'S06')).toBe(true);});
  it('counts distinct solid containers, keeps predictions ungraded',()=>{let s=ready();s.lastRoute='S05';s.checkpoints.solid=[];s.predictions.S05='change';for(const container of [0,0,0])s=reduceSave(s,{type:'solid',container});expect(s.checkpoints.solid).toEqual([0]);expect(canComplete(s,'S05')).toBe(false);for(const container of [1,2])s=reduceSave(s,{type:'solid',container});expect(canComplete(s,'S05')).toBe(true);});
  it('only compares opposite vent conditions on the same cup at the same depth',()=>{expect(comparableAir(null,airTrial(true))).toBe(false);expect(comparableAir(airTrial(false),airTrial(false))).toBe(false);expect(comparableAir(airTrial(false),{...airTrial(true),depth:79} as never)).toBe(false);expect(comparableAir(airTrial(false),airTrial(true))).toBe(true);expect(airTrial(false).waterInside).toBeGreaterThan(0);expect(airTrial(true).tissueWet).toBe(true);});
+ it('fills a record the placed design lacks from the design and test screens, and nothing else there',()=>{
+  for(const route of ['S09','S10'] as const){
+   let s=ready();s.lastRoute=route;s.observations=s.observations.filter(o=>o.sampleId!=='wood_raw');s=material(s,'body','wood_raw');
+   expect(designReady(s)).toBe(false);
+   // 설계에 놓지 않은 재료나 그 부품에 필요 없는 시험은 여기서 기록하지 못한다(시험실에서 한다).
+   expect(reduceSave(s,{type:'observe',experiment:'water_absorption',sampleId:'glass_clear',answer:resultFor('water_absorption','glass_clear')}).observations).toHaveLength(s.observations.length);
+   expect(reduceSave(s,{type:'observe',experiment:'light_transmission',sampleId:'wood_raw',answer:resultFor('light_transmission','wood_raw')}).observations).toHaveLength(s.observations.length);
+   expect(reduceSave(s,{type:'observe',experiment:'water_absorption',sampleId:'wood_raw',answer:resultFor('water_absorption','metal_plate')}).observations).toHaveLength(s.observations.length);
+   for(const e of requiredLinks.body)s=reduceSave(s,{type:'observe',experiment:e,sampleId:'wood_raw',answer:resultFor(e,'wood_raw')});
+   expect(designReady(s)).toBe(true);expect(s.design.parts.body.sampleId).toBe('wood_raw');
+  }
+ });
  it('does not accept incorrect observation answers or foreign sample evidence',()=>{let s=ready();s.lastRoute='S03';s.observations=[];s=reduceSave(s,{type:'observe',experiment:'light_transmission',sampleId:'wood_raw',answer:'빛이 통과해 뒤쪽 표시가 보였어'});expect(s.observations).toHaveLength(0);s=ready();s.design.parts.body.observationIds=[];s=reduceSave(s,{type:'link',part:'body',id:makeObservation('water_absorption','wood_raw','student').id,enabled:true});expect(s.design.parts.body.observationIds).toHaveLength(0);});
 });
 describe('design and revision integrity',()=>{
