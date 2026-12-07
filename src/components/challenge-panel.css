@@ -99,7 +99,7 @@ html[data-reduced=true] :is(.marble-ball-btn.is-rolling, .marble-ball-btn.is-rol
 .app .live-activity .transfer-workspace.transfer-complete { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
 .app .live-activity .transfer-complete .replay-start { min-height: 52px; font-size: 18px; border: 2px solid #c9a64a; background: #fff8e3; color: #5a4310; }
 .app .live-activity .transfer-complete .replay-result { margin: 0; padding: 6px 14px; border-radius: 10px; background: #fffdf4; font-size: 18px; font-weight: 800; color: #244841; }
-.app .live-activity .challenge-body .replay-badge { align-self: flex-start; margin: 0 0 4px; padding: 3px 12px; border-radius: 99px; background: #fff3cf; color: #5a4310; font-size: clamp(15px, .95vw, 19px); font-weight: 800; }
+.app .live-activity .challenge-body .replay-badge { align-self: flex-start; width: fit-content; margin: 0 0 4px; padding: 3px 12px; border-radius: 99px; background: #fff3cf; color: #5a4310; font-size: clamp(15px, .95vw, 19px); font-weight: 800; }
 /* 2026-12-07 S02-a: 문제 앞에 띄우는 물체·재료 개념 팝업. */
 .concept-brief-cards { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.6vw, 20px); margin: 12px 0; }
 .concept-brief-cards article { padding: clamp(10px, 1.4vw, 18px); border-radius: 16px; background: #f1f7ea; border: 1px solid #b9d0b0; text-align: center; }

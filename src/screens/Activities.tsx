@@ -3,7 +3,7 @@ import {makerOrders} from '../domain/maker';
 import {CONCEPT_SECONDS,keyConcepts} from '../domain/concepts';
 import {useCallback,Suspense,useId,useState,useEffect,useRef} from 'react';
 import {useGame} from '../state/GameContext';
-import {parts,partNames,shortNames,materials,experimentNames,requiredLinks,canComplete,canCompleteInvestigation,designReady,linkedCorrectly,currentResults,testNames,tests,comparableAir,evaluateTest,sampleColors,type Part,type Screen,type UmbrellaPart,type Test} from '../domain/model';
+import {missions,parts,partNames,shortNames,materials,experimentNames,requiredLinks,canComplete,canCompleteInvestigation,designReady,linkedCorrectly,currentResults,testNames,tests,comparableAir,evaluateTest,sampleColors,type Part,type Screen,type UmbrellaPart,type Test} from '../domain/model';
 import {ChallengePanel,type ChallengeControls} from '../components/ChallengePanel';
 import {challengesFor} from '../domain/challenges';
 import {prePredictions,preKey} from '../domain/prePredictions';
@@ -64,7 +64,7 @@ function ActivityInner({screen,onFinish,onConcept,onNavigate,onMessage,back}:Act
   ?(makerCue.text?makerCue:{text:'재료를 고르고 그림 아래 자리에 끼워 봐.',focus:'재료'})
   :view==='challenge'&&!canFinish&&!challengeControls?.enabled
    ?{text:challengeControls?.cue||'의뢰를 읽고 네 생각을 골라요.'}
-   :returning&&instruction.text?instruction:baseReady?{text:view==='lab'?recap:''}:instruction.text?instruction:{text:guidance(save,screen)[0]};
+   :returning&&instruction.text?instruction:baseReady?(view==='lab'&&!recap&&offersMaker?{text:`이제 알아낸 것으로 ${makerOrders.find(o=>o.screen===screen)!.name}의 부탁을 들어줄 차례야.`,focus:'부탁'}:{text:view==='lab'?recap:view==='challenge'&&canFinish?missions[Math.ceil(Number(screen.slice(1))/2)-1][2]:''}):instruction.text?instruction:{text:guidance(save,screen)[0]};
  function continueActivity(){if(returning){back.go();return;}if(view==='build')setView('challenge');else if(canFinish)onFinish();else if(offersMaker)setView('build');else if(view==='challenge')challengeControls?.action();else setView('challenge');}
  return <GuideContext.Provider value={setInstruction}>
   <div className="activity-toolbar"><nav className="learning-rail" aria-label="활동 순서"><button aria-label="1 직접 탐구" aria-current={view==='lab'?'step':undefined} onClick={()=>setView('lab')}><b>1</b><span className="rail-label">탐구 {baseReady?'✓':''}</span></button>{hasMaker&&<><span aria-hidden="true">→</span><button aria-label={`2 주문 제작${makerDone?' 완료':''}`} disabled={!baseReady} aria-current={view==='build'?'step':undefined} onClick={()=>setView('build')}><b>2</b><span className="rail-label">주문 제작 {makerDone?'✓':''}</span></button></>}<span aria-hidden="true">→</span><button aria-label={`${hasMaker?3:2} 새 의뢰 ${done}/${total}`} disabled={!baseReady} aria-current={view==='challenge'?'step':undefined} onClick={()=>setView('challenge')}><b>{hasMaker?3:2}</b><span className="rail-label">새 의뢰 {done===total?'✓':''}</span></button><span aria-hidden="true">→</span><button aria-label={`${hasMaker?4:3} ${CONCEPT_SECONDS}초 개념 보기`} disabled={demo?!baseReady:!ready} onClick={onConcept}><b>{hasMaker?4:3}</b><span className="rail-label">개념 보기</span></button></nav>{screen==='S03'&&view==='lab'&&!runStage&&!runFailed&&canDraw3d()&&<button type="button" className="run-view-switch" onClick={()=>chooseSampleView('3d')}>3D 시험 길로 하기</button>}{demo&&view==='lab'&&!runStage&&<PlaybackButton/>}</div>

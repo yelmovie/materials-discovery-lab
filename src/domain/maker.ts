@@ -1,12 +1,13 @@
 export interface MakerChoice {id:string;label:string;color:string}
 export interface MakerSlot {id:string;label:string;ask?:string;choices:MakerChoice[];accept:string[];observed:string;failure:string}
-export interface MakerOrder {screen:string;title:string;npc:string;request:string;trial:string;watch:string;success:string;note:string;slots:MakerSlot[]}
+export interface MakerOrder {screen:string;title:string;npc:string;name:string;request:string;thanks:string;trial:string;watch:string;success:string;note:string;slots:MakerSlot[]}
 const c=(id:string,label:string,color:string):MakerChoice=>({id,label,color});
 
 export const makerOrders:MakerOrder[]=[
  {
-  screen:'S02',title:'비 오는 날의 작은 지붕',npc:'moru',
+  screen:'S02',title:'비 오는 날의 작은 지붕',npc:'moru',name:'모루',
   request:'빗물이 아래로 새지 않고 지붕이 기울지 않게 만들어 줘.',
+  thanks:'고마워! 덕분에 연구 수첩이 비에 젖지 않아.',
   trial:'비와 받침 시험',watch:'지붕 아래와 받침을 봐. 물이 떨어지거나 받침이 휘나요?',
   success:'아래로 물이 새지 않았고, 받침이 지붕을 받쳤어.',
   note:'같은 양의 물과 같은 무게로 시험하는 모형이에요. 실제 지붕은 두께와 연결 방법도 살펴야 해요.',
@@ -16,8 +17,9 @@ export const makerOrders:MakerOrder[]=[
   ]
  },
  {
-  screen:'S06',title:'물을 쏟지 않는 운반대',npc:'banguli',
+  screen:'S06',title:'물을 쏟지 않는 운반대',npc:'banguli',name:'방울이',
   request:'물이 든 컵을 쏟지 않고 나한테 옮겨 줄래? 받침과 컵을 골라 운반대를 만들어 줘.',
+  thanks:'고마워! 물을 한 방울도 흘리지 않고 받았어.',
   trial:'물 옮기기 시험',watch:'운반대를 들고 옮기는 중이야. 받침과 컵 바닥을 잘 봐!',
   success:'받침은 모양 그대로, 컵의 물도 그대로 도착했어!',
   note:'나무판 같은 고체는 모양이 그대로라 컵을 받칠 수 있어요. 물 같은 액체는 담는 그릇에 따라 모양이 바뀌어요. 흘리지 않으면 물의 양은 그대로예요.',
@@ -27,8 +29,9 @@ export const makerOrders:MakerOrder[]=[
   ]
  },
  {
-  screen:'S08',title:'공기로 돌리는 바람개비',npc:'barami',
+  screen:'S08',title:'공기로 돌리는 바람개비',npc:'barami',name:'바람이',
   request:'펌프에서 나온 공기로 날개를 돌려 줘.',
+  thanks:'고마워! 공기가 닿아서 바람개비가 다시 돌아.',
   trial:'공기 보내기 시험',watch:'공기가 어디로 가는지, 날개가 도는지 봐.',
   success:'공기가 날개에 닿아 날개가 돌아갔어.',
   note:'흰 점은 보이지 않는 공기의 이동을 나타낸 표시예요. 공기 자체의 색은 아니에요.',

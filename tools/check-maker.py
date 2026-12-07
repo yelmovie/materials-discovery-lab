@@ -146,8 +146,8 @@ def run_case(page,case):
     assert bench.locator('.maker-scene.trial-pass').count()==1
     assert bench.locator('.maker-fix-list .fix').count()==0
     capture(page,case,'pass')
-    bench.get_by_role('button',name='주민에게 전달하기',exact=False).tap()
-    assert bench.get_by_role('button',name='주민에게 납품했어',exact=False).is_disabled()
+    bench.get_by_role('button',name='에게 전달하기',exact=False).tap()
+    assert bench.get_by_role('button',name='에게 전달했어',exact=False).is_disabled()
     capture(page,case,'delivered',keep=True)
     case.update({'failedThenRepaired':True,'delivered':True})
 

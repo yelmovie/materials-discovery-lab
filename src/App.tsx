@@ -1,7 +1,7 @@
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {WorkshopRestoration} from './components/WorkshopRestoration';
 import {useGame} from './state/GameContext';
-import {screens,stages,evidenceNames,recovery,activityToResume,canAccess,canFinalize,canComplete,missingDesignEvidence,shortNames,voiceOff,type Route,type Phase,type Screen} from './domain/model';
+import {screens,stages,evidenceNames,npcNames,missions,recovery,activityToResume,canAccess,canFinalize,canComplete,missingDesignEvidence,shortNames,voiceOff,type Route,type Phase,type Screen} from './domain/model';
 import {MapEntryBoundary} from './components/MapEntryBoundary';
 import {NpcVoice} from './components/NpcVoice';
 import {NpcDialogue} from './components/NpcDialogue';
@@ -25,18 +25,10 @@ const WorldCanvas=lazy(loadWorld);
 let walkSeq=0;
 const FinalPanels=lazy(()=>import('./screens/FinalPanels'));
 const portrait=(npc:string)=>npc==='moru'?'/assets/generated/companion.webp':`/assets/characters/${npc}.webp`;
-const npcNames=['모루','단단이','방울이','바람이','토리'];
 const openingStory=[
  {npc:'tori',name:'토리',voice:'/assets/audio/npc-elevenlabs/tori-welcome.mp3',title:'멈춰 버린 숲속 공방',text:'물질 코어가 멈추면서 재료 정보가 뒤섞였어요. 친구들과 공방을 다시 움직여 주세요.'},
  {npc:'moru',name:'모루',voice:'/assets/audio/npc-elevenlabs/moru-story.mp3',title:'발견을 모으면, 마을이 깨어나요',text:'한 번에 한 가지를 바꿔 실험해요. 무엇이 달라졌는지 기록해 친구의 새 부탁을 해결해요.'},
  {npc:'banguli',name:'방울이',voice:'/assets/audio/npc-elevenlabs/banguli-story.mp3',title:'마지막 발명가는 바로 나!',text:'마지막에는 나만의 보관함을 만들어요. 관찰 기록으로 재료를 고르고, 시험 결과를 보고 고쳐요.'},
-];
-const missions=[
- ['비를 막는 작은 지붕을 부탁해!','먼저 우산의 천, 살, 손잡이를 살펴봐요. 알아낸 성질을 작은 지붕 만들기에 써요.','부품 조사 기록을 얻으면 재료 선반과 간판에 불이 들어와요.'],
- ['안을 볼 수 있는 보관함을 만들어 줘!','재료에 빛을 비추고 눌러 봐요. 그 결과를 보고 보관함의 창과 모서리를 골라요.','재료를 비교한 기록이 모이면 시험 장치가 다시 움직여요.'],
- ['흘리지 않는 운반대를 만들어 줘!','나무토막과 물을 다른 용기에 옮겨 봐요. 그 차이를 물 운반대 만들기에 써요.','고체와 액체를 비교하면 물이 지나가는 관을 다시 쓸 수 있어요.'],
- ['공기로 바람개비를 돌려 줘!','컵 안에서 공기가 차지하는 자리를 찾아봐요. 펌프에서 나온 공기로 날개도 돌려 봐요.','공기 관찰 기록을 모으면 펌프와 환기팬이 움직여요.'],
- ['관찰 기록으로 발명해요!','보관함의 몸체, 창, 모서리에 쓸 재료를 골라요. 물과 빛을 써 보고 모서리를 눌러 확인해요.','설계도와 시험 기록을 모으면 제작소와 중앙 코어를 다시 쓸 수 있어요.'],
 ];
 
 // Teacher demo walks every activity, then the final report steps, in this order.
@@ -211,7 +203,7 @@ export default function App(){
  const designPending=canAccess(save,'S09')&&!!missingDesignEvidence(save);
  // Once the sample lab is open for a missing record, the way back stays until it is used (also after a reload in the middle of the trip).
  useEffect(()=>{if(route==='S03'&&designPending)setReturnToDesign(true);},[route,designPending]);
- const activityHeading=screen?<div className="activity-heading"><div><span className="stage-badge">{stage?.name}</span><span className="activity-number">활동 {screen.id.slice(1)} / 10</span><h1 tabIndex={-1}>{phase==='activity'?screen.title:{report:'연구 보고',core:'코어 재가동',ending:'공방 복구',certificate:'연구원 인증서'}[phase]}</h1></div></div>:null;
+ const activityHeading=screen?<div className="activity-heading"><div><span className="stage-badge">{stage?.name}</span>{demo&&<span className="activity-number">시연</span>}<h1 tabIndex={-1}>{phase==='activity'?screen.title:{report:'연구 보고',core:'코어 재가동',ending:'공방 복구',certificate:'연구원 인증서'}[phase]}</h1></div></div>:null;
  const demoToolbar=demo&&screen?<div className="demo-toolbar"><nav className="demo-step-pad" aria-label="교사용 활동 넘기기"><button aria-label="이전 활동" disabled={demoIndex<=0} onClick={()=>demoGo(demoIndex-1)}><Icon name="back"/></button><span><b>{demoIndex+1}</b> / {demoSteps.length}<small>← → 키로 넘겨요</small></span><button aria-label="다음 활동" disabled={demoIndex>=demoSteps.length-1} onClick={()=>demoGo(demoIndex+1)}><Icon name="back"/></button></nav>
  <button className="primary demo-next-stage" aria-label={(stage?.id??0)<5?`다음 스테이지 · ${stages[stage?.id??0].name}`:'다음 단계로'} disabled={demoIndex>=demoSteps.length-1} onClick={demoNextStage}>{(stage?.id??0)<5?'다음 공방':'다음 단계'} <Icon name="next"/></button></div>:null;
  return <div className={`app route-${route} ${demo?'demo-mode':''}`}>

@@ -2,7 +2,7 @@ import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} fr
 import './parts-board.css';
 import {useGame} from '../state/GameContext';
 import {challengesFor,correctChallenge,helpFor,type ChallengeOption} from '../domain/challenges';
-import type {Screen} from '../domain/model';
+import {npcNames,type Screen} from '../domain/model';
 import {DragBoard} from './DragBoard';
 import {MissionBurst} from './MissionBurst';
 import {MarbleLab} from './MarbleLab';
@@ -101,6 +101,7 @@ export function ChallengePanel({screen,onControlsChange}:{screen:Screen;onContro
  // During the replay round the footer button is the one way on (I1): next question, then back to the finished stage.
  useLayoutEffect(()=>{onControlsChange?.(replay!==null?{label:celebrate?(replay+1<list.length?'다음 문제':'다시 도전 마치기'):'답 고르기',enabled:!!celebrate,action:celebrate?nextReplay:()=>{},cue:instruction,awaitingWrapUp:false,replaying:true}:{label:celebrate?(awaitingWrapUp?'적용 의뢰 마무리':'다음 의뢰로'):'답 고르기',enabled:!!celebrate,action:celebrate?advance:()=>{},cue:instruction,awaitingWrapUp});},[current?.id,celebrate,awaitingWrapUp,onControlsChange,instruction,replay]);
  function nextReplay(){const i=(replay??0)+1;advance();setReplay(i<list.length?i:null);}
+ const stageIndex=Math.ceil(Number(screen.slice(1))/2)-1;
  if(!current)return <section className="transfer-workspace transfer-complete"><MissionBurst/><h2>{list.length===2?'두 의뢰를':'의뢰를 모두'} 해결했어요!</h2>
   {round>0&&<p className="replay-result" role="status">다시 도전: 도움 없이 {stars}/{list.length}개 해냈어요{stars===list.length?' ★':''}</p>}
   <button type="button" className="replay-start" onClick={()=>{setStars(0);setRound(n=>n+1);setReplay(0);}}>{round>0?'한 번 더 도전':'다시 도전하기'} · 도움 없이 풀면 ★</button></section>;
@@ -124,7 +125,7 @@ export function ChallengePanel({screen,onControlsChange}:{screen:Screen;onContro
   {hero&&<img className="challenge-hero" src={hero} alt="" aria-hidden="true" onError={e=>{e.currentTarget.style.display='none';}}/>}
   <div className={`challenge-body${marbleLab&&!labPending?' marble-ready':''}`}>
   {replay===null&&celebrate&&done.length===list.length&&<MissionBurst label="의뢰 완료!"/>}
-  {replay!==null&&<p className="replay-badge">다시 도전 {replay+1}/{list.length}</p>}
+  <p className="replay-badge">{replay!==null?`다시 도전 ${replay+1}/${list.length}`:`${npcNames[stageIndex]}의 새 의뢰`}</p>
   <div className="challenge-heading">{!hasHero&&!art&&<img className="challenge-art" src={TITLE_ART[current.id]??questArt} alt="" aria-hidden="true" onError={e=>{e.currentTarget.style.display='none';}}/>}<div><h2 id="challenge-title">{current.title}</h2></div></div>
   {labPending?<p className="challenge-prompt marble-wait">먼저 쇠구슬을 넓은 그릇으로 옮겨 봐요. 옮기면 문제가 나와요.</p>:<><p className="challenge-prompt">{current.prompt}</p>
   {current.mode==='classify'?<div className="challenge-classify">{celebrate?<div className="classification-result" style={art||cards?{gridTemplateColumns:`repeat(${current.groups?.length??3},minmax(0,1fr))`}:undefined}>{current.groups?.map(g=><article key={g.id}><b>{g.label}</b>{(art||cards)&&<span className="drop-slot-art" aria-hidden="true">{options.filter(o=>answer.includes(o.id+':'+g.id)).map(o=><img key={o.id} src={picture(o.id)} alt=""/>)}</span>}<p>{options.filter(o=>answer.includes(o.id+':'+g.id)).map(o=>o.label).join(' · ')}</p></article>)}</div>:<DragBoard guide label="카드를 알맞은 분류 칸으로 끌어 놓아. 눌러서 옮겨도 돼." variant={art?'parts':cards?'cards':undefined} tokens={options.map(o=>({id:o.id,label:o.label,placed:answer.some(a=>a.startsWith(o.id+':')),check:false,next:wrong&&answer.find(a=>!current.answer.includes(a))?.split(':')[0]===o.id,...(art?.[o.id]&&{image:art[o.id].src,style:{'--part-basis':art[o.id].basis,'--part-join':art[o.id].join,'--part-z':art[o.id].z??1} as CSSProperties}),...(cards?.[o.id]&&{image:cards[o.id]})}))} slots={current.groups?.map(g=>{const ids=options.filter(o=>answer.includes(o.id+':'+g.id));return {id:g.id,label:g.label,filled:ids.map(o=>o.label).join('\n'),images:art||cards?ids.map(o=>picture(o.id)).filter((x):x is string=>!!x):undefined};})??[]} onPlace={place}/>}</div>:<div className={`challenge-options mode-${current.mode}`} role="group" aria-label="보기" data-next-action={!celebrate||undefined}>{options.map(o=>{const index=answer.indexOf(o.id);const out=struck.includes(o.id)&&!celebrate;return <button key={o.id} className={`choice ${index>=0?'selected':''} ${index>=0&&wrong&&current.mode==='choice'?'is-wrong':''} ${out?'is-struck':''}`} aria-pressed={index>=0} disabled={!!celebrate||out} onClick={()=>select(o.id)}>{current.mode==='sequence'&&<span className="sequence-number">{index>=0?index+1:'·'}</span>}{CHOICE_ART[current.id]?.[o.id]&&<img className="choice-art" src={CHOICE_ART[current.id][o.id]} alt="" aria-hidden="true" draggable={false}/>}<span>{o.label}</span>{current.mode!=='sequence'&&(index>=0||out)&&<span aria-hidden="true">{out||wrong&&current.mode==='choice'?'✗':'✓'}</span>}</button>;})}</div>}</>}

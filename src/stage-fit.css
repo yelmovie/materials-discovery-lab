@@ -27,7 +27,6 @@
 .live-activity .activity-heading h1 { min-width:0; margin:0; font-size:clamp(20px,1.75vw,32px); line-height:1.18; }
 .live-activity .stage-badge { display:inline-block; font-size:clamp(13px,.95vw,18px); padding:4px 6px; }
 .live-activity .activity-number { font-size:clamp(13px,.95vw,18px); white-space:nowrap; }
-.demo-mode .live-activity .activity-number::after { content:' · 시연'; }
 .live-activity .activity-heading>.secondary { flex:none; min-height:44px; font-size:15px; padding:6px 9px; }
 .live-activity .activity-heading:has(>.secondary) h1 { font-size:clamp(16px,1.5vw,28px); }
 .live-activity>.stage-body { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; justify-content:stretch; flex:1 1 0; min-width:0; min-height:0; width:100%; max-width:none; height:auto; margin:0; padding:0; gap:var(--stage-gap); overflow:hidden; }
