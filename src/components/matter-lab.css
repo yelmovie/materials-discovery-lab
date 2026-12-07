@@ -326,6 +326,9 @@ html[data-reduced=true] .matter-lab .air-bubbles i { animation:none; }
 .matter-lab.solid-lab .vessel-art, .matter-lab.solid-lab .is-current .vessel-outline::after { translate: 3.5% 0; }
 .matter-lab.solid-lab .vessel-outline { border-color: transparent; background: none; }
 .matter-lab.solid-lab .vessel-rim { display: none; }
+/* 유리 그림은 틀보다 3%쯤 아래로 내려온다. 그만큼 이름표 자리를 넓히고 글을 아래에 붙여, 유리 바닥이 용기 이름을 가리지 않게 한다. */
+.matter-lab.solid-lab { --vessel-label-space: calc(clamp(24px, 11cqh, 42px) + 2.6cqh); }
+.matter-lab.solid-lab .vessel-label { align-content: end; }
 .matter-lab.solid-lab .wood-block.is-dragging { z-index: 7; }
 .matter-lab .wood-block.in-glass svg { filter: saturate(.85) brightness(.97); }
 /* 2026-12-05 the cup to try next glows softly; the shared gold fill would hide the glass */
