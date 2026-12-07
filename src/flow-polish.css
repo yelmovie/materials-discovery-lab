@@ -132,6 +132,8 @@ html[data-reduced=true] .app .experiment-run-button::after { animation:none; }
 .app .compact-test-row>button[aria-pressed=true] { box-shadow:inset 0 0 0 2px #2f7a5e; }
 /* Umbrella parts glow as drop targets while a material card is dragged. */
 [data-dragging=true] .app .object-marker[data-drop-slot] { box-shadow:0 0 0 6px rgba(214,177,82,.55); transform:translate(-50%,-50%) scale(1.25)!important; }
+/* 끄는 동안에는 번호 둘레까지 놓을 자리다: 손가락은 44px 번호를 정확히 못 맞춘다. */
+[data-dragging=true] .app .object-marker[data-drop-slot]::before { content:""; position:absolute; inset:-32px; border-radius:50%; }
 /* S09: the need is written on each drop slot; the panel repeats it only when slot notes are hidden. */
 @media (min-height:521px) { .app .invention-stage .evidence-card.need { display:none; } }
 /* Core: compact on short screens so the lever and hold button stay in view. */
