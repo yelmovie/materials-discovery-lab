@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {makerOrders,evaluateOrder,type MakerOrder} from '../domain/maker';
 import {canCompleteInvestigation,type Screen} from '../domain/model';
@@ -6,6 +6,7 @@ import {useGame} from '../state/GameContext';
 import {playSound} from '../services/audio';
 import {Modal} from './Modal';
 import './maker-mission.css';
+const Pinwheel3D=lazy(()=>import('../game/Pinwheel3D'));
 
 type Guide=(text:string,focus?:string)=>void;
 export function MakerMission({screen,onGuide}:{screen:string;onGuide?:Guide}){
@@ -104,6 +105,8 @@ const chipStyle=(slot:string,id:string,color:string)=>{const src=choiceArt[`${sl
 
 function Apparatus({order,parts,active,phase}:{order:MakerOrder;parts:Record<string,string>;active:boolean;phase:string}){
  const art=(slot:string)=>choiceArt[`${slot}:${parts[slot]}`];
+ // S08: 3D 바람개비가 그려지면 그림 바람개비를 숨긴다. WebGL을 못 쓰거나 끊기면 그림이 그대로 나온다.
+ const [solid,setSolid]=useState(false);
  const color=(slot:string)=>order.slots.find(s=>s.id===slot)?.choices.find(c=>c.id===parts[slot])?.color??'#eff7ed';
  const star='M250 125 L259 147 L283 149 L265 165 L270 189 L250 177 L230 189 L235 165 L217 149 L241 147Z';
  if(order.screen==='S02'){
@@ -174,7 +177,7 @@ function Apparatus({order,parts,active,phase}:{order:MakerOrder;parts:Record<str
   const flow=blocked?bend+' V150':fan?bend+' V120 Q170 100 190 100 H288':away?bend+' V30':bend+' V128';
   const jets=fan?['M292 100 H336','M291 95 L330 82','M291 105 L330 118']:['M170 26 V-8','M166 27 L155 -6','M174 27 L185 -6'];
   const pump=<image href="/assets/generated/air-pump.webp" x="22" y="42" width="70" height="180"/>;
-  return <svg className="maker-apparatus s08-rig" data-flow={active?(blocked?'blocked':'open'):undefined} viewBox="0 0 500 260" role="img" aria-label="펌프에서 연결관을 거쳐 바람개비로 이어지는 장치">
+  return <><Suspense fallback={null}><Pinwheel3D spinning={spin} onReady={()=>setSolid(true)} onLost={()=>setSolid(false)}/></Suspense><svg className="maker-apparatus s08-rig" data-flow={active?(blocked?'blocked':'open'):undefined} viewBox="0 0 500 260" role="img" aria-label="펌프에서 연결관을 거쳐 바람개비로 이어지는 장치">
    <defs><clipPath id="s08-rod"><rect x="0" y="0" width="120" height="91.5"/></clipPath><clipPath id="s08-body"><rect x="0" y="91" width="120" height="140"/></clipPath></defs>
    <ellipse cx="251" cy="228" rx="186" ry="15" fill="#557d5a" opacity=".16"/>
    <g opacity={parts.tube?1:.5}>
@@ -189,15 +192,15 @@ function Apparatus({order,parts,active,phase}:{order:MakerOrder;parts:Record<str
    <g clipPath="url(#s08-rod)"><g className="s08-handle">{pump}</g></g><g clipPath="url(#s08-body)">{pump}</g>
    <rect x="78" y="183" width="11" height="20" rx="3" fill="#6f8f93" stroke="#3f6164" strokeWidth="2"/>
    {active&&<path className="s08-air" d={flow} fill="none" stroke="#fff" strokeWidth="6.5" strokeLinecap="round" strokeDasharray="0.1 15.9"/>}
-   <ellipse cx="370" cy="228" rx="30" ry="7" fill="#4e726d"/>
+   {!solid&&<><ellipse cx="370" cy="228" rx="30" ry="7" fill="#4e726d"/>
    <path d="M370 112 V226" stroke="#3f6164" strokeWidth="11" strokeLinecap="round"/><path d="M370 112 V226" stroke="#6f9a93" strokeWidth="7" strokeLinecap="round"/><path d="M368 114 V224" stroke="#fff" strokeWidth="2" opacity=".35"/>
    <circle cx="374" cy="107" r="64" fill="#2f4a45" opacity=".1"/>
    <g className={spin?'s08-spin':''} style={{transformOrigin:'370px 100px'}}>
     <image href="/assets/generated/maker/pinwheel.webp" x="296" y="26" width="148" height="148"/>
-   </g>
+   </g></>}
    {active&&open&&(fan||away)&&<g className="s08-jet" fill="none" strokeLinecap="round">{jets.map(d=><path key={d} d={d} stroke="#4f8f98" strokeWidth="6" opacity=".3"/>)}{jets.map(d=><path key={'w'+d} className="s08-streak" d={d} stroke="#fff" strokeWidth="3.5" strokeDasharray="8 6"/>)}</g>}
    {spin&&<path className="s08-whirl" d="M417 49 Q437 63 441 81 M416 151 Q434 142 440 128 M323 151 Q305 138 299 119" fill="none" stroke="#678c83" strokeWidth="4" strokeLinecap="round"/>}
-  </svg>;
+  </svg></>;
  }
  const clear=active&&parts.window==='clear',wet=active&&order.screen==='S10'&&parts.body==='wood';
  return <svg className="maker-apparatus" viewBox="0 0 500 260" role="img" aria-label="별이 들어 있는 시험 상자와 모서리를 누르는 장치">

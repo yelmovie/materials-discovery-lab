@@ -54,6 +54,9 @@
 @keyframes s08-puff { 0%,100% { opacity:.25; } 25%,50% { opacity:1; } }
 @keyframes s08-spin-up { 0% { transform:rotate(0); } 25% { transform:rotate(10deg); } 50% { transform:rotate(70deg); } 75% { transform:rotate(190deg); } 100% { transform:rotate(360deg); } }
 @media (prefers-reduced-motion:reduce) { .s08-rig * { animation:none!important; } }
+/* 3D 바람개비: 장치 그림과 같은 칸에 겹쳐 놓고 그림보다 아래에 깐다(바람 줄기가 날개 위에 보인다). */
+.s08-3d { position:relative; grid-row:1; grid-column:1; min-width:0; min-height:0; pointer-events:none; }
+.s08-3d canvas { position:absolute; inset:0; display:block; width:100%; height:100%; }
 .is-testing .maker-flow-line { animation:maker-dash .8s linear infinite; }
 .maker-press-cap { transform-box:fill-box; transform-origin:left center; }
 .is-testing .maker-press-cap { animation:maker-squeeze 1.45s ease-in-out both; }

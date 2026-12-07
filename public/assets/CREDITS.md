@@ -280,3 +280,7 @@ THE SOFTWARE.
 - `models/umbrella.glb`, `models/box.glb`: Meshy 원본(`references/models/meshy-20261121/`)을 Blender 5(로컬, 화면 없이 실행)로 다듬었다. 우산 살·대는 다시 만들고 표면·텍스처를 정리한 뒤 gltfpack으로 다시 압축했다. 스크립트는 `scripts/meshy/upgrade-parts.py`.
 - `story/intro.mp4`, `story/outro.mp4`: 같은 영상을 ffmpeg(x264 2패스, 1080p)로 다시 압축했다. 원본은 `references/story-originals-20261205/`.
 - `audio/npc-elevenlabs/`의 의뢰·복구·환영 대사 19개: 다른 대사보다 3~8 LU 작아서 음량만 맞췄다(ffmpeg 게인과 피크 리미터, 소리 내용은 그대로). 원본은 `references/voice-originals-20261205/`.
+
+## S08 바람개비 3D 모형 · 2026-12-07
+
+- `models/pinwheel.glb`: 직접 만든 모형이다. Blender 5.2(로컬, 화면 없이 실행)에서 `scripts/blender/pinwheel.py`로 처음부터 빚었다. 외부 모형·그림·텍스처·생성 도구는 쓰지 않았고 재질 색만 썼다(삼각형 3,116개, 노드 `Rotor`·`Pin`·`Stand`).
