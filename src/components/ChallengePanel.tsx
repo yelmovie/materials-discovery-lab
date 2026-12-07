@@ -6,6 +6,7 @@ import type {Screen} from '../domain/model';
 import {DragBoard} from './DragBoard';
 import {MissionBurst} from './MissionBurst';
 import {MarbleLab} from './MarbleLab';
+import {Modal} from './Modal';
 import './challenge-panel.css';
 import {playSound} from '../services/audio';
 
@@ -54,7 +55,7 @@ const TITLE_ART:Record<string,string>={'S10-c':'/assets/generated/cards/bicycle.
 export interface ChallengeControls {label:string;enabled:boolean;action:()=>void;cue?:string;awaitingWrapUp:boolean;replaying?:boolean}
 export function ChallengePanel({screen,onControlsChange}:{screen:Screen;onControlsChange?:(controls:ChallengeControls)=>void}){
  const {save,dispatch}=useGame();const list=challengesFor(screen),done=list.filter(c=>save.challengeResults.some(r=>r.id===c.id));
- const [celebrate,setCelebrate]=useState<string|null>(null),[answer,setAnswer]=useState<string[]>([]),[feedback,setFeedback]=useState(''),[wrong,setWrong]=useState(false),[tried,setTried]=useState(false);
+ const [celebrate,setCelebrate]=useState<string|null>(null),[answer,setAnswer]=useState<string[]>([]),[feedback,setFeedback]=useState(''),[wrong,setWrong]=useState(false),[tried,setTried]=useState(false),[briefed,setBriefed]=useState(false);
  // How often this question was missed, the wrong choices crossed out so far, and what was put in place for the learner (helpFor).
  const [misses,setMisses]=useState(0),[struck,setStruck]=useState<string[]>([]),[given,setGiven]=useState<string[]>([]);const wrongTried=useRef<string[]>([]),feedbackBox=useRef<HTMLDivElement>(null);
  // F5 bonus round: a finished stage's requests can be played again in a new order. No result or card is given again;
@@ -107,7 +108,17 @@ export function ChallengePanel({screen,onControlsChange}:{screen:Screen;onContro
  const pencilHero=current.id==='S01-a';
  const hero=current.mode==='classify'||pencilHero||marbleLab?undefined:HERO_ART[current.id]??questArt;
  const hasHero=pencilHero||marbleLab||!!hero;
+ // 2026-12-07 S02-a: 물체와 재료가 무엇인지 팝업으로 먼저 알려 준 뒤 문제를 푼다. 본 여부는 화면 상태로만 둔다(저장 형식 그대로).
+ // 보기 카드(우산·컵·나무·금속)의 답을 미리 알려 주지 않게 예시는 다른 물체와 재료로 든다.
+ const brief=current.id==='S02-a'&&!briefed&&!celebrate&&replay===null;
  return <section className={`transfer-workspace${hasHero?' has-hero':''}`} aria-labelledby="challenge-title">
+  {brief&&<Modal title="물체와 재료" className="stage-detail-modal concept-brief" closeButton={false} onClose={()=>setBriefed(true)}><h2>물체와 재료</h2>
+   <div className="concept-brief-cards">
+    <article><b>물체</b><span aria-hidden="true"><img src="/assets/generated/cards/boots.webp" alt=""/><img src="/assets/generated/cards/balloon.webp" alt=""/></span><p>모양이 있고 공간을 차지하는 물건이에요.</p><small>예: 장화, 풍선</small></article>
+    <article><b>재료</b><span aria-hidden="true"><img src="/assets/generated/cards/maker-rubber.webp" alt=""/><img src="/assets/generated/cards/material-cloth.webp" alt=""/></span><p>물체를 만드는 물질이에요.</p><small>예: 고무, 천</small></article>
+   </div>
+   <p>장화와 풍선은 물체이고, 이 둘을 만든 고무는 재료예요.</p>
+   <button className="primary full" data-initial-focus onClick={()=>setBriefed(true)}>문제 풀기</button></Modal>}
   {pencilHero&&<PencilHero/>}
   {marbleLab&&<MarbleLab reduced={save.settings.reducedMotion} onDone={()=>setTried(true)}/>}
   {hero&&<img className="challenge-hero" src={hero} alt="" aria-hidden="true" onError={e=>{e.currentTarget.style.display='none';}}/>}

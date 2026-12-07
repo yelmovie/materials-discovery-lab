@@ -159,6 +159,8 @@ def solve(page, screen):
     for task in [c for c in challenges if c['screen'] == screen]:
         page.locator('#challenge-title').wait_for(state='attached')
         assert page.locator('#challenge-title').inner_text()==task['title']
+        if page.locator('.concept-brief').count():  # 2026-12-07 S02-a: 문제 앞의 물체·재료 개념 팝업을 닫는다.
+            page.get_by_role('button', name='문제 풀기', exact=True).click()
         assert page.locator('.challenge-options .choice[aria-pressed=true]').count() == 0, \
             task['id'] + ': answer already selected before student input'
         if task['mode'] == 'classify':

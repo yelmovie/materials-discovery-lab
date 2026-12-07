@@ -54,14 +54,21 @@ K.close(10.6, 11.2, 12.2);`,
   title: '조건은 같게, 재료만 다르게', npc: 'dandani',
   question: '같은 힘으로 누르면 재료마다 다를까?',
   conclusion: {words: ['조건은', '같게,', '재료만', '바꿔'], key: [0, 1]},
-  props: `${floor(300, 820, 556)}${floor(300, 820, 846)}
+  props: `<g id="press">${floor(300, 820, 556)}${floor(300, 820, 846)}
    <rect x="360" y="470" width="400" height="80" rx="10" fill="none" stroke="#214D43" stroke-width="3" stroke-dasharray="10 9" opacity=".55"/>
    <rect id="rub" x="360" y="470" width="400" height="80" rx="14" fill="#E98981" stroke="#214D43" stroke-width="5"/>
    <rect x="360" y="760" width="400" height="80" rx="4" fill="none" stroke="#214D43" stroke-width="3" stroke-dasharray="10 9" opacity=".55"/>
    <rect id="met" x="360" y="760" width="400" height="80" rx="4" fill="#AAB7C8" stroke="#214D43" stroke-width="5"/>
-   ${presser('p1', 470, 332)}${presser('p2', 470, 622)}
+   ${presser('p1', 470, 332)}${presser('p2', 470, 622)}</g>
+   ${/* 2026-12-07 셋째 장면(10~15초): 자막 「빛, 물, 힘을 비교할 때는…」에 맞춰 세 시험을 나란히 그린다. 시험마다 같은 두 재료(고무·금속)에 같은 도구를 쓴다. */''}
+   ${[['t1', 380], ['t2', 700], ['t3', 1020]].map(([id, cx]) => `<g id="${id}">${floor(cx - 140, cx + 140, 782)}
+    <rect x="${cx - 122}" y="722" width="110" height="56" rx="12" fill="#E98981" stroke="#214D43" stroke-width="5"/>
+    <rect x="${cx + 12}" y="722" width="110" height="56" rx="4" fill="#AAB7C8" stroke="#214D43" stroke-width="5"/>
+    ${id === 't1' ? `<polygon id="t1-beam" points="${cx - 26},560 ${cx + 26},560 ${cx + 132},716 ${cx - 132},716" fill="#F7D774" fill-opacity=".55"/><rect x="${cx - 22}" y="452" width="44" height="52" rx="8" fill="#8FA39B" stroke="#214D43" stroke-width="5"/><circle cx="${cx}" cy="530" r="36" fill="#F6D45E" stroke="#214D43" stroke-width="5"/>`
+     : id === 't2' ? `<rect x="${cx - 20}" y="452" width="40" height="56" rx="16" fill="#8FA39B" stroke="#214D43" stroke-width="5"/><path d="M${cx - 9} 508 L${cx - 9} 566 L${cx} 584 L${cx + 9} 566 L${cx + 9} 508Z" fill="#EEF7F4" stroke="#6E9A92" stroke-width="5" stroke-linejoin="round"/><g id="t2-drops">${[cx - 67, cx + 67].map(x => `<path d="M${x} 640 Q${x + 20} 672 ${x + 20} 686 A20 20 0 0 1 ${x - 20} 686 Q${x - 20} 672 ${x} 640Z" fill="#5CC4D6" stroke="#3FA0B6" stroke-width="5" stroke-linejoin="round"/>`).join('')}</g>`
+     : `<g id="t3-press">${[cx - 122, cx + 12].map(x => `<rect x="${x + 40}" y="630" width="30" height="42" fill="#8FA39B" stroke="#214D43" stroke-width="5"/><rect x="${x}" y="670" width="110" height="44" rx="10" fill="#8FA39B" stroke="#214D43" stroke-width="5"/>`).join('')}</g>`}</g>`).join('')}
    <g id="force"><path d="M900 380 L900 520" stroke="#D99A1E" stroke-width="8" stroke-linecap="round"/><path d="M880 498 L900 528 L920 498" fill="none" stroke="#D99A1E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M900 670 L900 810" stroke="#D99A1E" stroke-width="8" stroke-linecap="round"/><path d="M880 788 L900 818 L920 788" fill="none" stroke="#D99A1E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`,
-  notes: `<div class="note" id="n1" style="left:220px;top:486px">부드러운 고무</div><div class="note" id="n2" style="left:270px;top:776px">금속</div><div class="lab" id="same" style="left:900px;top:600px"><div class="card"><span class="sub">같은 힘</span></div></div>`,
+  notes: `<div class="note" id="n1" style="left:220px;top:486px">부드러운 고무</div><div class="note" id="n2" style="left:270px;top:776px">금속</div><div class="lab" id="same" style="left:900px;top:600px"><div class="card"><span class="sub">같은 힘</span></div></div>${[['빛', 380], ['물', 700], ['힘', 1020]].map(([w, x], i) => `<div class="note" id="tn${i + 1}" style="left:${x}px;top:806px;font-size:56px;font-weight:700;color:#214D43">${w}</div>`).join('')}`,
   labels: [
    {id: 'l1', x: 1110, y: 420, main: '눌렸다가', sub: '다시 돌아와', to: [760, 506], accent: true},
    {id: 'l2', x: 1110, y: 760, main: '거의 그대로', to: [760, 800]},
@@ -80,9 +87,14 @@ K.out('#force', 6.4);
 tl.to('#p1', {y: -10, duration: .45, ease: 'power2.out'}, 7.0);
 tl.to('#p2', {y: -10, duration: .45, ease: 'power2.out'}, 7.0);
 tl.to('#rub', {scaleY: 1, duration: .8, ease: 'elastic.out(1, 0.45)'}, 7.0);
-K.label('l1', 7.7); K.label('l2', 8.4);
+K.label('l1', 7.7, 9.5); K.label('l2', 8.4, 9.5);
 K.out('#same .card', 9.8);
+K.out(['#n1', '#n2'], 9.6); K.out('#press', 9.7, .3);
 K.cam(10.0, 1, 600, 640, .7);
+// 셋째 장면: 빛 → 물 → 힘 순서로 하나씩 놓는다(세 개가 한꺼번에 나오지 않게). 11.9초부터는 멈춘 그림.
+K.show('#t1', 10.3, .35); K.show('#tn1', 10.3); tl.fromTo('#t1-beam', {opacity: 0}, {opacity: 1, duration: .35, ease: 'power2.out'}, 10.55);
+K.show('#t2', 10.8, .35); K.show('#tn2', 10.8); tl.fromTo('#t2-drops', {y: -46}, {y: 0, duration: .4, ease: 'power2.in'}, 10.95);
+K.show('#t3', 11.3, .35); K.show('#tn3', 11.3); tl.fromTo('#t3-press', {y: -34}, {y: 0, duration: .35, ease: 'power2.in'}, 11.45);
 K.close(10.4, 11.0, 12.0);`,
  },
  S04: {

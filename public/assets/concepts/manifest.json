@@ -43,13 +43,13 @@
       "files": [
         {
           "name": "S02.mp4",
-          "bytes": 325614,
-          "sha256": "77c8e6013d99383e466033644e4a11266c72d6ee530c02ebedc69ef63fe0f5ec"
+          "bytes": 313330,
+          "sha256": "5a7ae7c812687b82c4c39ec59ed2d41cf2d1086777d24af182a5458dece96550"
         },
         {
           "name": "S02.webm",
-          "bytes": 345016,
-          "sha256": "1983d5d6019a37e7625b01803cc6dd6723034e1a7463f644d248804c4a59977c"
+          "bytes": 337203,
+          "sha256": "13696b7127f004256f1288c7efa2408a88d56b959989eb3b4ec8f2a7be7e6332"
         },
         {
           "name": "S02.webp",
@@ -67,18 +67,18 @@
       "files": [
         {
           "name": "S03.mp4",
-          "bytes": 180920,
-          "sha256": "1153486ad3b9ace4aeae673d5ad1b85e5d445e094078ca5fbcc0c8f7d4c39dc3"
+          "bytes": 314864,
+          "sha256": "184db8a1adf1dcacf3e4c07f6f92b5c6c92eb19665073614bd370bf07d5368aa"
         },
         {
           "name": "S03.webm",
-          "bytes": 203030,
-          "sha256": "ea6bd73db3ff335690fec73bff4c4ca1173a0c6a730b5b3207fb827573feaa8e"
+          "bytes": 318450,
+          "sha256": "95e0af9f370ae02c384d96b5f3e1d3bd0926744168e05a3fd56fe3e952023799"
         },
         {
           "name": "S03.webp",
-          "bytes": 25726,
-          "sha256": "ef0bb0e53a187b2ef83fb632e01c3351bc329bdc1553c5420f0f0a5468226e21"
+          "bytes": 23752,
+          "sha256": "d564460f3612daa307feba68c1c4c16d394eb0af3477eb1728129e3f9534263f"
         }
       ]
     },
@@ -115,13 +115,13 @@
       "files": [
         {
           "name": "S05.mp4",
-          "bytes": 289352,
-          "sha256": "c38d4a93eed5f0691ff7b00c9c15452a907791cec307db3f343cb3a2591024f5"
+          "bytes": 279123,
+          "sha256": "8805c0d02c1bad80146fbe6a69786d7ef4f02fb0fe2b7696681ff24d4c7ba9a7"
         },
         {
           "name": "S05.webm",
-          "bytes": 296211,
-          "sha256": "6505ec9421a2b0397a61eddd204cb4494568937290b39b55aa8e35e7f46787be"
+          "bytes": 294793,
+          "sha256": "bb5ee930a92ebc3fc8ccef307fffeef286b9620791557ddeda34b016c0490651"
         },
         {
           "name": "S05.webp",
@@ -139,13 +139,13 @@
       "files": [
         {
           "name": "S06.mp4",
-          "bytes": 307368,
-          "sha256": "2696559d955f9d0384a7424948bec77e85e2757ef8048f515e0e2e5affe1cbc1"
+          "bytes": 296851,
+          "sha256": "5fac3064445d16532fdcd52632e7c71697329c72edd2a08c73048572da9dab5b"
         },
         {
           "name": "S06.webm",
-          "bytes": 302764,
-          "sha256": "5feb5bd85fbbcc0127a6821e1ac09ce3fde261af6b2a0ba3e7707f2daf94f78f"
+          "bytes": 300100,
+          "sha256": "d64a0277b2c5bd5812f786380c8ccd5209a7a6ad2fc1bdcd1e3901607af0dd94"
         },
         {
           "name": "S06.webp",
@@ -187,13 +187,13 @@
       "files": [
         {
           "name": "S08.mp4",
-          "bytes": 296572,
-          "sha256": "c1a1c0cf429b0bcdccdfe77927515056f141633a3bdf5879cc0a0860248573eb"
+          "bytes": 272084,
+          "sha256": "567f39b00fba327c801c33d88c79e288ae4735c4ed743f3009c78ba9e6858245"
         },
         {
           "name": "S08.webm",
-          "bytes": 295197,
-          "sha256": "8e92d1becfcda46ca1bd5b859d9fa2a3f39d0b9ae679f7c35a12244588a69ff6"
+          "bytes": 285472,
+          "sha256": "b13d82a5b5be97ef5c75a4e66ff42ccc188c0e904c8af9b787443b369a196171"
         },
         {
           "name": "S08.webp",
@@ -211,13 +211,13 @@
       "files": [
         {
           "name": "S09.mp4",
-          "bytes": 321076,
-          "sha256": "8dbbb30a73e2d18ddeb5eacb5f13deed55875c1b7cd96a5dbc700aecc93e148b"
+          "bytes": 322212,
+          "sha256": "a8d64b4fef8bc7aaa00379c04580af26d0aa1dfb41a908a3c1dd4556620038e4"
         },
         {
           "name": "S09.webm",
-          "bytes": 342792,
-          "sha256": "0f9aa2041c87d45538e3420720c2dd9a629225831137133aa1f994d724032981"
+          "bytes": 341262,
+          "sha256": "7923515efb55c20fcf1e146813d1c46ee5ec35b2dc3a1a92e174a4506a607dce"
         },
         {
           "name": "S09.webp",

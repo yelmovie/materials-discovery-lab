@@ -122,6 +122,10 @@ function Apparatus({order,parts,active,phase}:{order:MakerOrder;parts:Record<str
    <g transform={bends?'rotate(7 250 113)':undefined}>
     {parts.roof==='plastic'?<><path d={roof} fill="#dff3f8" fillOpacity=".5"/><path d={roof} fill="url(#maker-tex-roof)" opacity=".75"/><path d="M140 96 L250 58 M175 104 L262 72" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".8" clipPath="url(#maker-roof-clip)"/></>
      :<path d={roof} fill={art('roof')?'url(#maker-tex-roof)':color('roof')}/>}
+    {/* 2026-12-07 수건 천: 빗물이 얼룩으로 번지며 스며들고, 아랫면에 맺혀 떨어진다. */}
+    {leaks&&<><g clipPath="url(#maker-roof-clip)"><path className="maker-soak-all" d={roof} fill="#1f3a66" opacity=".26"/>
+     {[[165,97,30],[250,76,34],[332,96,30],[208,106,26],[292,107,26]].map(([cx,cy,rx],i)=><ellipse key={i} className="maker-soak" style={{animationDelay:`${i*.12}s`}} cx={cx} cy={cy} rx={rx} ry={rx*.45} fill="#16305c" opacity=".34"/>)}</g>
+     {[170,250,330].map((x,i)=><image key={x} className="maker-bead" style={{animationDelay:`${i*.3}s`}} href="/assets/generated/cards/raindrop.webp" x={x-6} y="116" width="12" height="18"/>)}</>}
     <path d={roof} fill="none" stroke="#54706b" strokeWidth="5" strokeLinejoin="round"/>
    </g>
    {/* 2026-12-01: 비·새는 물·흘러내린 물을 빗방울 그림으로 그린다(전에는 점선 막대였다). */}

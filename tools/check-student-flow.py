@@ -14,6 +14,8 @@ def drag(page,source,target,relative_y=.5):
 def solve(page,screen):
  page.locator('.activity-footer>.primary').click()
  for task in [c for c in challenges if c['screen']==screen]:
+  page.locator('#challenge-title').wait_for(state='attached')
+  if page.locator('.concept-brief').count():page.get_by_role('button',name='문제 풀기',exact=True).click()  # 2026-12-07 S02-a: 문제 앞의 물체·재료 개념 팝업을 닫는다.
   if task['mode']=='classify':
    for ans in task['answer']:
     t,g=ans.split(':');token=next(o['label'] for o in task['options'] if o['id']==t);group=next(o['label'] for o in task['groups'] if o['id']==g)

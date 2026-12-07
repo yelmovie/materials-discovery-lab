@@ -62,6 +62,7 @@ def demo(page,reset=False):
 def solve(page,item,drag=False):
  page.wait_for_function('t=>document.querySelector("#challenge-title")?.innerText===t',arg=item['title'],timeout=10000)
  labels={o['id']:o['label'] for o in item['options']}
+ if page.locator('.concept-brief').count():page.get_by_role('button',name='문제 풀기',exact=True).click()  # 2026-12-07 S02-a: 문제 앞의 물체·재료 개념 팝업을 닫는다.
  if item['mode']=='classify':
   for answer in item['answer']:
    tid,gid=answer.split(':')

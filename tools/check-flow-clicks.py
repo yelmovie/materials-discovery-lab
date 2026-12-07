@@ -72,6 +72,8 @@ def challenges(page, screen, refs):
     for c in [c for c in refs if c['screen'] == screen]:
         page.wait_for_function('t=>document.querySelector("#challenge-title")?.innerText===t', arg=c['title'], timeout=10000)
         labels = {o['id']: o['label'] for o in c['options']}
+        if page.locator('.concept-brief').count():  # 2026-12-07 S02-a: 문제 앞의 물체·재료 개념 팝업을 닫는다.
+            tap(page.get_by_role('button', name='문제 풀기', exact=True))
         if c['mode'] == 'classify':
             for a in c['answer']:
                 oid, g = a.split(':')
@@ -83,6 +85,10 @@ def challenges(page, screen, refs):
             for a in c['answer']:
                 tap(page.locator('.challenge-options .choice', has_text=labels[a]))
         page.wait_for_selector('.challenge-feedback.success', timeout=5000)
+        # 2026-12-05부터 S01·S02·S06은 설명을 읽고 직접 「다음 의뢰로」/「적용 의뢰 마무리」를 눌러야 넘어간다.
+        page.wait_for_timeout(300)
+        if page.evaluate('()=>{const b=document.querySelector(".activity-footer .primary");return !!b&&!b.disabled&&/다음 의뢰로|적용 의뢰 마무리/.test(b.innerText)}'):
+            tap(footer(page), 'next request')
     page.wait_for_function('()=>{const b=document.querySelector(".activity-footer .primary");return b&&!b.disabled&&b.innerText.includes("개념 보고")}', timeout=8000)
 
 
@@ -118,12 +124,17 @@ def to_next(page, expect):
     page.wait_for_function('r=>location.hash.startsWith("#"+r)', arg=expect, timeout=15000)
     where = expect
     page.wait_for_timeout(600)
+    if page.locator('.pre-guess .choice').count():  # 2026-12-01부터 활동마다 예상을 먼저 고른다
+        tap(page.locator('.pre-guess .choice'), 'pre-guess')
+        page.wait_for_timeout(400)
 
 
 def maker(page, screen, orders):
     order = next(o for o in orders if o['screen'] == screen)
-    wait_footer(page, '주문 제작')
-    tap(footer(page), 'open maker')
+    page.wait_for_timeout(500)
+    if not page.locator('.maker-mission').count():  # S06은 모래 관찰의 「다음」이 작업대를 바로 연다
+        wait_footer(page, '주문 제작')
+        tap(footer(page), 'open maker')
     for slot in order['slots']:
         choice = next(c for c in slot['choices'] if c['id'] in slot['accept'])
         tap(page.locator('.maker-choice-row', has_text=slot['label']).locator('button', has_text=choice['label']))
@@ -139,7 +150,7 @@ PAGE=[None]
 def main():
     global where
     with sync_playwright() as p:
-        b = p.chromium.launch(channel='chrome', args=['--autoplay-policy=no-user-gesture-required'])
+        b = p.chromium.launch(channel='chrome', args=['--autoplay-policy=no-user-gesture-required', '--mute-audio'])
         ctx = b.new_context(viewport={'width': W, 'height': H}, service_workers='block')
         # This run counts taps on the classic S03 screen; the 3D walkway has its own check (tools/check-run-stage.mjs).
         ctx.add_init_script("try{sessionStorage.setItem('material-workshop-mission.s03-view','2d')}catch(e){}")
@@ -206,20 +217,39 @@ def main():
                 page.wait_for_function('n=>JSON.parse(localStorage.getItem("material-workshop-mission.student.v1")).checkpoints.liquidStep>n', arg=i, timeout=10000)
                 page.wait_for_timeout(300)
             tap(page.get_by_role('button', name='용기에 따라 모양은 바뀌지만, 돌아온 물의 양은 같아.'))
-            tap(page.get_by_role('button', name=re.compile('모래알 확대 관찰하기')))
-            tap(page.get_by_role('button', name=re.compile('모래는 흘러도')))
+            # 2026-12-07: 지금의 모래 실험 순서(붓기 시작 → 세 번 옮겨 붓기 → 저절로 열리는 확대 관찰 → 고체야 → 다음). tools/check-s06-sand.mjs 와 같다.
+            tap(page.get_by_role('button', name='모래 붓기 시작', exact=True))
+            for step in (1, 2, 3):
+                for _ in range(40):
+                    if page.evaluate('s=>JSON.parse(localStorage.getItem("material-workshop-mission.student.v1")).checkpoints.sandStep>=s', step):
+                        break
+                    again = page.get_by_role('button', name='계속 붓기', exact=True)
+                    if again.count() and again.first.is_enabled() and not page.locator('[data-sand-moving="true"]').count():
+                        tap(again, 'pour on')
+                    page.wait_for_timeout(500)
+            page.locator('.sand-simulation').wait_for(timeout=10000)
+            tap(page.get_by_role('button', name='고체야', exact=True))
+            tap(page.get_by_role('button', name='다음', exact=True))
             page.screenshot(path=str(OUT / 'S06.png'))
             maker(page, 'S06', orders)
             challenges(page, 'S06', refs); concept(page, '불이 켜진 공방')
             to_next(page, 'S07')
             tap(page.get_by_role('button', name=re.compile('마른 휴지 먼저 확인')))
+            page.wait_for_timeout(600)  # 같은 자리 단추를 0.45초 안에 다시 누르면 화면이 겹쳐 누르기로 보고 넘긴다
+            tap(page.locator('.stage-conclusion-options .choice', has_text='안 젖을 것 같아'))  # 넣기 전에 예상을 고른다
+            page.wait_for_timeout(600)
             tap(page.get_by_role('button', name='컵을 물속에 넣기'))
+            page.locator('.stage-conclusion-options .choice', has_text='마른 채 그대로야').wait_for(timeout=8000)
+            page.wait_for_timeout(600)
+            tap(page.locator('.stage-conclusion-options .choice', has_text='마른 채 그대로야'))
             page.wait_for_selector('.evidence-card', timeout=6000)
             page.screenshot(path=str(OUT / 'S07.png'))
             challenges(page, 'S07', refs); concept(page, None)
             to_next(page, 'S08')
             tap(page.get_by_role('button', name='같은 깊이에서 배출구 열기'))
-            tap(page.locator('.choice', has_text='공기가 빠져나갔어요'), timeout=8000)
+            page.locator('.choice', has_text='공기가 빠져나간 자리에 물이 들어왔어요').wait_for(timeout=8000)
+            page.wait_for_timeout(600)
+            tap(page.locator('.choice', has_text='공기가 빠져나간 자리에 물이 들어왔어요'), timeout=8000)
             for _ in range(3):
                 tap(page.locator('button', has_text=re.compile('펌프를 세 번')))
                 page.wait_for_timeout(200)

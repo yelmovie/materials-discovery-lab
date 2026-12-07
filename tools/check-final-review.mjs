@@ -72,6 +72,7 @@ async function finish(p,id,dir,run){
    await tap(p.locator('.challenge-options .choice').filter({hasText:label('color')}));
    await p.locator('.challenge-feedback.retry').waitFor();check(!(await saved(p)).challengeResults.some(r=>r.id===c.id),'wrong challenge was credited');
   }
+  if(await p.locator('.concept-brief').count())await tap(p.getByRole('button',{name:'문제 풀기',exact:true})); // 2026-12-07 S02-a 개념 팝업 닫기
   if(c.mode==='classify'){
    for(const a of c.answer){const [token,slot]=a.split(':');await tap(p.locator('.challenge-classify .drag-token').filter({hasText:label(token)}));await tap(p.locator('.challenge-classify [data-drop-slot="'+slot+'"]'));}
   }else{
