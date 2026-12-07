@@ -116,7 +116,8 @@ function Apparatus({order,parts,active,phase}:{order:MakerOrder;parts:Record<str
    <defs>{art('roof')&&<pattern id="maker-tex-roof" patternUnits="userSpaceOnUse" width="500" height="260"><image href={art('roof')} x="95" y="40" width="310" height="90" preserveAspectRatio="xMidYMid slice"/></pattern>}<clipPath id="maker-roof-clip"><path d={roof}/></clipPath></defs>
    <image href="/assets/generated/maker/plank.webp" x="80" y="204" width="340" height="52" preserveAspectRatio="none"/>
    <image href="/assets/generated/cards/notebook.webp" x="219" y="138" width="62" height="86" preserveAspectRatio="xMidYMax meet" opacity={leaks?.75:1}/>
-   <text x="250" y="133" textAnchor="middle" fontSize="13" fontWeight="700" fill="#3a4a33" stroke="#fffaf0" strokeWidth="4" paintOrder="stroke">젖으면 안 돼요</text>
+   {/* 2026-12-07 이름표는 수첩 아래 받침판 위에 둔다(수첩 위에 있을 때는 기운 지붕과 떨어지는 물방울에 가려졌다). */}
+   <text x="250" y="247" textAnchor="middle" fontSize="13" fontWeight="700" fill="#3a4a33" stroke="#fffaf0" strokeWidth="4" paintOrder="stroke">젖으면 안 돼요</text>
    {bends||!rod?<><path d={bends?bent:'M151 222 V113 M351 222 V113'} fill="none" stroke="#54706b" strokeWidth="18" strokeLinecap="round"/><path d={bends?bent:'M151 222 V113 M351 222 V113'} fill="none" stroke={color('support')} strokeWidth="12" strokeLinecap="round"/></>
     :<>{[151,351].map(x=><image key={x} href={rod} x={x-11} y="110" width="22" height="114" preserveAspectRatio="none"/>)}</>}
    <g transform={bends?'rotate(7 250 113)':undefined}>
