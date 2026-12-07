@@ -13,6 +13,8 @@
 .maker-order .maker-request { margin: 2px 0 0; font-size: clamp(14px, 1.1vw, 18px); line-height: 1.3; color: #3f5a4c; word-break: keep-all; }
 .maker-fitted-mark.fix { color: #a95825; }
 @media (max-height: 520px) { .maker-order .maker-request { display: none; } }
+/* 폰 가로에서는 그림이 작아져 수첩 이름표가 8px쯤으로 줄어든다. 글자를 키우고, 「받침」 단추와 겹치지 않게 오른쪽으로 옮긴다. */
+@media (max-height: 520px) { .maker-keep-dry { font-size: 22px; transform: translateX(36px); } }
 /* S05: 주인공인 나무토막을 키운다(전에는 화면 높이의 1/10쯤). 용기 폭은 토막 크기를 따라 넓어진다. */
 .matter-lab.solid-lab { --wood-size: clamp(34px, min(15cqw, 27cqh), 124px); }
 .matter-lab.solid-lab .wood-block.in-glass svg { filter: saturate(1.05) brightness(.99); }

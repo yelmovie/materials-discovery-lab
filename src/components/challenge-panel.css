@@ -113,4 +113,10 @@ html[data-reduced=true] :is(.marble-ball-btn.is-rolling, .marble-ball-btn.is-rol
 @media (max-height: 520px) {
   .concept-brief-cards { margin: 4px 0; } .concept-brief-cards article { padding: 6px 10px; } .concept-brief-cards span { margin: 2px 0; } .concept-brief-cards img { width: 36px; }
   .concept-brief-cards b { font-size: 18px; } .concept-brief h2 { margin: 0 0 4px; font-size: 20px; } .concept-brief .modal-content > p { margin: 4px 0 6px; }
+  /* 2026-12-07 폰 가로: 그림을 글 왼쪽에 두고 줄 간격을 줄여, 마지막 한 줄까지 스크롤 없이 보이게 한다. */
+  .concept-brief.stage-detail-modal .modal-content { line-height: 1.4; }
+  .concept-brief .concept-brief-cards p { margin: 0; }
+  .concept-brief-cards article { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; text-align: left; }
+  .concept-brief-cards span { grid-column: 1; grid-row: 1 / span 3; margin: 0; gap: 4px; }
+  .concept-brief-cards :is(b, p, small) { grid-column: 2; }
 }
