@@ -16,8 +16,8 @@
 /* S05: 주인공인 나무토막을 키운다(전에는 화면 높이의 1/10쯤). 용기 폭은 토막 크기를 따라 넓어진다. */
 .matter-lab.solid-lab { --wood-size: clamp(34px, min(15cqw, 27cqh), 124px); }
 .matter-lab.solid-lab .wood-block.in-glass svg { filter: saturate(1.05) brightness(.99); }
-/* S01-a: 연필 그림 카드를 키운다. */
-.app .live-activity .transfer-workspace.has-hero > .challenge-pencil { width: clamp(220px, 34vw, 520px); }
+/* S01-a: 연필 그림 카드를 키운다. 기울인 연필이 판 위아래로 나가지 않게 판 높이를 너비의 2/5로 잡는다. */
+.app .live-activity .transfer-workspace.has-hero > .challenge-pencil { width: clamp(220px, 34vw, 520px); aspect-ratio: 5 / 2; display: grid; align-items: center; }
 /* S02 주문 제작: 빗방울 그림이 시험 중에 떨어진다. */
 .maker-rain { transform-box: fill-box; }
 .is-testing .maker-rain { animation: maker-fall .68s linear infinite; }
