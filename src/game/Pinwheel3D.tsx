@@ -38,7 +38,7 @@ export default function Pinwheel3D({spinning,onReady,onLost}:{spinning:boolean;o
   };
   wake.current=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick);}};
   const resize=new ResizeObserver(()=>{size();wake.current();});resize.observe(el);size();
-  new GLTFLoader().load('/assets/models/pinwheel.glb?v=1',gltf=>{
+  new GLTFLoader().load('/assets/models/pinwheel.glb?v=2',gltf=>{
    if(gone)return;
    // 바람이 오는 왼쪽(관 끝)으로 살짝 돌려 세우고, 돌린 뒤에도 축이 그림 속 자리에 오게 놓는다.
    const model=gltf.scene;model.scale.setScalar(SCALE);model.rotation.y=TURN;

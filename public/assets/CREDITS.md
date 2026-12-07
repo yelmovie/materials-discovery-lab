@@ -283,4 +283,4 @@ THE SOFTWARE.
 
 ## S08 바람개비 3D 모형 · 2026-12-07
 
-- `models/pinwheel.glb`: 직접 만든 모형이다. Blender 5.2(로컬, 화면 없이 실행)에서 `scripts/blender/pinwheel.py`로 처음부터 빚었다. 외부 모형·그림·텍스처·생성 도구는 쓰지 않았고 재질 색만 썼다(삼각형 3,116개, 노드 `Rotor`·`Pin`·`Stand`).
+- `models/pinwheel.glb`: 직접 만든 모형이다. Blender 5.2(로컬, 화면 없이 실행)에서 `scripts/blender/pinwheel.py`로 처음부터 빚었다. 외부 모형·그림·텍스처·생성 도구는 쓰지 않았고 재질 색만 썼다(삼각형 3,416개, 노드 `Rotor`·`Pin`·`Stand`).
