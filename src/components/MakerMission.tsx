@@ -41,7 +41,7 @@ function Bench({order,onGuide}:{order:MakerOrder;onGuide?:Guide}){
  useEffect(()=>{onGuide?.(guide.text,guide.focus);},[guide.text,guide.focus,onGuide]);
  useEffect(()=>{
   if(!running)return;
-  const timer=setTimeout(()=>{setPhase('result');pending.current=false;playSound(pass?'success':'retry');},save.settings.reducedMotion?450:order.screen==='S06'?2600:1600);
+  const timer=setTimeout(()=>{setPhase('result');pending.current=false;playSound(pass?'success':'retry');},save.settings.reducedMotion?450:order.screen==='S06'?2600:order.screen==='S08'?3200:1600);
   return()=>{clearTimeout(timer);pending.current=false;};
  },[running,pass,save.settings.reducedMotion]);
  function place(slot:string,id:string){
@@ -167,21 +167,36 @@ function Apparatus({order,parts,active,phase}:{order:MakerOrder;parts:Record<str
   </>;
  }
  if(order.screen==='S08'){
-  const fan=parts.aim==='fan',blocked=parts.tube==='blocked',spin=active&&!blocked&&parts.tube==='open'&&fan;
-  const tube=fan?'M77 193 H170 V100 H320':'M77 193 H170 V50 H250';
-  const flow=blocked?'M87 193 H170 V127':fan?'M87 193 H170 V100 H321':'M87 193 H170 V50 H250';
-  return <svg className="maker-apparatus" viewBox="0 0 500 260" role="img" aria-label="펌프에서 연결관을 거쳐 바람개비로 이어지는 장치">
+  // 2026-12-07 다시 그림: 펌프 손잡이를 누를 때마다 공기 점이 관을 따라 밀려 나가고, 관 끝에서 나온 바람이 날개에 닿으면 바람개비가 천천히 돌기 시작해 빨라진다.
+  // 막힌 관은 손잡이가 조금만 눌리고 점이 막힌 곳 앞에서 멈춘다. 위쪽을 향한 관 끝은 바람이 위로 빠져나가 날개가 돌지 않는다. 움직임은 maker-mission.css의 s08-*.
+  const fan=parts.aim==='fan',away=parts.aim==='away',blocked=parts.tube==='blocked',open=parts.tube==='open',spin=active&&open&&fan;
+  const bend='M84 193 H150 Q170 193 170 173',tube=bend+(fan?' V120 Q170 100 190 100 H264':away?' V54':' V128');
+  const flow=blocked?bend+' V150':fan?bend+' V120 Q170 100 190 100 H288':away?bend+' V30':bend+' V128';
+  const jets=fan?['M292 100 H336','M291 95 L330 82','M291 105 L330 118']:['M170 26 V-8','M166 27 L155 -6','M174 27 L185 -6'];
+  const pump=<image href="/assets/generated/air-pump.webp" x="22" y="42" width="70" height="180"/>;
+  return <svg className="maker-apparatus s08-rig" data-flow={active?(blocked?'blocked':'open'):undefined} viewBox="0 0 500 260" role="img" aria-label="펌프에서 연결관을 거쳐 바람개비로 이어지는 장치">
+   <defs><clipPath id="s08-rod"><rect x="0" y="0" width="120" height="91.5"/></clipPath><clipPath id="s08-body"><rect x="0" y="91" width="120" height="140"/></clipPath></defs>
    <ellipse cx="251" cy="228" rx="186" ry="15" fill="#557d5a" opacity=".16"/>
-   <path d={tube} fill="none" stroke="#537475" strokeWidth="27" strokeLinejoin="round"/>
-   <path d={tube} fill="none" stroke={color('tube')} strokeWidth="19" strokeLinejoin="round"/>
-   <image href="/assets/generated/air-pump.webp" x="22" y="42" width="70" height="180"/>
-   {blocked&&<path d="M160 122 H181" stroke="#7a493c" strokeWidth="9"/>}
-   {active&&<path className="maker-flow-line" d={flow} fill="none" stroke="white" strokeWidth="5" strokeLinecap="round" strokeDasharray="5 13"/>}
-   <path d="M370 115 V226" stroke="#597e79" strokeWidth="9"/>
-   <g className={spin?'maker-spin':''} style={{transformOrigin:'370px 100px'}}>
+   <g opacity={parts.tube?1:.5}>
+    <path d={tube} fill="none" stroke="#3f6164" strokeWidth="27" strokeLinejoin="round"/>
+    <path d={tube} fill="none" stroke={color('tube')} strokeWidth="19" strokeLinejoin="round"/>
+    <path d={tube} fill="none" stroke="#fff" strokeWidth="9" strokeLinejoin="round" opacity=".28"/>
+    <path d={tube} fill="none" stroke="#fff" strokeWidth="3" strokeLinejoin="round" opacity=".5"/>
+    {blocked&&<rect x="158" y="132" width="24" height="16" rx="4" fill="#7a493c" stroke="#4f2e25" strokeWidth="2"/>}
+    {(fan||away)&&<path transform={fan?'translate(262 100)':'translate(170 56) rotate(-90)'} d="M0 -13 L20 -8 L27 -4 V4 L20 8 L0 13Z" fill="#d7b25c" stroke="#7a6230" strokeWidth="2.5" strokeLinejoin="round"/>}
+   </g>
+   {/* 손잡이와 막대만 위아래로 움직이고 몸통은 그대로다(같은 그림을 둘로 잘라 쓴다). */}
+   <g clipPath="url(#s08-rod)"><g className="s08-handle">{pump}</g></g><g clipPath="url(#s08-body)">{pump}</g>
+   <rect x="78" y="183" width="11" height="20" rx="3" fill="#6f8f93" stroke="#3f6164" strokeWidth="2"/>
+   {active&&<path className="s08-air" d={flow} fill="none" stroke="#fff" strokeWidth="6.5" strokeLinecap="round" strokeDasharray="0.1 15.9"/>}
+   <ellipse cx="370" cy="228" rx="30" ry="7" fill="#4e726d"/>
+   <path d="M370 112 V226" stroke="#3f6164" strokeWidth="11" strokeLinecap="round"/><path d="M370 112 V226" stroke="#6f9a93" strokeWidth="7" strokeLinecap="round"/><path d="M368 114 V224" stroke="#fff" strokeWidth="2" opacity=".35"/>
+   <circle cx="374" cy="107" r="64" fill="#2f4a45" opacity=".1"/>
+   <g className={spin?'s08-spin':''} style={{transformOrigin:'370px 100px'}}>
     <image href="/assets/generated/maker/pinwheel.webp" x="296" y="26" width="148" height="148"/>
    </g>
-   {spin&&<path d="M417 49 Q437 63 441 81 M416 151 Q434 142 440 128" fill="none" stroke="#678c83" strokeWidth="4" strokeLinecap="round"/>}
+   {active&&open&&(fan||away)&&<g className="s08-jet" fill="none" strokeLinecap="round">{jets.map(d=><path key={d} d={d} stroke="#4f8f98" strokeWidth="6" opacity=".3"/>)}{jets.map(d=><path key={'w'+d} className="s08-streak" d={d} stroke="#fff" strokeWidth="3.5" strokeDasharray="8 6"/>)}</g>}
+   {spin&&<path className="s08-whirl" d="M417 49 Q437 63 441 81 M416 151 Q434 142 440 128 M323 151 Q305 138 299 119" fill="none" stroke="#678c83" strokeWidth="4" strokeLinecap="round"/>}
   </svg>;
  }
  const clear=active&&parts.window==='clear',wet=active&&order.screen==='S10'&&parts.body==='wood';
