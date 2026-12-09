@@ -246,7 +246,7 @@ def main():
             page.screenshot(path=str(OUT / 'S07.png'))
             challenges(page, 'S07', refs); concept(page, None)
             to_next(page, 'S08')
-            tap(page.get_by_role('button', name='같은 깊이에서 배출구 열기'))
+            tap(page.get_by_role('button', name='구멍 열기'))
             page.locator('.choice', has_text='공기가 빠져나간 자리에 물이 들어왔어요').wait_for(timeout=8000)
             page.wait_for_timeout(600)
             tap(page.locator('.choice', has_text='공기가 빠져나간 자리에 물이 들어왔어요'), timeout=8000)

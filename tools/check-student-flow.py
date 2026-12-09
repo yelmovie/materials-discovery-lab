@@ -83,7 +83,7 @@ with sync_playwright() as p:
  page.evaluate("location.hash='S07'");page.get_by_role('button',name='마른 휴지 먼저 확인').click()
  handle=page.locator('.cup-drag-handle');a=handle.bounding_box();page.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2);page.mouse.down();page.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2+185,steps=12);page.mouse.up()
  page.get_by_role('button',name='휴지와 공기 공간 기록').click();finish(page,'S07')
- page.get_by_role('button',name='컵의 공기 배출구 열기').click();page.get_by_role('button',name='열린 조건 기록하기').click();page.get_by_role('button',name='공기는 공간을 차지해. 빠져나간 자리에 물이 들어왔어.',exact=True).click()
+ page.get_by_role('button',name='컵 위 구멍 열기').click();page.get_by_role('button',name='열린 조건 기록하기').click();page.get_by_role('button',name='공기는 공간을 차지해. 빠져나간 자리에 물이 들어왔어.',exact=True).click()
  for i in range(3):page.get_by_role('button',name=re.compile('펌프를 세 번 눌러 봐')).click()
  finish(page,'S08')
  page.evaluate("location.hash='S09'");page.locator('.design-requirements').wait_for()

@@ -252,7 +252,7 @@ K.close(11.5, 12.0, 12.8);`,
    ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<circle class="bub" id="b${i}" cx="${862 + (i % 3) * 8}" cy="548" r="${11 + (i % 4) * 2}" fill="#fff" fill-opacity=".7" stroke="#3FA0B6" stroke-width="4" opacity="0"/>`).join('')}`,
   labels: [
    {id: 'l0', x: 660, y: 945, main: '같은 깊이', to: null, accent: true},
-   {id: 'l1', x: 1080, y: 300, main: '배출구 열기', to: [880, 540]},
+   {id: 'l1', x: 1080, y: 300, main: '구멍 열기', to: [880, 540]},
    {id: 'l2', x: 1100, y: 470, main: '기포', to: [900, 495]},
    {id: 'l3', x: 1110, y: 730, main: '물이 들어와', to: [930, 700], accent: true},
    {id: 'l4', x: 450, y: 330, main: '공기 그대로', to: [450, 640]},

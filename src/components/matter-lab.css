@@ -293,7 +293,7 @@
   .matter-lab .tissue { height:20px; }
   .matter-lab .air-space { font-size:12px; }
   .matter-lab .vent-switch { font-size:13px; }
-  /* 납작한 화면: 오른쪽은 배출구 단추 자리라 「물 표면」을 왼쪽 벽으로 */
+  /* 납작한 화면: 오른쪽은 구멍 단추 자리라 「물 표면」을 왼쪽 벽으로 */
   .matter-lab .water-line { right:auto; left:calc(8% + 2px); }
 }
 @container matter (max-height:170px) {

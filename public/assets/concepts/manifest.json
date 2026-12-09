@@ -1,6 +1,6 @@
 {
   "created": "2026-11-09",
-  "updated": "2026-11-18",
+  "updated": "2026-12-09",
   "scienceReview": {
     "updatedClips": [
       "S05",
@@ -187,18 +187,18 @@
       "files": [
         {
           "name": "S08.mp4",
-          "bytes": 272084,
-          "sha256": "567f39b00fba327c801c33d88c79e288ae4735c4ed743f3009c78ba9e6858245"
+          "bytes": 274003,
+          "sha256": "35b7a37d8ed948af0c9693b7932c4a20047d045f05b2471591e8768fdf3331a5"
         },
         {
           "name": "S08.webm",
-          "bytes": 285472,
-          "sha256": "b13d82a5b5be97ef5c75a4e66ff42ccc188c0e904c8af9b787443b369a196171"
+          "bytes": 282511,
+          "sha256": "115268021b4044345d8de95521d174f5f64733c9acede9111ad906ea2d6c4f17"
         },
         {
           "name": "S08.webp",
-          "bytes": 22772,
-          "sha256": "f38317dd1de0dcbc9a3d2dff54e614ee876d1c825d65ac91578b5c1663beb2bb"
+          "bytes": 22782,
+          "sha256": "27a4c9632849e00c09ff649b59affc51d135c2f8d42fdc8e73edc7c595e974a6"
         }
       ]
     },

@@ -34,7 +34,7 @@ export default function FinalPanels({navigate}:{navigate:(phase:Phase)=>void}){
    return <article key={e.id}>
     <img className="report-art" src={`/assets/generated/workshops/ws-${workshop}.webp`} alt=""/>
     <h3>{evidenceNames[workshop-1]}</h3>
-    <p>{e.id==='E01'?'천 · 금속 · 나무로 이루어진 우산':e.id==='E02'?`모형 실험 관찰 기록 ${save.observations.length}개`:e.id==='E03'?'나무토막 모양 · 옮긴 물의 양 · 모래알 관찰':e.id==='E04'?'같은 깊이에서 배출구를 닫고 열어 비교':'지금 설계로 세 시험 통과'}</p>
+    <p>{e.id==='E01'?'천 · 금속 · 나무로 이루어진 우산':e.id==='E02'?`모형 실험 관찰 기록 ${save.observations.length}개`:e.id==='E03'?'나무토막 모양 · 옮긴 물의 양 · 모래알 관찰':e.id==='E04'?'같은 깊이에서 구멍을 닫고 열어 비교':'지금 설계로 세 시험 통과'}</p>
    </article>;
   })}</div>
   <button className="primary" onClick={()=>{dispatch({type:'report'});navigate('core');}}>연구 보고서 전달하기 →</button>

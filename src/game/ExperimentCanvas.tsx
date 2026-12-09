@@ -256,7 +256,7 @@ function CanvasExperiment(props:ExperimentProps){const host=useRef<HTMLDivElemen
     if(p.airDown){const water=p.vent?17+103*ventProgress:17*downProgress;g.fillStyle(0x79c3df,.9).fillRect(253,bottom-water,124,water);}
     g.lineStyle(5,0x6c8795);g.beginPath();g.moveTo(250,bottom);g.lineTo(250,top);g.lineTo(380,top);g.lineTo(380,bottom);g.strokePath();g.fillStyle(p.vent&&ventProgress>.8?0x8ac4d2:0xfffef4).fillRect(286,top+13,58,25);g.lineStyle(2,0x9ca49b).strokeRect(286,top+13,58,25);
     if(p.vent&&ventProgress<1){g.lineStyle(2,0xeafcff);for(let i=0;i<5;i++){const y=155-((time/20+i*19)%75);g.strokeCircle(315+Math.sin(i)*9,y,5+i%3);}}else if(!p.vent){g.fillStyle(0xbb8762).fillRect(303,top-5,24,8);}
-    this.label(315,355,p.vent?'공기 배출구 열림 · 물이 더 들어왔어':p.airDown?'공기 배출구 닫힘 · 공기 공간이 남아 있어':'컵 입구가 아래를 향하게 넣어 봐');
+    this.label(315,355,p.vent?'구멍 열림 · 물이 더 들어왔어':p.airDown?'구멍 닫힘 · 공기 공간이 남아 있어':'컵 입구가 아래를 향하게 넣어 봐');
     if(p.showAir)this.label(470,75,'노란색은\n공기 위치 표시', '#826b40',16);
    }else{const bw=p.inflated?180+110*bagProgress:180,bh=p.inflated?35+145*bagProgress:35;g.fillStyle(0xe8b277,.8).fillEllipse(315,240,bw,bh);g.lineStyle(4,0xa17c5d).strokeEllipse(315,240,bw,bh);g.lineStyle(8,0x778d8c).lineBetween(180,240,80,290);g.fillStyle(0x779395).fillRect(40,270,50,55);this.label(315,75,p.inflated?'공기가 들어가 주머니가 부풀었어':'펌프로 주머니에 공기를 넣어 봐');}
   }
