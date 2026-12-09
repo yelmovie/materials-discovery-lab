@@ -17,7 +17,6 @@ export function ConceptVideo({screen,onClose,onContinue,continueLabel}:{screen:S
  const ended=playback==='ended',failed=playback==='failed',playing=playback==='playing',loading=playback==='loading';
  const reduced=save.settings.reducedMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const cue=Math.min(2,Math.floor(time/CONCEPT_CHAPTER_SECONDS));
- const canLeave=ended||failed||reduced||time>=CONCEPT_CHAPTER_SECONDS;
  // 자막은 영상 그림 안에 입혀 있다(docs/concept-captions-20261118). 영상이 보이는 동안 화면 자막은 스크린리더용으로만 남기고, 끝나면 정리 문장을 보여 준다.
  const burned=shown&&!failed&&!ended;
  // 모루가 자막을 읽는다. 앞 줄을 다 읽기 전에 다음 장면이 오면 영상을 잠깐 세웠다가 이어 간다(영상 속 앞 장면 자막이 아직 다 보이는 0.35초 전 자리에서 기다림). 끝나면 정리 문장을 읽는다.
@@ -41,7 +40,7 @@ export function ConceptVideo({screen,onClose,onContinue,continueLabel}:{screen:S
   <div className="concept-top">
    <div className="concept-timeline" aria-hidden="true"><i style={{width:`${Math.min(100,time/CONCEPT_SECONDS*100)}%`}}/></div>
    <header className="concept-header"><h2>{concept.title}</h2></header>
-   <footer className="concept-actions"><button className={`secondary ${playing?'concept-pause':'concept-play'}`} aria-disabled={loading||undefined} onClick={togglePlayback} aria-label={playback==='ready'?`${CONCEPT_SECONDS}초 개념 영상 보기`:playing?'개념 영상 일시 정지':undefined}>{playbackLabel}</button><button ref={next} className="primary" disabled={!!onContinue&&!canLeave} onClick={onContinue??onClose}>{onContinue?(canLeave?(ended||failed||reduced?continueLabel:`건너뛰고 ${continueLabel}`):'첫 장면을 보고 넘어가요'):'활동으로 돌아가기'} →</button></footer>
+   <footer className="concept-actions"><button className={`secondary ${playing?'concept-pause':'concept-play'}`} aria-disabled={loading||undefined} onClick={togglePlayback} aria-label={playback==='ready'?`${CONCEPT_SECONDS}초 개념 영상 보기`:playing?'개념 영상 일시 정지':undefined}>{playbackLabel}</button><button ref={next} className="primary" onClick={onContinue??onClose}>{onContinue?(ended||failed||reduced?continueLabel:`건너뛰고 ${continueLabel}`):'활동으로 돌아가기'} →</button></footer>
    <nav className="concept-chapters" aria-label="개념 장면 선택">{concept.cues.map((text,i)=><button key={i} disabled={failed} aria-current={cue===i?'step':undefined} aria-label={`${i+1}번째 장면: ${text}`} onClick={()=>{resetNarration();if(video.current)video.current.currentTime=i*CONCEPT_CHAPTER_SECONDS;setTime(i*CONCEPT_CHAPTER_SECONDS);if(ended)setPlayback('paused');}}>{i+1} · {['관찰하기','비교하기','기억하기'][i]}</button>)}</nav>
    {burned&&!playing&&!loading&&focus}
   </div>
