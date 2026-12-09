@@ -8,3 +8,6 @@ for(const order of makerOrders){
 }
 test('old student saves keep progress with empty delivery archive',()=>{const s=freshSave();const old=JSON.parse(JSON.stringify(s));delete old.deliveries;expect(decodeSave(JSON.stringify(old)).deliveries).toEqual({});});
 test('invalid delivery records are discarded without losing student data',()=>{const s=freshSave();s.name='연구원';s.deliveries={S02:{parts:{roof:'wrong'},attempts:1}};expect(decodeSave(JSON.stringify(s)).name).toBe('연구원');expect(decodeSave(JSON.stringify(s)).deliveries).toEqual({});});
+test('a delivery saved before the S06 order changed is still a finished delivery',()=>{const s=freshSave();s.deliveries={S06:{parts:{tray:'solid',cup:'closed'},attempts:2}};expect(decodeSave(JSON.stringify(s)).deliveries.S06).toEqual({parts:{jelly:'flat',honey:'cup',sponge:'flat'},attempts:2});});
+// 2026-12-09 S08은 그림 속 물건을 직접 만지게 바뀌었다. 저장에 쓰는 자리·부품 id는 그대로여야 한다.
+test('S08 keeps the saved slot and part ids',()=>{const o=makerOrders.find(o=>o.screen==='S08')!;expect(o.slots.map(s=>[s.id,s.choices.map(c=>c.id),s.accept])).toEqual([['tube',['blocked','open'],['open']],['aim',['away','fan'],['fan']]]);});

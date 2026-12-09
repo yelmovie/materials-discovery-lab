@@ -1,0 +1,76 @@
+/* 2026-12-09 차례로 놓기(mode:'sequence'): 그림 카드를 끌어 1·2·3 칸에 놓는다(DragBoard variant="cards" 그대로 재사용).
+   칸(.drop-slot)과 카드(.drag-token)를 같은 격자에 올린다. 놓인 카드는 자기 칸 위에, 안 놓인 카드는 아래 카드 모음 줄의 제자리에 보인다.
+   칸 왼쪽 위 번호 딱지는 카드보다 위에 있어, 찬 칸도 번호를 눌러 카드를 바꿔 놓을 수 있다. */
+.app .live-activity .challenge-sequence { --seq-card-h: clamp(96px, 15.7vh, 156px); --seq-gap: clamp(30px, 4vw, 54px); }
+.app .live-activity .challenge-sequence .drag-board.cards-board { display: grid; grid-template-columns: repeat(var(--seq-count, 3), minmax(0, 1fr)); column-gap: var(--seq-gap); row-gap: clamp(6px, 1.2vh, 12px);
+  width: 100%; max-width: 880px; margin-inline: auto; padding: 12px 0 4px 12px; background: transparent; border: 0; counter-reset: seq; }
+.app .live-activity .challenge-sequence .manipulation-instruction { display: none; }
+/* 카드 두 줄이 들어가게, 제목 옆 공방 그림은 이 문제에서 뺀다 */
+.app .live-activity .challenge-body:has(.challenge-sequence) .challenge-art { display: none; }
+.app .live-activity .challenge-sequence :is(.drag-tokens, .drop-slots) { display: contents; }
+/* 칸: 빈 칸에는 큰 흐린 숫자, 왼쪽 위에는 카드가 놓여도 보이는 번호 딱지 */
+.app .live-activity .challenge-sequence .drop-slot { grid-row: 1; position: relative; display: block; min-width: 0; min-height: calc(var(--seq-card-h) + 12px); margin: 0; padding: 0;
+  border: 3px dashed #9fb486; border-radius: 18px; background: rgba(247, 248, 232, .85); counter-increment: seq; transition: background-color .12s ease, box-shadow .12s ease;
+  /* 단추 공통 hover·active의 transform이 걸리면 칸이 쌓임 맥락이 되어 번호 딱지가 카드 밑으로 들어간다(눌러도 칸이 안 눌림) */
+  transform: none; }
+.app .live-activity .challenge-sequence .drop-slot:nth-child(1) { grid-column: 1; }
+.app .live-activity .challenge-sequence .drop-slot:nth-child(2) { grid-column: 2; }
+.app .live-activity .challenge-sequence .drop-slot:nth-child(3) { grid-column: 3; }
+.app .live-activity .challenge-sequence .drop-slot:nth-child(4) { grid-column: 4; }
+.app .live-activity .challenge-sequence .drop-slot > span { display: none; }
+.app .live-activity .challenge-sequence .drop-slot::before { content: counter(seq); position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(52px, 10vh, 88px); font-weight: 800; line-height: 1; color: rgba(47, 111, 79, .17); pointer-events: none; }
+.app .live-activity .challenge-sequence .drop-slot b { position: absolute; z-index: 2; top: -14px; left: -14px; display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid #fffdf3; border-radius: 50%;
+  background: #2f6f4f; color: #fff; font-size: 0; line-height: 1; box-shadow: 0 2px 4px rgba(40, 58, 40, .25); }
+.app .live-activity .challenge-sequence .drop-slot b::before { content: counter(seq); font-size: 24px; font-weight: 800; }
+.app .live-activity .challenge-sequence .drop-slot.filled { border-style: solid; border-color: #78a067; background: #eef6df; }
+.app .live-activity .challenge-sequence .drop-slot.awaiting b { box-shadow: 0 0 0 5px rgba(240, 205, 112, .7); }
+.app .live-activity .challenge-sequence .drop-slot:disabled { opacity: 1; border-color: #2f6f4f; }
+/* 칸 사이 화살표(마지막 번호 칸 뒤에는 없다) */
+.app .live-activity .challenge-sequence .drop-slot:not(:nth-last-child(-n+2))::after { content: "➜"; position: absolute; left: calc(100% + 3px); top: 50%; width: var(--seq-gap); translate: 0 -50%; text-align: center;
+  font-size: clamp(24px, 2.6vw, 34px); line-height: 1; color: #2f6f4f; pointer-events: none; }
+/* 카드 모음: 번호 없는 넓은 받침. 칸의 카드를 여기로 끌면 빠진다. */
+.app .live-activity .challenge-sequence .drop-slot[data-drop-slot=tray] { grid-row: 2; grid-column: 1 / -1; min-height: calc(var(--seq-card-h) + 12px); border: 0; border-radius: 18px; background: rgba(201, 184, 135, .2); counter-increment: none; }
+.app .live-activity .challenge-sequence .drop-slot[data-drop-slot=tray]::before { content: none; }
+.app .live-activity .challenge-sequence .drop-slot[data-drop-slot=tray] b { display: none; }
+.app .live-activity .challenge-sequence.is-done .drop-slot[data-drop-slot=tray] { display: none; }
+/* 카드: 그림이 주인공, 글은 아래 작게 */
+.app .live-activity .challenge-sequence .drag-board.cards-board .drag-token,
+.app .live-activity .challenge-sequence .drag-board.cards-board .drag-token.picked,
+.app .live-activity .challenge-sequence .drag-board.cards-board .drag-token.placed { grid-row: 2; grid-column: var(--seq-col); z-index: 1; align-self: center; justify-self: stretch; width: auto; min-width: 0; height: var(--seq-card-h); margin: 6px;
+  padding: 6px 6px 4px; gap: 3px; justify-content: center; cursor: grab; }
+.app .live-activity .challenge-sequence .drag-board.cards-board .drag-token.placed { grid-row: 1; background: #fffaf0; animation: seq-snap .18s ease-out; }
+.app .live-activity .challenge-sequence .drag-board.cards-board .drag-part-art { flex: 1 1 0; min-height: 0; height: auto; opacity: 1; filter: none; border-radius: 9px; }
+.app .live-activity .challenge-sequence .drag-board.cards-board .drag-part-art:not([src]) { display: none; }
+.app .live-activity .challenge-sequence .drag-board.cards-board .drag-part-label { flex: none; font-size: clamp(14px, 1.2vw, 16px); line-height: 1.2; font-weight: 700; }
+.app .live-activity .challenge-sequence .drag-board.cards-board .drag-part-art:not([src]) + .drag-part-label { font-size: clamp(16px, 1.4vw, 21px); }
+.app .live-activity .challenge-sequence .drag-token:focus-visible, .app .live-activity .challenge-sequence .drop-slot:focus-visible { outline: 3px solid #ae7518; outline-offset: 2px; }
+/* 틀린 뒤: 제자리가 아닌 카드는 카드 모음으로 돌아와 붉게 흔들린다. 다시 놓기 시작하면 사라진다. */
+.app .live-activity .challenge-sequence.is-wrong .drag-board.cards-board .drag-token:not(.placed) { border-color: #c7553d; box-shadow: 0 0 0 3px rgba(199, 85, 61, .28); animation: seq-shake .45s ease-in-out; }
+/* 끄는 동안 제자리에 남은 카드는 흐리게(손에 든 카드와 둘로 보이지 않게) */
+html[data-dragging=true] .app .live-activity .challenge-sequence .drag-token:active { opacity: .35; }
+@keyframes seq-snap { from { scale: .9; } }
+@keyframes seq-shake { 20% { translate: -7px 0; } 40% { translate: 7px 0; } 60% { translate: -4px 0; } 80% { translate: 4px 0; } }
+html[data-reduced=true] .app .live-activity .challenge-sequence .drag-token { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .app .live-activity .challenge-sequence .drag-token { animation: none !important; } }
+/* 끄는 카드(body로 나간 고스트): 긴 글이 한 줄로 늘어나지 않게 카드 모양으로 */
+html:has(.challenge-sequence) .drag-ghost.part-ghost { max-width: 190px; white-space: normal; text-align: center; font-size: 15px; font-weight: 700; line-height: 1.2; word-break: keep-all; padding: 6px; }
+html:has(.challenge-sequence) .drag-ghost.part-ghost img { max-height: clamp(64px, 12vh, 104px); max-width: 100%; border-radius: 9px; }
+/* 낮은 가로 화면: 번호는 칸 왼쪽, 카드는 그림 왼쪽·글 오른쪽으로 눕혀 두 줄을 얇게 */
+@media (max-height: 520px) {
+  .app .live-activity .challenge-sequence { --seq-card-h: 52px; --seq-gap: 26px; }
+  /* 도움말이 뜨면 줄 하나가 늘어난다. 그동안은 위 이름표를 접어 카드가 밀려 잘리지 않게 한다. */
+  .app .live-activity .challenge-body:has(.challenge-sequence):has(.challenge-feedback) .replay-badge { display: none; }
+  .app .live-activity .challenge-sequence .drag-board.cards-board { row-gap: 5px; padding: 0; }
+  .app .live-activity .challenge-sequence .drop-slot::before { content: none; }
+  .app .live-activity .challenge-sequence .drop-slot { min-height: calc(var(--seq-card-h) + 10px); border-width: 2px; border-radius: 13px; }
+  .app .live-activity .challenge-sequence .drop-slot b { z-index: auto; top: 50%; left: 22px; translate: -50% -50%; width: 30px; height: 30px; border: 0; }
+  .app .live-activity .challenge-sequence .drop-slot b::before { font-size: 19px; }
+  .app .live-activity .challenge-sequence .drop-slot:not(:nth-last-child(-n+2))::after { font-size: 20px; }
+  .app .live-activity .challenge-sequence .drop-slot[data-drop-slot=tray] { min-height: calc(var(--seq-card-h) + 8px); border-radius: 13px; }
+  .app .live-activity .challenge-sequence .drag-board.cards-board .drag-token,
+  .app .live-activity .challenge-sequence .drag-board.cards-board .drag-token.picked,
+  .app .live-activity .challenge-sequence .drag-board.cards-board .drag-token.placed { flex-direction: row; justify-content: flex-start; gap: 6px; margin: 4px; padding: 3px 6px 3px 3px; border-radius: 10px; }
+  .app .live-activity .challenge-sequence .drag-board.cards-board .drag-token.placed { margin: 4px 4px 4px 44px; }
+  .app .live-activity .challenge-sequence .drag-board.cards-board .drag-part-art { flex: none; width: auto; height: 100%; aspect-ratio: 8 / 5; }
+  .app .live-activity .challenge-sequence .drag-board.cards-board .drag-part-label { flex: 1 1 0; min-width: 0; font-size: 14px; text-align: left; }
+}

@@ -21,6 +21,10 @@ def solve(page,screen):
     t,g=ans.split(':');token=next(o['label'] for o in task['options'] if o['id']==t);group=next(o['label'] for o in task['groups'] if o['id']==g)
     source=page.locator('.challenge-classify .drag-token').filter(has_text=re.compile('^'+re.escape(token)+'$'))
     target=page.locator('.challenge-classify .drop-slot').filter(has=page.get_by_text(group,exact=True));drag(page,source,target)
+  elif task['mode']=='sequence':  # 2026-12-09 카드를 번호 칸에 놓는다
+   for i,ans in enumerate(task['answer']):
+    label=next(o['label'] for o in task['options'] if o['id']==ans)
+    page.locator('.challenge-sequence .drag-token').filter(has=page.get_by_text(label,exact=True)).click();page.locator(f'.challenge-sequence [data-drop-slot="{i}"]').click()
   else:
    if page.locator('.marble-bowl').count():page.locator('.marble-bowl').click();page.locator('.challenge-options').wait_for()  # S05-a: 쇠구슬 먼저 옮기기
    for ans in task['answer']:

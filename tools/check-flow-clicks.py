@@ -79,6 +79,10 @@ def challenges(page, screen, refs):
                 oid, g = a.split(':')
                 tap(page.locator('.challenge-classify .drag-token', has_text=labels[oid]))
                 tap(page.locator(f'.challenge-classify [data-drop-slot="{g}"]'))
+        elif c['mode'] == 'sequence':  # 2026-12-09 카드를 번호 칸에 놓는다
+            for i, a in enumerate(c['answer']):
+                tap(page.locator('.challenge-sequence .drag-token', has_text=labels[a]))
+                tap(page.locator(f'.challenge-sequence [data-drop-slot="{i}"]'))
         else:
             if page.locator('.marble-bowl').count():  # S05-a: 쇠구슬을 그릇에 옮겨야 보기가 나온다
                 tap(page.locator('.marble-bowl'), 'marble bowl'); page.locator('.challenge-options').wait_for(timeout=5000)
@@ -132,14 +136,28 @@ def to_next(page, expect):
 def maker(page, screen, orders):
     order = next(o for o in orders if o['screen'] == screen)
     page.wait_for_timeout(500)
-    if not page.locator('.maker-mission').count():  # S06은 모래 관찰의 「다음」이 작업대를 바로 연다
+    if not page.locator('.maker-mission,.carry-mission').count():  # S06은 모래 관찰의 「다음」이 작업대를 바로 연다
         wait_footer(page, '주문 제작')
         tap(footer(page), 'open maker')
-    for slot in order['slots']:
-        choice = next(c for c in slot['choices'] if c['id'] in slot['accept'])
-        tap(page.locator('.maker-choice-row', has_text=slot['label']).locator('button', has_text=choice['label']))
-        tap(page.locator(f'.maker-socket[aria-label^="{slot["label"]} 자리"]'))
-    tap(page.get_by_role('button', name=order['trial']))
+    if screen == 'S06':  # 2026-12-09 옮겨 보기 → 싣기(CarryMission)
+        for slot in order['slots']:
+            tap(page.locator('.carry-station', has_text=slot['label']))
+            page.locator('.carry-station.seen', has_text=slot['label']).wait_for(timeout=6000)
+        tap(page.get_by_role('button', name='운반대에 싣기 →'))
+        for slot in order['slots']:
+            tap(page.locator('.carry-shelf .carry-item', has_text=slot['label']))
+            tap(page.locator(f'.carry-{slot["accept"][0]} .carry-put'))
+        tap(page.get_by_role('button', name=order['trial']))
+    elif screen == 'S08':  # 2026-12-09 그림 속 관·노즐·펌프를 직접 만진다(PinwheelRig)
+        tap(page.locator('.s08-tube[aria-label^="관 B"]'))
+        tap(page.locator('.s08-arm'))
+        tap(page.locator('.s08-grab[aria-label^="펌프"]'))
+    else:
+        for slot in order['slots']:
+            choice = next(c for c in slot['choices'] if c['id'] in slot['accept'])
+            tap(page.locator('.maker-choice-row', has_text=slot['label']).locator('button', has_text=choice['label']))
+            tap(page.locator(f'.maker-socket[aria-label^="{slot["label"]} 자리"]'))
+        tap(page.get_by_role('button', name=order['trial']))
     page.locator('.maker-deliver').wait_for(timeout=6000)
     page.screenshot(path=str(OUT / f'{screen}-maker.png'))
     tap(page.locator('.maker-deliver'), timeout=6000)

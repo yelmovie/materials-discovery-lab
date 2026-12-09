@@ -1,3 +1,15 @@
+# 인계 · 2026-12-09 (S06·S08 주문 제작과 S08 차례 놓기를 화면에서 직접 만지게)
+사용자 요청("S06 운반대가 앞 활동과 겹치고 이상하다 → 젤리처럼 헷갈리는 물질을 실험으로 이해하고 해결", "S08 연결관·관 끝을 클릭으로 고르지 말고 화면에서 조작").
+- **S06 「흘리지 않는 운반대」**: 새 화면 `src/components/CarryMission.tsx`(+`carry-mission.css`), `Activities.tsx`가 S06만 이 화면으로 보냄. ① 옮겨 보기: 둥근 그릇의 젤리·꿀·스펀지를 눌러(또는 끌어) 네모 그릇에 옮겨 모양을 본다 → ② 싣기: 셋을 받침 위나 하나뿐인 컵 속에 끌어 놓는다(탭→「…에 놓기」, 키보드 가능) → 운반 시험 → 전달. 꿀을 받침에 놓으면 앞으로 흘러내린다. 판정·저장은 그대로 `makerOrders`/`evaluateOrder`/`deliver`(슬롯 jelly·honey·sponge, 값 flat·cup). 예전 전달 기록 `{tray:'solid',cup:'closed'}`은 `storage.ts`가 새 기록으로 읽는다(테스트 있음).
+  - 젤리는 「고체」라고 단정하지 않는다(초등학생·교사 인식 조사에서 고체/액체로 갈림). 화면 말은 ‘말랑하지만 모양 그대로’, 시험 조건 창과 교사용 문서에 설명.
+  - 3번 공방 주민 부탁 음성(「흘리지 않는 운반대를 만들어 줘!」)은 그대로 맞는다. 새 문장에는 음성이 없다.
+  - `MakerMission.tsx`와 `maker-mission.css`의 옛 S06 운반대 그림·규칙은 지웠다.
+- **S08 「공기로 돌리는 바람개비」**: `MakerMission.tsx`의 `PinwheelRig`. 관 A·B를 끌어 펌프 옆에 끼우고(탭·Enter 가능), 바람 나오는 곳을 끌어 돌리고, 그림 속 펌프를 눌러 시험한다. 오른쪽 고르기 패널·「공기 보내기 시험」 단추는 S08에서 없앰. 실패는 그림에 「✗ 막혔어요」「✗ 빗나갔어요」. 부품 id(tube: blocked/open, aim: away/fan)는 그대로. 글자: 「연결관」→「관」, 「관 끝」→「바람 나오는 곳」, 「가운데」→「날개 쪽」.
+- **S08-a 「공기가 빠져나가면」(차례로 놓기)**: `ChallengePanel.tsx`의 `mode:'sequence'`가 번호 칸 1→2→3 + 섞인 그림 카드(`SEQUENCE_ART`, 컴포넌트 안 SVG)로 바뀜(`sequence-board.css`). 기존 `DragBoard`를 그대로 써서 끌기·탭·키보드 모두 됨. 다 채우면 자동 채점, 틀리면 제자리 카드만 남고 나머지는 돌아감. 저장 답(`['open','air','water']`)과 리듀서는 그대로. 3번째 오답 문구는 「첫 번째는 놓아 두었어요」로(음성 없음). 안 쓰게 된 옛 `.sequence-number`·`.mode-sequence` 규칙(`styles.css`·`stage-fit.css`·`flow-polish.css`·`experience.css`)과 `HERO_ART['S08-a']`는 남아 있다(정리 안 함).
+- 검사 도구(차례 놓기): `check-final-review.mjs`·`check-flow-clicks.py`·`check-experience.py`·`check-student-flow.py`·`check-student-flow-fit.py`에 sequence 분기(카드 → `[data-drop-slot="0..2"]`) 추가. 확인은 `.tmp/sequence-cards/check.mjs` 57/57.
+- 검사 도구: `check-final-review.mjs`·`check-flow-clicks.py`·`check-s06-sand.mjs`의 제작 구간을 새 조작으로, `check-maker.py` 기본 대상은 S02만, 새 `tools/check-s08-maker.mjs`(개발 서버를 안에서 켬). **이번에 `check-final-review.mjs`·`check-flow-clicks.py`·`check-maker.py`는 고치기만 하고 끝까지 돌리지는 않았다.**
+- 확인: 타입 검사·테스트 통과. 헤드리스 크롬(소리 끔) 1280×800·1024×768(터치)·915×412에서 S06은 탭/끌기/키보드로 옮겨 보기 → 틀리게 싣기(꿀 흘러내림) → 고쳐 싣기 → 전달 기록 확인(`.tmp/s06-carry/check.mjs`), S08은 막힌 관·빗나간 방향·성공·전달·키보드만·움직임 줄이기·WebGL 끔(`tools/check-s08-maker.mjs`). 실제 태블릿에서는 미확인.
+
 # 인계 · 2026-12-09 (S07 기록 짧게 · 「배출구」를 「구멍」으로)
 사용자 요청("애들 글 절대 안 읽어", "배출구라는 표현 다 빼", "초등학생이 이해할 더 쉬운 용어로").
 - S07: 관찰 기록을 두 문장으로(「휴지가 안 젖었어요. 물이 컵 위까지 못 올라왔어요.」), 기록 뒤 제목 「휴지 말고 뭐가 또 있을까?」, 「다시 해 보기」.

@@ -175,6 +175,12 @@ def solve(page, screen):
                 else:
                     source.click()
                     target.click()
+        elif task['mode'] == 'sequence':  # 2026-12-09 카드를 번호 칸에 놓는다
+            assert page.locator('.challenge-sequence .drag-token.placed').count() == 0, task['id'] + ': card already placed before student input'
+            for index, answer in enumerate(task['answer']):
+                label = next(o['label'] for o in task['options'] if o['id'] == answer)
+                page.locator('.challenge-sequence .drag-token').filter(has=page.get_by_text(label, exact=True)).click()
+                page.locator(f'.challenge-sequence [data-drop-slot="{index}"]').click()
         else:
             if page.locator('.marble-bowl').count():  # S05-a: 쇠구슬을 옮겨야 보기가 나온다
                 page.locator('.marble-bowl').click(); page.locator('.challenge-options').wait_for()

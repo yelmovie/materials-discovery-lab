@@ -54,13 +54,21 @@ async function finish(p,id,dir,run){
  if(order){
   if(id==='S06')await tap(role(p,'다음'));
   else{await waitFooter(p,'주문 제작');await tap(footer(p));}
-  for(const slot of order.slots){
+  if(id==='S06'){
+   // 2026-12-09 S06은 옮겨 보기 → 싣기(CarryMission). 셋을 옮겨 본 뒤 맞는 자리에 싣는다.
+   for(const slot of order.slots){await tap(p.locator('.carry-station').filter({hasText:slot.label}));await p.locator('.carry-station.seen').filter({hasText:slot.label}).waitFor();}
+   await tap(role(p,'운반대에 싣기 →'));
+   for(const slot of order.slots){await tap(p.locator('.carry-shelf .carry-item').filter({hasText:slot.label}));await tap(p.locator(`.carry-${slot.accept[0]} .carry-put`));}
+  }else if(id==='S08'){
+   // 2026-12-09 S08은 그림 속 관·노즐·펌프를 직접 만진다(PinwheelRig).
+   await tap(p.locator('.s08-tube[aria-label^="관 B"]'));await tap(p.locator('.s08-arm'));
+  }else for(const slot of order.slots){
    const choice=slot.choices.find(c=>slot.accept.includes(c.id));
    const row=p.locator('.maker-choice-row').filter({hasText:slot.label});
    await tap(row.getByRole('button',{name:choice.label,exact:true}));
    await tap(p.locator('.maker-socket').filter({hasText:slot.label}));
   }
-  await tap(role(p,order.trial));await tap(p.locator('.maker-deliver'));
+  await tap(id==='S08'?p.locator('.s08-grab[aria-label^="펌프"]'):role(p,order.trial));await tap(p.locator('.maker-deliver'));
   await screenshot(p,dir,id+'-maker');
  }
  await waitFooter(p,'새 의뢰');await tap(footer(p));
@@ -75,6 +83,8 @@ async function finish(p,id,dir,run){
   if(await p.locator('.concept-brief').count())await tap(p.getByRole('button',{name:'문제 풀기',exact:true})); // 2026-12-07 S02-a 개념 팝업 닫기
   if(c.mode==='classify'){
    for(const a of c.answer){const [token,slot]=a.split(':');await tap(p.locator('.challenge-classify .drag-token').filter({hasText:label(token)}));await tap(p.locator('.challenge-classify [data-drop-slot="'+slot+'"]'));}
+  }else if(c.mode==='sequence'){ // 2026-12-09 카드를 번호 칸에 놓는다
+   for(const [i,a] of c.answer.entries()){await tap(p.locator('.challenge-sequence .drag-token').filter({hasText:label(a)}));await tap(p.locator('.challenge-sequence [data-drop-slot="'+i+'"]'));}
   }else{
    if(await p.locator('.marble-bowl').count()){await tap(p.locator('.marble-bowl'));await p.locator('.challenge-options').waitFor();} // S05-a: 쇠구슬을 옮겨야 보기가 나온다
    for(const a of c.answer)await tap(p.locator('.challenge-options .choice').filter({hasText:label(a)}));

@@ -71,6 +71,9 @@ def solve(page,item,drag=False):
    if drag:
     a=source.bounding_box();b=target.bounding_box();page.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2);page.mouse.down();page.mouse.move(b['x']+b['width']/2,b['y']+b['height']/2,steps=8);page.mouse.up()
    else:source.click();target.click()
+ elif item['mode']=='sequence':  # 2026-12-09 카드를 번호 칸에 놓는다
+  for i,answer in enumerate(item['answer']):
+   page.locator('.challenge-sequence .drag-token',has_text=labels[answer]).first.click();page.locator(f'.challenge-sequence [data-drop-slot="{i}"]').click()
  else:
   if page.locator('.marble-bowl').count():page.locator('.marble-bowl').click();page.locator('.challenge-options').wait_for()  # S05-a: 쇠구슬 먼저 옮기기
   for answer in item['answer']:

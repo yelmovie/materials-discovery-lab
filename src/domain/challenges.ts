@@ -66,7 +66,7 @@ export function helpFor(c:Challenge,misses:number,tried:string[]=[],picked:strin
   return {text:'함께 풀어 봐요. 아닌 보기를 지웠어요. 남은 보기에서 골라요.',struck:order.slice(0,wrong.length-keep),given:[]};
  }
  if(c.mode==='multi')return {text:'함께 풀어 봐요. 하나는 골라 두었어요. 나머지를 찾아요.',struck:[],given:c.answer.slice(0,1)};
- if(c.mode==='sequence')return {text:'함께 풀어 봐요. 첫 번째는 눌러 두었어요. 다음 차례를 이어요.',struck:[],given:c.answer.slice(0,1)};
+ if(c.mode==='sequence')return {text:'함께 풀어 봐요. 첫 번째는 놓아 두었어요. 다음 차례를 이어요.',struck:[],given:c.answer.slice(0,1)};
  return {text:'함께 풀어 봐요. 절반은 놓아 두었어요. 남은 카드를 놓아요.',struck:[],given:c.answer.slice(0,Math.ceil(c.answer.length/2))};
 }
 export function correctChallenge(c:Challenge,answer:string[]){

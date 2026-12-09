@@ -1,0 +1,103 @@
+/* S06 주문 제작(2026-12-09): 옮겨 보기 → 운반대에 싣기. 머리줄(.maker-order)과 단추 모양은 maker-mission.css 것을 쓴다. */
+.carry-mission { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); gap:7px; width:100%; height:100%; min-width:0; min-height:0; padding:4px; color:#183e42; }
+.carry-mission button:focus-visible { outline:3px solid #1c75b5; outline-offset:-3px; }
+.carry-body { display:grid; grid-template-rows:minmax(0,1fr) auto; gap:8px; min-width:0; min-height:0; }
+.carry-scene { position:relative; min-width:0; min-height:0; overflow:hidden; border:1px solid #fff; border-radius:16px; background:linear-gradient(0deg,#e5d2b8aa 0%,#eee4cf88 24%,transparent 25%),radial-gradient(ellipse at 50% 40%,#fffdf4,#e6eddd 78%,#d5e0ce); }
+.carry-actions { display:flex; justify-content:flex-end; gap:8px; }
+.carry-actions button { min-width:min(100%,220px); min-height:52px; margin:0; padding:6px 18px; font-size:clamp(16px,1.3vw,22px); line-height:1.2; }
+
+/* 그릇과 내용물: 내용물은 그릇이 잘라 주는 모양대로 보인다(꿀은 그릇을 가득 채운 띠, 젤리·스펀지는 제 모양 그대로). */
+.carry-bowl { --w:clamp(84px,12vw,170px); position:relative; display:flex; align-items:flex-end; justify-content:center; width:var(--w); aspect-ratio:1.3; flex:none; overflow:hidden; border:4px solid #7fb0b8; border-top-color:transparent; background:linear-gradient(#f4fbfb66,#d9eff177); }
+.carry-bowl.round { border-radius:0 0 50% 50%/0 0 100% 100%; }
+.carry-bowl.square { border-radius:0 0 8px 8px; }
+.carry-bowl.mini { --w:clamp(60px,7.4vw,104px); border-width:3px; }
+.stuff { display:block; flex:none; }
+.stuff.jelly { width:50%; aspect-ratio:1.15; margin-bottom:7%; border-radius:50% 50% 16% 16%/80% 80% 16% 16%; background:radial-gradient(circle at 34% 26%,#ffe3ea 0 10%,#f7a0b8 34%,#e0668c); box-shadow:inset 0 -5px 0 #c9507799; opacity:.93; transform-origin:50% 100%; }
+.stuff.sponge { width:50%; aspect-ratio:1.5; margin-bottom:7%; border:2px solid #d2a026; border-radius:12%; background:radial-gradient(circle,#d59f1f 0 17%,transparent 19%) 6% 12%/24% 36%,#f7d354; transform-origin:50% 100%; }
+.stuff.honey { width:100%; height:44%; background:linear-gradient(#f6b93c,#d98a12); box-shadow:inset 0 5px 0 #ffd778; transform-origin:50% 100%; }
+
+/* 1단계: 옮겨 보기 */
+.carry-stations { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; gap:clamp(6px,1.2vw,18px); padding:clamp(6px,1.4vw,20px); }
+.carry-station { display:grid; justify-items:center; align-content:center; gap:6px; min-width:0; height:100%; max-height:340px; margin:0; padding:10px 6px; border:2px solid #b9cfc4; border-radius:18px; background:#fffffff0; color:#214c50; touch-action:none; }
+.carry-station[data-next-action=true] { border-color:#e0b24a; box-shadow:0 0 0 3px #f6dc8f; }
+.carry-station.seen { border-color:#5c9c6c; background:#f3fbef; }
+.carry-pair { display:flex; align-items:flex-end; justify-content:center; gap:clamp(3px,.8vw,12px); min-width:0; pointer-events:none; }
+.carry-pair .carry-bowl { --w:clamp(64px,10.5vw,150px); pointer-events:auto; }
+.carry-arrow { align-self:center; color:#7d9b86; font-size:clamp(18px,2.2vw,32px); font-weight:900; }
+.carry-station b { font-size:clamp(18px,1.9vw,28px); }
+.carry-station small { min-height:1.3em; padding:2px 10px; border-radius:999px; background:#eef4ea; font-size:clamp(14px,1.3vw,20px); font-weight:800; line-height:1.3; }
+.carry-station.seen small { background:#2f8a55; color:#fff; }
+.carry-station.moving .carry-bowl.round { animation:carry-tip 1.6s ease-in-out; transform-origin:100% 100%; }
+.stuff.jelly.arriving { animation:carry-plop 1.6s cubic-bezier(.3,1.4,.5,1); }
+.stuff.sponge.arriving { animation:carry-squash 1.6s ease-out; }
+.stuff.honey.arriving { animation:carry-ooze 1.6s ease-out; }
+@keyframes carry-tip { 0%,100% { transform:none; } 30%,75% { transform:rotate(38deg); } }
+@keyframes carry-plop { 0% { transform:translateY(-260%); } 38% { transform:translateY(0) scale(1.16,.8); } 55% { transform:scale(.92,1.1) skewX(5deg); } 72% { transform:scale(1.05,.95) skewX(-4deg); } 88% { transform:skewX(2deg); } 100% { transform:none; } }
+@keyframes carry-squash { 0% { transform:translateY(-260%); } 38% { transform:translateY(0) scale(1.12,.62); } 62% { transform:scale(.96,1.08); } 100% { transform:none; } }
+@keyframes carry-ooze { 0% { transform:scaleY(0); } 25% { transform:scaleY(.12); } 100% { transform:none; } }
+
+/* 2단계: 운반대에 싣기 */
+.carry-deck { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:end; gap:clamp(6px,1.4vw,20px); padding:clamp(8px,1.4vw,18px) clamp(8px,1.4vw,18px) clamp(14px,3vh,34px); }
+.carry-shelf:empty { visibility:hidden; }
+.carry-shelf { display:flex; flex-direction:column; justify-content:center; align-self:center; gap:6px; min-width:clamp(86px,10vw,140px); padding:6px; border:2px dashed #b8c9b6; border-radius:16px; background:#ffffffa8; }
+.carry-item { display:grid; justify-items:center; gap:2px; margin:0; padding:5px 6px; border:2px solid #96b8b5; border-radius:14px; background:#fffffff2; color:#214c50; font-size:clamp(14px,1.2vw,19px); touch-action:none; }
+.carry-item[aria-pressed=true] { border-color:#b7832d; background:#fff4c4; box-shadow:0 0 0 3px #efb94f; }
+.carry-item .carry-bowl { pointer-events:none; }
+.carry-load { position:relative; justify-self:center; width:min(100%,105vh,820px); }
+.carry-tray { display:block; width:100%; aspect-ratio:200/63; pointer-events:none; }
+.carry-on { position:absolute; left:6%; right:6%; bottom:52%; display:flex; align-items:flex-end; gap:3%; }
+.carry-flat { position:relative; display:flex; flex:1; align-items:flex-end; justify-content:space-around; min-width:0; min-height:clamp(64px,12vh,120px); border:3px dashed #c9a85c99; border-bottom:0; border-radius:14px 14px 0 0; }
+.carry-cup { position:relative; width:clamp(70px,10vw,150px); flex:none; }
+.carry-cup>img { display:block; width:100%; aspect-ratio:92/131; pointer-events:none; }
+.carry-cup-inside { position:absolute; left:11%; right:11%; bottom:8%; height:56%; display:flex; align-items:flex-end; justify-content:center; overflow:hidden; border-radius:0 0 12% 12%; }
+.carry-mission .carry-load .carry-item.placed { display:block; width:clamp(64px,10vw,150px); position:relative; min-height:48px; padding:0; border:0; border-radius:10px; background:none!important; box-shadow:none!important; }
+.carry-item.placed .stuff { margin:0 auto; }
+.carry-flat .stuff.jelly,.carry-flat .stuff.sponge { width:74%; }
+.carry-flat .stuff.honey { width:78%; height:auto; aspect-ratio:1.9; border-radius:50% 50% 34% 34%/74% 74% 26% 26%; transition:transform 5s ease-out; }
+.carry-flat .placed .stuff.honey { transform:scale(1.2,.7); }
+.carry-mission .carry-cup-inside .carry-item.placed { display:flex; align-items:flex-end; justify-content:center; width:100%; height:100%; }
+.carry-cup-inside .stuff.jelly,.carry-cup-inside .stuff.sponge { width:80%; margin:0; }
+.carry-cup-inside .stuff.honey { height:62%; }
+.carry-put { position:absolute; left:50%; top:0; z-index:2; min-height:48px; margin:0; padding:6px 14px; transform:translate(-50%,-110%); border:2px solid #d89a2b; border-radius:999px; background:#fff5d5; color:#5b3d06; font-size:clamp(14px,1.2vw,19px); font-weight:800; white-space:nowrap; box-shadow:0 4px 10px #2a403a33; }
+.carry-friend { width:clamp(64px,11vw,160px); pointer-events:none; }
+.carry-hand { position:absolute; left:-4%; bottom:22%; width:clamp(34px,5vw,62px); transform:rotate(62deg); pointer-events:none; }
+.carry-hand.right { left:auto; right:-4%; transform:scaleX(-1) rotate(62deg); }
+.carry-result { position:absolute; left:50%; top:8px; z-index:3; display:flex; align-items:center; gap:8px; max-width:calc(100% - 24px); margin:0; padding:6px 16px 6px 7px; transform:translateX(-50%); border:2px solid #d08a52; border-radius:999px; background:#fff1e3f5; color:#8b421b; font-size:clamp(16px,1.6vw,24px); font-weight:800; line-height:1.25; box-shadow:0 3px 8px #2a403a26; }
+.carry-result b { display:grid; place-items:center; width:1.5em; height:1.5em; flex:none; border-radius:50%; background:#c8662c; color:#fff; }
+.carry-result.pass { border-color:#5c9c6c; background:#eefaeaf5; color:#155f3b; }
+.carry-result.pass b { background:#2f8a55; }
+/* 시험: 운반대를 들고 방울이 쪽으로 간다. 받침 위의 꿀은 퍼져서 흘러내린다. */
+.is-running .carry-load { animation:carry-go 2.5s ease-in-out forwards; }
+.trial-pass .carry-load { transform:translateX(7%); }
+.is-running .carry-flat .placed .stuff.honey { animation:carry-spill 2.4s ease-in forwards; }
+.trial-fail .carry-flat .placed .stuff.honey { transform:scale(2.3,.34) translateY(40%); transition:none; }
+/* 흘러내린 꿀: 받침 앞턱을 넘어 줄줄 흐르고 방울져 떨어진다(꿀이 놓인 자리 바로 아래). */
+.carry-flat .carry-item.placed:has(.honey)::after { content:""; position:absolute; left:-45%; top:86%; width:190%; height:0; background:linear-gradient(#eba82a,#d98a12); clip-path:polygon(0 0,100% 0,100% 40%,93% 78%,86% 46%,74% 50%,66% 100%,57% 52%,43% 48%,34% 88%,25% 50%,12% 46%,6% 70%,0 34%); pointer-events:none; }
+.is-running .carry-flat .carry-item.placed:has(.honey)::after { animation:carry-drool 2.4s ease-in forwards; }
+.trial-fail .carry-flat .carry-item.placed:has(.honey)::after { height:clamp(44px,11vh,96px); }
+@keyframes carry-drool { 0%,35% { height:0; } 100% { height:clamp(44px,11vh,96px); } }
+.trial-fail .needs-fix { animation:carry-nudge .5s 2; }
+@keyframes carry-go { 0% { transform:none; } 15% { transform:translateY(-4%) rotate(-1.2deg); } 55% { transform:translate(5%,-4%) rotate(1.4deg); } 100% { transform:translateX(7%); } }
+@keyframes carry-spill { 0% { transform:scale(1.2,.7); } 100% { transform:scale(2.3,.34) translateY(40%); } }
+@keyframes carry-nudge { 0%,100% { translate:0; } 30% { translate:-5px; } 70% { translate:5px; } }
+.carry-ghost { position:fixed; z-index:1000; pointer-events:none; padding:6px; border:2px solid #d89a2b; border-radius:16px; background:#fffdf4f5; box-shadow:0 12px 26px #24403a55; transform:translate(-50%,-70%) rotate(-4deg) scale(1.08); }
+.carry-mission.no-motion *,.carry-mission.no-motion *::before { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .carry-mission * { animation:none!important; transition:none!important; } }
+@media (max-height:520px) {
+ .carry-mission { gap:4px; padding:2px; }
+ .carry-body { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:minmax(0,1fr); gap:6px; }
+ .carry-actions { flex-direction:column; justify-content:flex-end; }
+ .carry-actions button { min-width:0; width:clamp(120px,17vw,180px); min-height:48px; padding:4px 8px; font-size:15px; }
+ .carry-station { padding:4px; gap:2px; }
+ .carry-pair .carry-bowl { --w:clamp(52px,8.4vw,96px); }
+ .carry-deck { gap:6px; padding:4px 6px 10px; }
+ .carry-shelf { min-width:0; gap:3px; padding:3px; }
+ .carry-item { display:flex; align-items:center; gap:4px; min-height:48px; padding:2px 6px; font-size:14px; }
+ .carry-bowl.mini { --w:44px; }
+ .carry-load { width:min(100%,300px); }
+ .carry-mission .carry-load .carry-item.placed,.carry-cup { width:56px; }
+ .carry-flat { min-height:48px; }
+ .carry-friend { width:64px; }
+ .carry-result { top:3px; padding:3px 12px 3px 4px; font-size:15px; }
+ .carry-put { min-height:44px; font-size:14px; }
+}

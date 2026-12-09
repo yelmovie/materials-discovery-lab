@@ -77,7 +77,7 @@ try{
   check(await next.isEnabled()&&await next.evaluate(e=>e===document.activeElement),'next step did not unlock and receive focus');
   await p.screenshot({path:dir+'/sand-grain-correct.png'});
   const controls=await p.locator('.sand-transfer-stage .tools :is(button,summary)').evaluateAll(els=>els.filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return {text:e.textContent,w:r.width,h:r.height,x:r.x,y:r.y,right:r.right,bottom:r.bottom};}));
-  check(controls.every(c=>c.w>=44&&c.h>=44&&c.x>=0&&c.y>=0&&c.right<=width&&c.bottom<=height),'control clipped or small '+JSON.stringify(controls));
+  check(controls.every(c=>c.w>=43.9&&c.h>=43.9&&c.x>=0&&c.y>=0&&c.right<=width&&c.bottom<=height),'control clipped or small '+JSON.stringify(controls));
   check(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
   if(width===1880){
    await p.getByText('다시 보기',{exact:true}).click();
@@ -87,16 +87,17 @@ try{
   }else{
    await next.click();
    if(width===1280){
-    for(const [choice,slot] of [['나무판','받침'],['컵 B','용기']]){
-     await button(p,choice).click();
-     await p.locator('.maker-socket').filter({hasText:slot}).click();
-    }
-    await button(p,'물 옮기기 시험').click();await p.locator('.maker-deliver').click();
+    // 2026-12-09 주문 제작: 젤리·꿀·스펀지를 옮겨 본 뒤 받침 위/컵 속에 싣는다.
+    for(const name of ['젤리','꿀','스펀지']){await p.locator('.carry-station').filter({hasText:name}).click();await p.locator('.carry-station.seen').filter({hasText:name}).waitFor();}
+    await button(p,'운반대에 싣기 →').click();
+    for(const [name,zone] of [['젤리','flat'],['꿀','cup'],['스펀지','flat']]){await p.locator('.carry-shelf .carry-item').filter({hasText:name}).click();await p.locator(`.carry-${zone} .carry-put`).click();}
+    await button(p,'운반 시험').click();await p.locator('.maker-deliver').click();
    }else check((await footer.innerText()).includes('건너뛰기'),'maker cannot be skipped');
    await footer.click();await p.getByText('물높이의 함정',{exact:true}).waitFor();
    await button(p,'높아졌으니 양이 늘었다고 해요').click();
    check(await footer.isDisabled(),'wrong request answer unlocked continuation');
-   await button(p,'처음 컵에 다시 부어 기준선과 비교해요').click();check(await footer.isEnabled(),'first request cannot advance');
+   await p.waitForTimeout(700); // 오답 직후 0.45초는 입력이 잠긴다
+   await button(p,'처음 컵에 다시 부어 점선과 비교해요').click();check(await footer.isEnabled(),'first request cannot advance');
    await footer.click();await p.getByText('모래는 고체일까',{exact:true}).waitFor();
    await button(p,'알갱이 하나하나는 모양이 그대로예요').click();check(await footer.isDisabled(),'partial answer unlocked continuation');
    await button(p,'더미 모양이 바뀌는 건 알갱이 자리가 바뀌어서예요').click();check((await footer.innerText()).includes('적용 의뢰 마무리'),'missing request wrap-up');

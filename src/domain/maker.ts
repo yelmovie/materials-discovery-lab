@@ -17,15 +17,17 @@ export const makerOrders:MakerOrder[]=[
   ]
  },
  {
-  screen:'S06',title:'물을 쏟지 않는 운반대',npc:'banguli',name:'방울이',
-  request:'물이 든 컵을 쏟지 않고 나한테 옮겨 줄래? 받침과 컵을 골라 운반대를 만들어 줘.',
-  thanks:'고마워! 물을 한 방울도 흘리지 않고 받았어.',
-  trial:'물 옮기기 시험',watch:'운반대를 들고 옮기는 중이야. 받침과 컵 바닥을 잘 봐!',
-  success:'받침은 모양 그대로, 컵의 물도 그대로 도착했어!',
-  note:'나무판 같은 고체는 모양이 그대로라 컵을 받칠 수 있어요. 물 같은 액체는 담는 그릇에 따라 모양이 바뀌어요. 흘리지 않으면 물의 양은 그대로예요.',
+  // 2026-12-09 헷갈리는 물질 셋을 네모 그릇에 옮겨 본 뒤(CarryMission), 컵 하나를 꼭 필요한 것에만 쓴다. ask는 옮겨 본 결과 한 줄.
+  screen:'S06',title:'흘리지 않는 운반대',npc:'banguli',name:'방울이',
+  request:'젤리, 꿀, 스펀지를 옮겨 줘. 컵은 하나뿐이야!',
+  thanks:'고마워! 하나도 흘리지 않고 받았어.',
+  trial:'운반 시험',watch:'운반대를 옮기는 중이야. 흐르는 게 있는지 봐!',
+  success:'셋 다 흘리지 않고 도착했어!',
+  note:'옮겨도 모양이 그대로이면 받침에 그냥 올리고, 그릇 모양대로 바뀌면 컵에 담아요. 젤리는 고체와 액체의 성질을 함께 가진 물질이라 여기서는 ‘옮겨도 모양이 그대로였다’는 관찰만 써요.',
   slots:[
-   {id:'tray',label:'받침',ask:'받침이 모양을 지킬까?',choices:[c('solid','나무판','#bc8d59'),c('liquid','물만 놓기','#75c9ed')],accept:['solid'],observed:'나무판은 고체라 모양이 그대로야.',failure:'물은 액체라 퍼져서 들 수 없어.'},
-   {id:'cup',label:'용기',ask:'컵에서 물이 새지 않을까?',choices:[c('hole','컵 A','#d6e7df'),c('closed','컵 B','#94cdd2')],accept:['closed'],observed:'컵 B는 물이 새지 않았어.',failure:'컵 A는 바닥으로 물이 샜어.'}
+   {id:'jelly',label:'젤리',ask:'말랑하지만 모양 그대로',choices:[c('flat','받침 위','#bc8d59'),c('cup','컵 속','#94cdd2')],accept:['flat'],observed:'젤리는 모양 그대로 도착했어.',failure:'젤리는 컵 없이도 모양이 그대로야. 컵은 하나뿐이야!'},
+   {id:'honey',label:'꿀',ask:'천천히 흘러 그릇 모양대로',choices:[c('flat','받침 위','#bc8d59'),c('cup','컵 속','#94cdd2')],accept:['cup'],observed:'꿀은 컵에 담겨 흐르지 않았어.',failure:'꿀이 받침 위에서 흘러내렸어!'},
+   {id:'sponge',label:'스펀지',ask:'폭신하지만 모양 그대로',choices:[c('flat','받침 위','#bc8d59'),c('cup','컵 속','#94cdd2')],accept:['flat'],observed:'스펀지는 모양 그대로 도착했어.',failure:'스펀지는 컵 없이도 모양이 그대로야. 컵은 하나뿐이야!'}
   ]
  },
  {
@@ -36,8 +38,8 @@ export const makerOrders:MakerOrder[]=[
   success:'공기가 날개에 닿아 날개가 돌아갔어.',
   note:'흰 점은 보이지 않는 공기의 이동을 나타낸 표시예요. 공기 자체의 색은 아니에요.',
   slots:[
-   {id:'tube',label:'연결관',choices:[c('blocked','관 A','#cbb9a7'),c('open','관 B','#94cdd2')],accept:['open'],observed:'흰 점이 관 끝까지 이동했어.',failure:'흰 점이 관 안의 막힌 부분을 지나지 못했어. 다른 관과 비교해 봐.'},
-   {id:'aim',label:'관 끝',choices:[c('away','위쪽','#bec8df'),c('fan','가운데','#f3d074')],accept:['fan'],observed:'관 끝이 날개를 향했어.',failure:'관 끝이 날개와 다른 곳을 향해. 장치에서 위치를 비교해 봐.'}
+   {id:'tube',label:'관',choices:[c('blocked','관 A','#cbb9a7'),c('open','관 B','#94cdd2')],accept:['open'],observed:'흰 점이 관 끝까지 이동했어.',failure:'흰 점이 관 안의 막힌 부분을 지나지 못했어. 다른 관과 비교해 봐.'},
+   {id:'aim',label:'바람 나오는 곳',choices:[c('away','위쪽','#bec8df'),c('fan','날개 쪽','#f3d074')],accept:['fan'],observed:'바람이 날개에 닿았어.',failure:'바람이 날개를 빗나갔어. 바람 나오는 곳을 날개 쪽으로 돌려 봐.'}
   ]
  }
 ];

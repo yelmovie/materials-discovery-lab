@@ -42,7 +42,8 @@ os.environ['PLAYWRIGHT_BROWSERS_PATH'] = str(ROOT/'.tmp/playwright-browsers')
 tempfile.tempdir = str(RUNTIME)
 
 PROFILES = [tuple(map(int, p.strip().lower().split('x'))) for p in os.environ.get('QA_PROFILES', '1280x800,1024x768,768x1024,873x580,740x360,390x844').split(',')]
-SCREENS = os.environ.get('QA_MAKER_SCREENS', 'S02,S04,S06,S08,S10').split(',')
+# 2026-12-09: 고르기 줄을 쓰는 작업대는 S02뿐이다. S06(CarryMission)은 check-s06-sand.mjs, S08(PinwheelRig)은 check-s08-maker.mjs가 본다.
+SCREENS = os.environ.get('QA_MAKER_SCREENS', 'S02').split(',')
 SCAN = next(n.value.value for n in ast.parse((ROOT/'tools/check-fit.py').read_text()).body
             if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='SCAN' for t in n.targets))
 MAKER_SCAN = """() => {
