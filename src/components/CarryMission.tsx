@@ -1,8 +1,9 @@
-// S06 주문 제작(2026-12-09): 헷갈리는 물질 셋(젤리·꿀·스펀지)을 네모 그릇에 옮겨 본 뒤, 하나뿐인 컵을 꼭 필요한 것에 쓴다.
-// 판정·저장은 다른 주문 제작과 같은 makerOrders/evaluateOrder/deliver를 쓴다(부품 값: flat=받침 위, cup=컵 속).
+// S06 주문 제작(2026-12-11): 헷갈리는 물질 셋(젤리·꿀·스펀지)을 한 가지씩 둥근 그릇 → 네모 그릇으로 옮겨 보고,
+// 관찰(모양이 그대로인가) → 판단(고체인가 액체인가)으로 알아낸다. 틀려도 감점 없이 다시 보고 다시 고른다.
+// 맞게 판단한 재료만 기록하므로 저장 값은 늘 정답(solid/liquid)이고, 저장·전달은 다른 주문 제작과 같은 makerDraft/deliver를 쓴다.
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {makerOrders,evaluateOrder} from '../domain/maker';
+import {makerOrders} from '../domain/maker';
 import {canCompleteInvestigation} from '../domain/model';
 import {useGame} from '../state/GameContext';
 import {playSound} from '../services/audio';
@@ -11,90 +12,116 @@ import './maker-mission.css';
 import './carry-mission.css';
 
 type Guide=(text:string,focus?:string)=>void;
+type Stage='move'|'moving'|'observe'|'judge'|'done';
 const order=makerOrders.find(o=>o.screen==='S06')!,ids=order.slots.map(s=>s.id);
-const label=(id:string)=>order.slots.find(s=>s.id===id)!.label;
-const Stuff=({id,cls=''}:{id:string;cls?:string})=><span className={`stuff ${id} ${cls}`} aria-hidden="true"/>;
-const Bowl=({id}:{id:string})=><span className="carry-bowl round mini"><Stuff id={id}/></span>;
+const slot=(id:string)=>order.slots.find(s=>s.id===id)!;
+const josa=(w:string,a:string,b:string)=>w+((w.charCodeAt(w.length-1)-0xac00)%28?a:b);
+const art=(name:string)=>`/assets/generated/carry/${name}.webp`;
+const SHAPES=[['same','모양이 그대로예요'],['changed','그릇 모양대로 바뀌었어요']] as const;
+// 눌러 보기: 말랑하거나 눌리는 것과 「그릇 모양대로 바뀌는 것」은 다르다는 것을 직접 본다. 꿀은 누를 수 없어 없다.
+const PRESS:Record<string,string>={jelly:'눌렀다 놓으니 탱글 하고 원래 모양으로 돌아왔어요.',sponge:'눌렀다 놓으니 원래 모양으로 돌아왔어요.'};
+const ART=['bowl-round','bowl-square','jelly','sponge','honey-round','honey-square','honey-stream'];
+
+/** 유리 그릇 하나. 꿀은 그릇에 담긴 그림을 아래부터 드러내고, 젤리·스펀지는 같은 크기 그대로 그릇 안에 놓는다. */
+function Dish({shape,id,full,cls=''}:{shape:'round'|'square';id:string;full:boolean;cls?:string}){
+ return <span className={`carry-bowl ${shape} ${cls}`} data-zone={shape==='square'?'dish':undefined}>
+  <img className="carry-glass" src={art('bowl-'+shape)} alt="" draggable={false}/>
+  {id==='honey'?<img className={`carry-honey ${full?'in':''}`} src={art('honey-'+shape)} alt="" draggable={false}/>
+   :full&&<><img className={`stuff ${id}`} src={art(id)} alt="" draggable={false}/><img className="carry-glass front" src={art('bowl-'+shape)} alt="" draggable={false}/></>}
+ </span>;
+}
+const Thumb=({id}:{id:string})=><img className="carry-thumb" src={art(id==='honey'?'honey-round':id)} alt="" draggable={false}/>;
 
 export function CarryMission({onGuide}:{onGuide?:Guide}){
  const {save,dispatch}=useGame(),old=save.deliveries?.S06,draft=old?.parts??save.makerDrafts?.S06,still=save.settings.reducedMotion;
- // 실은 기록이 있으면(다시 들어온 경우) 옮겨 보기는 이미 한 것으로 본다.
- const [parts,setParts]=useState<Record<string,string>>(draft??{}),[tested,setTested]=useState<string[]>(draft?ids:[]),[moving,setMoving]=useState<string|null>(null);
- const [step,setStep]=useState<'test'|'load'>(draft?'load':'test'),[phase,setPhase]=useState<'build'|'running'|'result'>(old?'result':'build');
- const [attempts,setAttempts]=useState(old?.attempts??0),[delivered,setDelivered]=useState(!!old);
- const [selected,setSelected]=useState<string|null>(null),[drag,setDrag]=useState<{id:string;x:number;y:number}|null>(null),[detail,setDetail]=useState(false);
- const grabbed=useRef<{id:string;x:number;y:number;moved:boolean}|null>(null),suppressClick=useRef(false),timer=useRef(0);
- useEffect(()=>()=>clearTimeout(timer.current),[]);
- const results=evaluateOrder(order,parts),pass=results.every(r=>r.pass),ready=ids.every(id=>parts[id]),running=phase==='running',busy=running||!!moving;
- const canDeliver=canCompleteInvestigation(save,'S06'),allTested=tested.length===ids.length,nextTest=ids.find(id=>!tested.includes(id));
- const done=phase==='result',spilled=results.find(r=>r.id==='honey'&&!r.pass)??results.find(r=>!r.pass);
+ const [solved,setSolved]=useState<string[]>(()=>ids.filter(id=>draft?.[id]===slot(id).accept[0]));
+ // current가 null이면 셋을 다 알아낸 뒤의 「한눈에 정리」 화면이다.
+ const [current,setCurrent]=useState<string|null>(()=>ids.find(id=>draft?.[id]!==slot(id).accept[0])??null);
+ const [stage,setStage]=useState<Stage>('move'),[wrong,setWrong]=useState<string|null>(null),[misses,setMisses]=useState(0);
+ const [pressed,setPressed]=useState(false),[pressNote,setPressNote]=useState(false),[delivered,setDelivered]=useState(!!old),[detail,setDetail]=useState(false);
+ const [drag,setDrag]=useState<{x:number;y:number}|null>(null);
+ const grabbed=useRef<{x:number;y:number;moved:boolean}|null>(null),suppressClick=useRef(false),timer=useRef(0),pressTimer=useRef(0),resume=useRef<Stage>('observe');
+ useEffect(()=>()=>{clearTimeout(timer.current);clearTimeout(pressTimer.current);},[]);
+ // 옮기는 순간에야 처음 쓰이는 그림(꿀 줄기 등)이 늦게 뜨지 않게 미리 받아 둔다.
+ useEffect(()=>{for(const name of ART)new Image().src=art(name);},[]);
+ const s=current?slot(current):null,busy=stage==='moving',moved=stage!=='move',allDone=solved.length===ids.length;
+ const canDeliver=canCompleteInvestigation(save,'S06'),nextId=ids.find(id=>id!==current&&!solved.includes(id));
 
- function test(id:string){if(busy||step!=='test')return;setMoving(id);playSound('pour');
-  timer.current=window.setTimeout(()=>{setMoving(null);setTested(t=>t.includes(id)?t:[...t,id]);playSound('record');},still?300:1700);}
- function place(id:string,zone:string){if(busy)return;setSelected(null);if(parts[id]===zone)return;
-  // 컵은 하나뿐: 다른 것을 담으면 먼저 담긴 것은 선반으로 돌아간다.
-  const next=Object.fromEntries(Object.entries({...parts,[id]:zone}).filter(([k,v])=>k===id||zone!=='cup'||v!=='cup'));
-  setParts(next);setPhase('build');setDelivered(false);playSound('drop');dispatch({type:'makerDraft',screen:'S06',parts:next});}
- function takeBack(id:string){if(busy||!parts[id])return;const next={...parts};delete next[id];setParts(next);setPhase('build');setDelivered(false);setSelected(null);playSound('select');}
- function run(){if(!ready||busy)return;setSelected(null);setAttempts(n=>n+1);setPhase('running');playSound('experiment');
-  timer.current=window.setTimeout(()=>{setPhase('result');playSound(pass?'success':'retry');},still?450:2600);}
- function deliver(){if(delivered||!canDeliver||!done||!pass)return;dispatch({type:'deliver',screen:'S06',parts,attempts});setDelivered(true);playSound('deliver');}
+ // 꿀은 천천히 흐르는 것이 보이도록 더 오래 옮긴다.
+ function move(){if(!current||busy||stage==='done')return;resume.current=stage==='move'?'observe':stage;setStage('moving');setPressNote(false);playSound('pour');
+  timer.current=window.setTimeout(()=>{setStage(resume.current);playSound('drop');},still?300:current==='honey'?3000:1900);}
+ function press(){if(!current||!PRESS[current]||!moved||busy||pressed)return;setPressed(true);setPressNote(true);playSound('select');pressTimer.current=window.setTimeout(()=>setPressed(false),still?200:1100);}
+ function answer(choice:string){
+  if(!s||busy)return;
+  if(stage==='observe'){if(choice===s.shape){setWrong(null);setStage('judge');playSound('select');}else{setWrong(choice);setMisses(n=>n+1);playSound('retry');}}
+  else if(stage==='judge'){
+   if(!s.accept.includes(choice)){setWrong(choice);setMisses(n=>n+1);playSound('retry');return;}
+   const next=solved.includes(s.id)?solved:[...solved,s.id];
+   setWrong(null);setPressNote(false);setSolved(next);setStage('done');playSound('record');
+   dispatch({type:'makerDraft',screen:'S06',parts:Object.fromEntries(next.map(id=>[id,slot(id).accept[0]]))});
+  }
+ }
+ function next(){setCurrent(nextId??null);setStage('move');setWrong(null);setPressNote(false);playSound(nextId?'select':'success');}
+ function again(){setSolved([]);setCurrent(ids[0]);setStage('move');setWrong(null);setPressNote(false);}
+ function deliver(){if(delivered||!canDeliver||!allDone||current)return;dispatch({type:'deliver',screen:'S06',parts:Object.fromEntries(ids.map(id=>[id,slot(id).accept[0]])),attempts:misses+1});setDelivered(true);playSound('deliver');}
 
- // 손가락·마우스 끌기(터치 공통 pointer). 끌지 않고 누르면 click으로 같은 일을 한다.
- const click=(fn:()=>void)=>(e:React.MouseEvent)=>{e.stopPropagation();if(suppressClick.current){suppressClick.current=false;return;}fn();};
- const dragProps=(id:string)=>({
-  onPointerDown:(e:React.PointerEvent<HTMLElement>)=>{if(busy||e.button!==0)return;suppressClick.current=false;e.currentTarget.setPointerCapture(e.pointerId);grabbed.current={id,x:e.clientX,y:e.clientY,moved:false};},
-  onPointerMove:(e:React.PointerEvent)=>{const g=grabbed.current;if(!g||!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<8)return;g.moved=true;setDrag({id:g.id,x:e.clientX,y:e.clientY});},
+ // 둥근 그릇을 네모 그릇으로 끌어다 놓아도, 그냥 눌러도 옮긴다(터치 공통 pointer).
+ const dragProps={
+  onPointerDown:(e:React.PointerEvent<HTMLElement>)=>{if(stage!=='move'||e.button!==0)return;suppressClick.current=false;e.currentTarget.setPointerCapture(e.pointerId);grabbed.current={x:e.clientX,y:e.clientY,moved:false};},
+  onPointerMove:(e:React.PointerEvent)=>{const g=grabbed.current;if(!g||!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<8)return;g.moved=true;setDrag({x:e.clientX,y:e.clientY});},
   onPointerUp:(e:React.PointerEvent)=>{const g=grabbed.current;grabbed.current=null;if(!g?.moved)return;setDrag(null);suppressClick.current=true;
-   const zone=(document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-zone]') as HTMLElement|null)?.dataset.zone;
-   if(step==='test'){if(zone==='dish')test(g.id);}else if(zone==='flat'||zone==='cup')place(g.id,zone);else if(zone==='shelf')takeBack(g.id);},
-  onPointerCancel:()=>{grabbed.current=null;setDrag(null);}
- });
+   if((document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-zone]') as HTMLElement|null)?.dataset.zone==='dish')move();},
+  onPointerCancel:()=>{grabbed.current=null;setDrag(null);},
+  onClick:()=>{if(suppressClick.current){suppressClick.current=false;return;}if(stage==='move')move();}
+ };
 
- const guide:{text:string;focus?:string}=step==='test'
-  ?(moving?{text:`${label(moving)} 모양이 어떻게 되는지 봐.`}:nextTest?{text:`${label(nextTest)} 그릇을 눌러 네모 그릇에 옮겨 봐.`,focus:label(nextTest)}:{text:'셋 다 옮겨 봤어. 「운반대에 싣기」를 눌러.',focus:'운반대에 싣기'})
-  :running?{text:order.watch}
-  :selected?{text:`${label(selected)} 놓을 자리를 눌러.`}
-  :done&&pass?(delivered?{text:`${order.name}의 부탁을 해결했어! 이 발견을 새 의뢰에도 써 봐.`,focus:'새 의뢰'}:!canDeliver?{text:`${order.success} 탐구 기록을 먼저 완성해 줘.`}:{text:`${order.success} 「${order.name}에게 전달하기」를 눌러.`,focus:`${order.name}에게 전달하기`})
-  :done?{text:'흘러내린 것을 컵에 담아 봐.',focus:'컵'}
-  :ready?{text:`다 실었어. 「${order.trial}」을 눌러 봐.`,focus:order.trial}
-  :{text:'받침 위나 컵 속으로 끌어다 놓아 봐. 컵은 하나뿐이야!',focus:'컵은 하나뿐'};
+ const nextLabel=nextId?`다음: ${slot(nextId).label} →`:'한눈에 정리 →';
+ const guide:{text:string;focus?:string}=!s
+  ?(delivered?{text:`${order.name}의 부탁을 해결했어요! 이 발견을 새 의뢰에도 써 봐요.`,focus:'새 의뢰'}:!canDeliver?{text:'셋 다 알아냈어요. 탐구 기록을 먼저 완성해 주세요.'}:{text:`셋 다 알아냈어요. 「${order.name}에게 전달하기」를 눌러요.`,focus:`${order.name}에게 전달하기`})
+  :stage==='move'?{text:`${s.label} 그릇을 눌러 네모 그릇에 옮겨 봐요.`,focus:s.label}
+  :busy?{text:`${s.label} 모양이 어떻게 되는지 봐요.`}
+  :stage==='observe'?(wrong?{text:'「다시 옮겨 보기」로 한 번 더 봐요.',focus:'다시 옮겨 보기'}:{text:'옮기기 전과 옮긴 뒤의 모양을 비교해 골라요.'})
+  :stage==='judge'?{text:'그릇이 바뀌었을 때 모양이 어떻게 됐는지 떠올려요.'}
+  :{text:`「${josa(nextLabel.replace(' →',''),'」을','」를')} 눌러요.`,focus:nextLabel.replace(' →','')};
  useEffect(()=>{onGuide?.(guide.text,guide.focus);},[guide.text,guide.focus,onGuide]);
 
- const loaded=(id:string)=><button key={id} className={`carry-item placed ${done&&!results.find(r=>r.id===id)!.pass?'needs-fix':''}`} disabled={busy} aria-label={`${label(id)} 빼기`} {...dragProps(id)} onClick={click(()=>takeBack(id))}><Stuff id={id}/></button>;
- const put=(zone:string,name:string)=>selected&&!busy&&<button className="carry-put" data-next-action onClick={click(()=>place(selected,zone))}>{name}에 놓기</button>;
+ const choices=(step:'observe'|'judge',list:readonly (readonly [string,string])[])=><div className="carry-choices">{list.map(([id,text])=><button key={id} className={`carry-choice ${wrong===id?'wrong':''}`} data-answer={id} disabled={busy} aria-pressed={wrong===id} onClick={()=>answer(id)}>{text}</button>)}</div>;
  return <section className={`carry-mission ${still?'no-motion':''}`} aria-label="주문 제작 작업대">
   <header className="maker-order">
    <img src={`/assets/characters/${order.npc}.webp`} alt=""/>
    <div className="maker-order-text"><h2>{order.title}{delivered&&<span className="maker-delivered-mark"> · 전달 ✓</span>}</h2><p className="maker-request">“{delivered?order.thanks:order.request}”</p></div>
-   <button className="maker-condition-button" onClick={()=>setDetail(true)}>시험 조건</button>
+   <button className="maker-condition-button" onClick={()=>setDetail(true)}>고체·액체 기준</button>
   </header>
   <div className="carry-body">
-   {step==='test'?<div className="carry-scene carry-stations" aria-label="둥근 그릇에서 네모 그릇으로 옮겨 보기">{order.slots.map(s=>{const seen=tested.includes(s.id),on=moving===s.id;
-    return <button key={s.id} className={`carry-station ${seen?'seen':''} ${on?'moving':''}`} disabled={busy&&!on} data-next-action={!busy&&nextTest===s.id||undefined} aria-label={`${s.label} 네모 그릇에 옮겨 보기${seen?': '+s.ask:''}`} {...dragProps(s.id)} onClick={click(()=>test(s.id))}>
-     <span className="carry-pair"><span className="carry-bowl round">{!seen&&!on&&<Stuff id={s.id}/>}</span><span className="carry-arrow" aria-hidden="true">→</span><span className="carry-bowl square" data-zone="dish">{(seen||on)&&<Stuff id={s.id} cls={on?'arriving':''}/>}</span></span>
-     <b>{s.label}</b><small>{seen?s.ask:on?'옮기는 중…':'옮겨 보기'}</small>
-    </button>;})}</div>
-   :<div className={`carry-scene carry-deck ${running?'is-running':''} ${done?(pass?'trial-pass':'trial-fail'):''}`}>
-    <div className="carry-shelf" data-zone="shelf" aria-label="실을 것">{ids.filter(id=>!parts[id]).map(id=><button key={id} className="carry-item" aria-pressed={selected===id} disabled={busy} {...dragProps(id)} onClick={click(()=>setSelected(s=>s===id?null:id))}><Bowl id={id}/><b>{label(id)}</b></button>)}</div>
-    <div className="carry-load">
-     <div className="carry-on">
-      <div className="carry-flat" data-zone="flat" onClick={()=>selected&&place(selected,'flat')}>{ids.filter(id=>parts[id]==='flat').map(loaded)}{put('flat','받침 위')}</div>
-      <div className="carry-cup" data-zone="cup" onClick={()=>selected&&place(selected,'cup')}><img src="/assets/generated/lab-glass.webp" alt="" draggable={false}/><span className="carry-cup-inside">{ids.filter(id=>parts[id]==='cup').map(loaded)}</span>{put('cup','컵 속')}</div>
+   <div className={`carry-scene ${s?'':'summing'}`}>
+    <ol className="carry-steps" aria-label="알아볼 재료">{order.slots.map(x=>{const ok=solved.includes(x.id),on=x.id===current;
+     return <li key={x.id} className={ok?'solved':on?'current':''} aria-current={on?'step':undefined}><Thumb id={x.id}/><b>{x.label}</b><small>{ok?x.ask+' ✓':on?'알아보는 중':'기다리는 중'}</small></li>;})}</ol>
+    {s?<div className="carry-lab">
+     <button className={`carry-station ${busy?'moving':moved?'seen':''} ${pressed?'pressed':''}`} data-stuff={s.id} disabled={stage!=='move'} data-next-action={stage==='move'||undefined} aria-label={`${josa(s.label,'을','를')} 네모 그릇에 옮겨 보기`} {...dragProps}>
+      <span className="carry-pair"><Dish shape="round" id={s.id} full={!moved}/><span className="carry-arrow" aria-hidden="true">→</span><Dish shape="square" id={s.id} full={moved} cls={busy?'arriving':''}/>
+       {s.id==='honey'&&busy&&<img className="carry-stream" src={art('honey-stream')} alt=""/>}</span>
+      <b>{s.label}</b><small>{busy?'옮기는 중…':!moved?'옮겨 보기':pressNote&&PRESS[s.id]?PRESS[s.id]:stage==='observe'?'네모 그릇으로 옮겼어요':SHAPES.find(x=>x[0]===s.shape)![1]+' ✓'}</small>
+     </button>
+     <div className="carry-ask" data-step={stage} role="group" aria-live="polite">
+      {stage==='move'||busy?<><h3>{josa(s.label,'은','는')} 고체일까요, 액체일까요?</h3><p>{busy?'모양이 어떻게 되는지 잘 봐요.':`먼저 ${josa(s.label,'을','를')} 둥근 그릇에서 네모 그릇으로 옮겨 봐요.`}</p></>
+      :stage==='observe'?<><h3>옮겼더니 모양이 어떻게 됐나요?</h3>{choices('observe',SHAPES)}{wrong&&<p className="carry-fix" role="status">{s.look}</p>}</>
+      :stage==='judge'?<><p className="carry-evidence"><b aria-hidden="true">✓</b>{SHAPES.find(x=>x[0]===s.shape)![1]}</p><h3>그래서 {josa(s.label,'은','는')}?</h3>{choices('judge',s.choices.map(c=>[c.id,c.label] as const))}{wrong&&<p className="carry-fix" role="status">{s.failure}</p>}</>
+      :<><p className="carry-evidence"><b aria-hidden="true">✓</b>{s.choices.find(c=>s.accept.includes(c.id))!.label}</p><p className="carry-summary" role="status">{s.observed}</p></>}
      </div>
-     <img className="carry-tray" src="/assets/generated/maker/tray.webp" alt="" draggable={false}/>
-     {(running||done&&pass)&&<><img className="carry-hand" src="/assets/generated/cards/gloves.webp" alt=""/><img className="carry-hand right" src="/assets/generated/cards/gloves.webp" alt=""/></>}
     </div>
-    <img className="carry-friend" src="/assets/characters/banguli.webp" alt="" draggable={false}/>
-    {done&&<p className={`carry-result ${pass?'pass':'fix'}`} role="status"><b aria-hidden="true">{pass?'✓':'✗'}</b>{pass?order.success:spilled!.feedback}</p>}
-   </div>}
-   <div className="carry-actions">{step==='test'
-    ?<button className="primary" disabled={!allTested||busy} data-next-action={allTested&&!busy||undefined} onClick={()=>setStep('load')}>{allTested?'운반대에 싣기 →':`옮겨 보기 ${tested.length}/${ids.length}`}</button>
-    :<>{done&&pass?<button className="primary maker-deliver" disabled={delivered||!canDeliver} data-next-action={!delivered&&canDeliver||undefined} onClick={deliver}>{delivered?`${order.name}에게 전달했어 ✓`:!canDeliver?'먼저 탐구 기록을 완성해 줘':`${order.name}에게 전달하기 →`}</button>
-     :<button className="primary" disabled={!ready||busy} data-next-action={ready&&phase==='build'&&!selected||undefined} onClick={run}>{running?'시험 중…':order.trial}</button>}
-     <button className="secondary" disabled={busy} onClick={()=>{setStep('test');setSelected(null);}}>다시 옮겨 보기</button></>}</div>
+    :<div className="carry-final" role="status">
+     <div className="carry-kind solid"><h3>고체</h3><p>담는 그릇이 바뀌어도 모양과 크기가 그대로예요.</p><div>{order.slots.filter(x=>x.accept[0]==='solid').map(x=><span key={x.id}><Thumb id={x.id}/><b>{x.label}</b></span>)}</div></div>
+     <div className="carry-kind liquid"><h3>액체</h3><p>담는 그릇에 따라 모양이 바뀌고 양은 그대로예요.</p><div>{order.slots.filter(x=>x.accept[0]==='liquid').map(x=><span key={x.id}><Thumb id={x.id}/><b>{x.label}</b></span>)}</div></div>
+     <p className="carry-tip">말랑하거나 눌려도 모양이 그대로이면 고체, 천천히 흘러도 그릇 모양대로 바뀌면 액체예요.</p>
+    </div>}
+   </div>
+   <div className="carry-actions">{!s
+    ?<><button className="secondary" onClick={again}>다시 해 보기</button><button className="primary maker-deliver" disabled={delivered||!canDeliver} data-next-action={!delivered&&canDeliver||undefined} onClick={deliver}>{delivered?`${order.name}에게 전달했어 ✓`:!canDeliver?'먼저 탐구 기록을 완성해 줘':`${order.name}에게 전달하기 →`}</button></>
+    :<>{PRESS[s.id]&&moved&&<button className="secondary carry-press" disabled={busy||pressed} onClick={press}>눌러 보기</button>}
+     {(stage==='observe'||stage==='judge')&&<button className="secondary carry-replay" data-next-action={!!wrong&&stage==='observe'||undefined} onClick={move}>다시 옮겨 보기</button>}
+     {stage==='done'?<button className="primary carry-next" data-next-action onClick={next}>{nextLabel}</button>:<button className="primary" disabled>알아낸 재료 {solved.length}/{ids.length}</button>}</>}</div>
   </div>
-  {drag&&createPortal(<div className="carry-ghost" style={{left:drag.x,top:drag.y}} aria-hidden="true"><Bowl id={drag.id}/></div>,document.body)}
-  {detail&&<Modal title="의뢰와 시험 조건" className="maker-detail-dialog" onClose={()=>setDetail(false)}><h2>의뢰와 시험 조건</h2><p>{order.request}</p><p>{order.note}</p><button className="primary full" onClick={()=>setDetail(false)}>작업대로 돌아가기</button></Modal>}
+  {drag&&s&&createPortal(<div className="carry-ghost" style={{left:drag.x,top:drag.y}} aria-hidden="true"><Thumb id={s.id}/></div>,document.body)}
+  {detail&&<Modal title="고체와 액체를 가르는 기준" className="maker-detail-dialog" onClose={()=>setDetail(false)}><h2>고체와 액체를 가르는 기준</h2><p>{order.request}</p><p>{order.note}</p><button className="primary full" onClick={()=>setDetail(false)}>작업대로 돌아가기</button></Modal>}
  </section>;
 }

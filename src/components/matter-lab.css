@@ -267,6 +267,16 @@
 @keyframes vent-bubble { from { transform:translateY(60%); opacity:0; } 25% { opacity:1; } to { transform:translateY(-36px); opacity:1; } }
 /* 물이 차오르는 것을 눈으로 따라갈 수 있게 천천히 */
 .live-activity .matter-lab .air-cup.vented .cup-water { transition-duration:calc(1.4s / var(--experiment-rate,1)); }
+/* S08 컵 살짝 기울이기: 입구 쪽을 축으로 기울였다가 다시 세운다. 올라간 오른쪽 가장자리로 공기가 기포로 빠져나가고, 그만큼 물이 들어온다. 끝에는 곧게 선 컵이라 곧게 넣은 컵과 같은 자세로 비교한다. */
+.matter-lab .air-cup { transform-origin:50% 100%; }
+.matter-lab .air-cup.vented { animation:cup-tilt calc(2.2s / var(--experiment-rate,1)) ease-in-out both; }
+@keyframes cup-tilt { 0% { transform:translateX(-50%) rotate(0); } 25%,70% { transform:translateX(-50%) rotate(-16deg); } 100% { transform:translateX(-50%) rotate(0); } }
+.matter-lab .air-cup.vented .cup-water { transition-delay:calc(.45s / var(--experiment-rate,1)); }
+.matter-lab .air-cup.vented .air-bubbles { top:auto; bottom:0; left:auto; right:-16%; width:22%; height:100%; overflow:visible; z-index:4; }
+.matter-lab .air-cup.vented .air-bubbles i { left:0; width:clamp(16px,3.2cqw,26px); height:clamp(16px,3.2cqw,26px); border:2.5px solid #2f86a8; background:radial-gradient(circle at 35% 30%,#fff 0 30%,#d9f5ff 60%,#a8dcef); animation:rim-bubble calc(.7s / var(--experiment-rate,1)) ease-out calc(.5s / var(--experiment-rate,1)) 3 both; }
+.matter-lab .air-cup.vented .air-bubbles i:nth-child(2) { left:45%; width:clamp(12px,2.4cqw,19px); height:clamp(12px,2.4cqw,19px); animation-delay:calc(.75s / var(--experiment-rate,1)); }
+.matter-lab .air-cup.vented .air-bubbles i:nth-child(3) { left:15%; animation-delay:calc(.95s / var(--experiment-rate,1)); }
+@keyframes rim-bubble { from { bottom:0; opacity:0; } 15% { opacity:1; } to { bottom:100%; opacity:0; } }
 .matter-lab .air-flow {
   position:absolute;
   z-index:4;
@@ -293,7 +303,7 @@
   .matter-lab .tissue { height:20px; }
   .matter-lab .air-space { font-size:12px; }
   .matter-lab .vent-switch { font-size:13px; }
-  /* 납작한 화면: 오른쪽은 구멍 단추 자리라 「물 표면」을 왼쪽 벽으로 */
+  /* 납작한 화면: 오른쪽은 기울이기 단추 자리라 「물 표면」을 왼쪽 벽으로 */
   .matter-lab .water-line { right:auto; left:calc(8% + 2px); }
 }
 @container matter (max-height:170px) {
@@ -309,6 +319,8 @@
 }
 html[data-reduced=true] .matter-lab .wood-block,html[data-reduced=true] .matter-lab .air-cup,html[data-reduced=true] .matter-lab .cup-water { transition:none; }
 html[data-reduced=true] .matter-lab .air-bubbles i { animation:none; }
+html[data-reduced=true] .matter-lab .air-cup.vented { animation:none; }
+@media (prefers-reduced-motion:reduce) { .matter-lab .air-cup.vented { animation:none; } }
 
 /* 2026-11-21 나무토막이 유리 「안」에 있게: 유리 바닥 두께만큼 올려 안쪽 바닥에 놓고, 유리 앞면(엷은 푸른 빛·세로 반사)과 바닥 앞 테두리를 토막 위에 겹친다. */
 .matter-lab .solid-scene { --glass-floor: clamp(6px, 2.2cqh, 14px); }

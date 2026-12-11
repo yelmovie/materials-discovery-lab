@@ -17,7 +17,7 @@ const amounts=p=>p.locator('[data-sand-amount]').evaluateAll(els=>els.map(e=>Num
 const sceneBox=p=>p.locator('.sand-scene').boundingBox();
 const destinations=['넓은 용기에 붓기','길쭉한 용기에 붓기','처음 컵에 붓기'];
 const report={status:'running',realTablet:false,browser:'isolated system Chrome',fixture:'S01-S05 progress prepared; all S06 water/sand decisions use visible UI',runs:[],errors:[]};
-const browser=await chromium.launch({channel:'chrome',headless:true});let active;
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio']});let active;
 try{
  for(const [width,height]of[[1280,800],[1024,768],[1880,788]]){
   const dir=OUT+'/'+width+'x'+height;mkdirSync(dir,{recursive:true});const run={viewport:width+'x'+height,checks:[],pageErrors:[]};report.runs.push(run);
@@ -26,7 +26,7 @@ try{
   const p=await ctx.newPage();active=p;p.on('pageerror',e=>run.pageErrors.push(e.message));await p.goto(BASE+'/#S06');
   await p.locator('.prediction-inline .choice').filter({hasText:'모양은 달라지고 양은 같을'}).click();
   check(await p.locator('.sand-entry').count()===0,'sand offered before water comparison');
-  for(const step of[1,2,3]){await button(p,'끝까지 붓기').click();await p.waitForFunction(({KEY,step})=>JSON.parse(localStorage.getItem(KEY)).checkpoints.liquidStep===step,{KEY,step});}
+  await button(p,'물 붓기').click();await p.waitForFunction(KEY=>JSON.parse(localStorage.getItem(KEY)).checkpoints.liquidStep===3,KEY,{timeout:30000});
   const balance=await p.locator('.water-balance').innerText();
   check(balance.includes('흘리거나 더하지 않아요')&&!balance.includes('%'),'decision displays water quantities before an answer');
   await p.locator('.stage-conclusion-options .choice').filter({hasText:'물의 양도 달라져'}).click();
@@ -87,11 +87,9 @@ try{
   }else{
    await next.click();
    if(width===1280){
-    // 2026-12-09 주문 제작: 젤리·꿀·스펀지를 옮겨 본 뒤 받침 위/컵 속에 싣는다.
-    for(const name of ['젤리','꿀','스펀지']){await p.locator('.carry-station').filter({hasText:name}).click();await p.locator('.carry-station.seen').filter({hasText:name}).waitFor();}
-    await button(p,'운반대에 싣기 →').click();
-    for(const [name,zone] of [['젤리','flat'],['꿀','cup'],['스펀지','flat']]){await p.locator('.carry-shelf .carry-item').filter({hasText:name}).click();await p.locator(`.carry-${zone} .carry-put`).click();}
-    await button(p,'운반 시험').click();await p.locator('.maker-deliver').click();
+    // 2026-12-11 주문 제작: 젤리·꿀·스펀지를 한 가지씩 옮겨 보고 모양 → 고체·액체를 고른다(자세한 검사는 check-s06-carry.mjs).
+    for(const [shape,kind] of [['same','solid'],['changed','liquid'],['same','solid']]){await p.locator('.carry-station').click();await p.locator('.carry-station.seen').waitFor({timeout:8000});await p.locator(`.carry-choice[data-answer="${shape}"]`).click();await p.locator(`.carry-choice[data-answer="${kind}"]`).click();await p.locator('.carry-next').click();}
+    await p.locator('.maker-deliver').click();
    }else check((await footer.innerText()).includes('건너뛰기'),'maker cannot be skipped');
    await footer.click();await p.getByText('물높이의 함정',{exact:true}).waitFor();
    await button(p,'높아졌으니 양이 늘었다고 해요').click();

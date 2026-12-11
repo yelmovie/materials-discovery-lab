@@ -19,8 +19,8 @@ export function decodeSave(raw:string):Save {
  const s=parsed as unknown as Save;const fresh=freshSave();
  // 2026-11-21: 관찰 문장을 다듬기 전 기록은 같은 관찰의 새 문장으로 읽는다(진행은 그대로).
  if(Array.isArray(parsed.observations))for(const o of parsed.observations as {result?:unknown}[])if(o&&typeof o.result==='string'&&LEGACY_RESULTS[o.result])o.result=LEGACY_RESULTS[o.result];
- // 2026-12-09: S06 운반대가 젤리·꿀·스펀지로 바뀌기 전의 전달 기록은 새 기록으로 읽는다(진행은 그대로).
- {const d6=object(parsed.deliveries)&&parsed.deliveries.S06;if(object(d6)&&object(d6.parts)&&d6.parts.tray==='solid'&&d6.parts.cup==='closed')d6.parts={jelly:'flat',honey:'cup',sponge:'flat'};}
+ // S06 주문이 바뀌기 전의 전달 기록(2026-12-09 받침·컵, 2026-12-11 받침 위·컵 속)은 지금 기록으로 읽는다(진행은 그대로).
+ {const d6=object(parsed.deliveries)&&parsed.deliveries.S06,p6=object(d6)&&object(d6.parts)?d6.parts:null;if(object(d6)&&p6&&(p6.tray==='solid'&&p6.cup==='closed'||p6.jelly==='flat'&&p6.honey==='cup'&&p6.sponge==='flat'))d6.parts={jelly:'solid',honey:'liquid',sponge:'solid'};}
  // Older MVP saves retain earned progress. New transfer tasks start unfilled.
  s.deliveries=Object.fromEntries(Object.entries(object(s.deliveries)?s.deliveries:{}).filter(([k,v])=>object(v)&&object(v.parts)&&Object.values(v.parts).every(x=>typeof x==='string')&&validDelivery(k,v.parts as Record<string,string>)&&Number.isInteger(v.attempts)&&Number(v.attempts)>0));
  // Placed but undelivered maker parts (B14). Older saves have none; unknown screens, slots or parts are dropped.

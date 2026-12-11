@@ -1,5 +1,5 @@
 export interface MakerChoice {id:string;label:string;color:string}
-export interface MakerSlot {id:string;label:string;ask?:string;choices:MakerChoice[];accept:string[];observed:string;failure:string}
+export interface MakerSlot {id:string;label:string;ask?:string;shape?:'same'|'changed';look?:string;choices:MakerChoice[];accept:string[];observed:string;failure:string}
 export interface MakerOrder {screen:string;title:string;npc:string;name:string;request:string;thanks:string;trial:string;watch:string;success:string;note:string;slots:MakerSlot[]}
 const c=(id:string,label:string,color:string):MakerChoice=>({id,label,color});
 
@@ -17,17 +17,18 @@ export const makerOrders:MakerOrder[]=[
   ]
  },
  {
-  // 2026-12-09 헷갈리는 물질 셋을 네모 그릇에 옮겨 본 뒤(CarryMission), 컵 하나를 꼭 필요한 것에만 쓴다. ask는 옮겨 본 결과 한 줄.
-  screen:'S06',title:'흘리지 않는 운반대',npc:'banguli',name:'방울이',
-  request:'젤리, 꿀, 스펀지를 옮겨 줘. 컵은 하나뿐이야!',
-  thanks:'고마워! 하나도 흘리지 않고 받았어.',
-  trial:'운반 시험',watch:'운반대를 옮기는 중이야. 흐르는 게 있는지 봐!',
-  success:'셋 다 흘리지 않고 도착했어!',
-  note:'옮겨도 모양이 그대로이면 받침에 그냥 올리고, 그릇 모양대로 바뀌면 컵에 담아요. 젤리는 고체와 액체의 성질을 함께 가진 물질이라 여기서는 ‘옮겨도 모양이 그대로였다’는 관찰만 써요.',
+  // 2026-12-11 헷갈리는 물질 셋(젤리·꿀·스펀지)을 한 가지씩 옮겨 보고, 관찰(shape) → 판단(고체·액체)으로 알아낸다(CarryMission).
+  // ask는 끝낸 재료의 한 줄 요약, look은 관찰을 다시 보게 하는 말, observed는 정리 문장, failure는 판단이 어긋났을 때 근거를 짚는 말.
+  screen:'S06',title:'고체일까, 액체일까?',npc:'banguli',name:'방울이',
+  request:'운반대에 실을 젤리, 꿀, 스펀지야. 고체인지 액체인지 알려 줘!',
+  thanks:'고마워! 이제 헷갈리지 않아. 액체인 꿀만 컵에 담을게.',
+  trial:'옮겨 보기',watch:'그릇을 옮겼을 때 모양이 어떻게 되는지 봐요.',
+  success:'고체는 젤리와 스펀지, 액체는 꿀이에요.',
+  note:'고체는 담는 그릇이 바뀌어도 모양과 크기가 그대로예요. 액체는 담는 그릇에 따라 모양이 바뀌고 양은 그대로예요. 말랑하거나 천천히 흘러도 이 기준으로 살펴봐요.',
   slots:[
-   {id:'jelly',label:'젤리',ask:'말랑하지만 모양 그대로',choices:[c('flat','받침 위','#bc8d59'),c('cup','컵 속','#94cdd2')],accept:['flat'],observed:'젤리는 모양 그대로 도착했어.',failure:'젤리는 컵 없이도 모양이 그대로야. 컵은 하나뿐이야!'},
-   {id:'honey',label:'꿀',ask:'천천히 흘러 그릇 모양대로',choices:[c('flat','받침 위','#bc8d59'),c('cup','컵 속','#94cdd2')],accept:['cup'],observed:'꿀은 컵에 담겨 흐르지 않았어.',failure:'꿀이 받침 위에서 흘러내렸어!'},
-   {id:'sponge',label:'스펀지',ask:'폭신하지만 모양 그대로',choices:[c('flat','받침 위','#bc8d59'),c('cup','컵 속','#94cdd2')],accept:['flat'],observed:'스펀지는 모양 그대로 도착했어.',failure:'스펀지는 컵 없이도 모양이 그대로야. 컵은 하나뿐이야!'}
+   {id:'jelly',label:'젤리',ask:'모양 그대로 · 고체',shape:'same',look:'다시 봐요. 둥근 그릇에서도 네모 그릇에서도 젤리 모양은 같았어요.',choices:[c('solid','고체','#bc8d59'),c('liquid','액체','#94cdd2')],accept:['solid'],observed:'젤리는 말랑하지만 그릇이 바뀌어도 모양이 그대로예요. 그래서 고체예요.',failure:'말랑하다고 액체는 아니에요. 그릇이 바뀌어도 젤리 모양은 그대로였어요.'},
+   {id:'honey',label:'꿀',ask:'그릇 모양대로 · 액체',shape:'changed',look:'다시 봐요. 꿀은 천천히 흘러서 네모 그릇 모양대로 퍼졌어요.',choices:[c('solid','고체','#bc8d59'),c('liquid','액체','#94cdd2')],accept:['liquid'],observed:'꿀은 끈적해서 천천히 흐르지만 그릇 모양대로 바뀌어요. 그래서 액체예요.',failure:'천천히 흐른다고 고체는 아니에요. 꿀은 네모 그릇 모양대로 바뀌었어요.'},
+   {id:'sponge',label:'스펀지',ask:'모양 그대로 · 고체',shape:'same',look:'다시 봐요. 둥근 그릇에서도 네모 그릇에서도 스펀지 모양은 같았어요.',choices:[c('solid','고체','#bc8d59'),c('liquid','액체','#94cdd2')],accept:['solid'],observed:'스펀지는 누르면 눌리지만 놓으면 돌아오고, 그릇이 바뀌어도 모양이 그대로예요. 그래서 고체예요.',failure:'눌린다고 액체는 아니에요. 그릇이 바뀌어도 스펀지 모양은 그대로였어요.'}
   ]
  },
  {

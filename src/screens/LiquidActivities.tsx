@@ -20,35 +20,44 @@ export function Liquid({prediction,onNext}:{prediction:ReactNode;onNext?:()=>voi
 }
 function Water({prediction,onSand}:{prediction:ReactNode;onSand:()=>void}){
  const {save,dispatch}=useGame(),step=save.checkpoints.liquidStep;
- const [volumes,setVolumes]=useState(()=>settled(step)),[pouring,setPouring]=useState(false),[held,setHeld]=useState(false);
+ const [volumes,setVolumes]=useState(()=>settled(step)),[pouring,setPouring]=useState(false),[auto,setAuto]=useState(false);
  const correct=save.predictions.liquidConclusion==='same',wrong=save.predictions.liquidConclusion==='change';
  const sandStep=save.checkpoints.sandStep??0;
  const sandEntry=save.checkpoints.sand||sandStep===3?'모래알 관찰로 돌아가기':sandStep>0?'모래 붓기 이어서 보기':'모래 붓기 시작';
- useActivityGuide(!save.predictions.S06?'먼저 예상을 골라요.':step<3?'물줄기와 받는 용기를 봐요.':wrong?'처음 컵에 돌아온 물을 점선과 다시 비교해요.':!correct?'처음 컵의 점선과 물높이를 보고 골라요.':'이제 모래가 어떻게 쌓이는지 봐요.',!save.predictions.S06?'예상':step<3?'끝까지 붓기':!correct?'점선':sandEntry);
+ useActivityGuide(!save.predictions.S06?'먼저 예상을 골라요.':step<3?'물줄기와 받는 용기를 봐요.':wrong?'처음 컵에 돌아온 물을 점선과 다시 비교해요.':!correct?'처음 컵의 점선과 물높이를 보고 골라요.':'이제 모래가 어떻게 쌓이는지 봐요.',!save.predictions.S06?'예상':step<3?'물 붓기':!correct?'점선':sandEntry);
  useEffect(()=>{setVolumes(settled(step));setPouring(false);},[step]);
  useEffect(()=>{if(step<3&&volumes[sequence[step][1]]===1000){setPouring(false);dispatch({type:'liquid',step:step+1});}},[volumes,step]);
+ // 「물 붓기」 한 번으로 세 용기를 차례로 옮긴다. 받은 용기의 물높이를 견줘 볼 틈을 두고 다음으로 넘어간다.
+ const start=()=>{setAuto(true);setPouring(true);playSound('pour');};
+ useEffect(()=>{
+  if(!auto||pouring)return;
+  if(step>=3){setAuto(false);return;}
+  const timer=setTimeout(start,save.settings.reducedMotion?500:1400);return()=>clearTimeout(timer);
+ },[auto,pouring,step]);
+ useEffect(()=>{
+  const stop=()=>{setPouring(false);setAuto(false);};window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);
+  return()=>{window.removeEventListener('blur',stop);document.removeEventListener('visibilitychange',stop);};
+ },[]);
  useEffect(()=>{
   if(!pouring||step>=3)return;
   // 컵이 받는 용기 위로 들려 기울 때까지(약 0.3초) 기다렸다가 물이 줄기 시작한다.
   let wait=save.settings.reducedMotion?0:7;
   const timer=setInterval(()=>{if(wait-->0)return;const [from,to]=sequence[step];setVolumes(v=>transfer(v,from,to,34));},50);
-  const stop=()=>setPouring(false);window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);
-  return()=>{clearInterval(timer);window.removeEventListener('blur',stop);document.removeEventListener('visibilitychange',stop);};
+  return()=>clearInterval(timer);
  },[pouring,step]);
  useExperimentPlayback({label:'세 용기 순서대로 물 붓기',enabled:!!save.predictions.S06&&step<3,run:async flow=>{
-  setPouring(false);setHeld(false);let current=[...volumes];
+  setPouring(false);setAuto(false);let current=[...volumes];
   for(let stage=step;stage<3;stage++){const [from,to]=sequence[stage];while(current[from]>0){if(flow.isStopped())return;current=transfer(current,from,to,100);setVolumes([...current]);await flow.wait(save.settings.reducedMotion?45:90);}await flow.wait(180);}
  }});
- return <div className="activity-grid liquid-stage"><div className="workspace"><ExperimentCanvas kind="liquid" volumes={volumes} reduced={save.settings.reducedMotion} pour={save.predictions.S06&&step<3?sequence[step]:undefined} moving={pouring} onHold={down=>{setHeld(down);setPouring(down);if(down)playSound('pour');}}/>
+ return <div className="activity-grid liquid-stage"><div className="workspace"><ExperimentCanvas kind="liquid" volumes={volumes} reduced={save.settings.reducedMotion} pour={save.predictions.S06&&step<3?sequence[step]:undefined} moving={pouring} onHold={pouring||auto?undefined:down=>{if(down)start();}}/>
  {save.predictions.S06&&<div className="water-balance" aria-live="off">
   <strong>{correct?'흘리지 않아서 처음과 같은 양이에요':'흘리거나 더하지 않아요'}</strong>
  </div>}
- </div><div className="tools">{prediction}{!save.predictions.S06?null:step<3||held?<Panel title={step<3?`${step+1}/3 ${pourActions[step]}`:'옮기기 완료! 손을 떼고 비교해'}>
- <div className="stage-action-pair"><button className="secondary full" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);setHeld(true);setPouring(true);playSound('pour');}} onPointerUp={()=>{setPouring(false);setHeld(false);}} onPointerCancel={()=>{setPouring(false);setHeld(false);}} onLostPointerCapture={()=>{setPouring(false);setHeld(false);}} onKeyDown={e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();setHeld(true);setPouring(true);}}} onKeyUp={()=>{setPouring(false);setHeld(false);}} onBlur={()=>{setPouring(false);setHeld(false);}}>누르는 동안 붓기</button>
- <button className="primary full" data-next-action={!pouring||undefined} disabled={pouring} onClick={()=>{setPouring(true);playSound('pour');}}>끝까지 붓기</button></div></Panel>:<Panel title="처음 컵에 돌아온 물의 양은?">
+ </div><div className="tools">{prediction}{!save.predictions.S06?null:step<3?<Panel title={`${step+1}/3 ${pourActions[step]}`}>
+ <button className="primary full" data-next-action={!(pouring||auto)||undefined} disabled={pouring||auto} onClick={start}>{pouring||auto?'붓는 중…':'물 붓기'}</button></Panel>:<Panel title="처음 컵에 돌아온 물의 양은?">
  <div className="stage-conclusion-options" data-next-action={!correct||undefined}><Choice ariaLabel="용기에 따라 모양은 바뀌지만, 돌아온 물의 양은 같아." selected={correct} onClick={()=>dispatch({type:'prediction',key:'liquidConclusion',value:'same'})}>물의 양은 같아</Choice><Choice selected={wrong} wrong onClick={()=>dispatch({type:'prediction',key:'liquidConclusion',value:'change'})}>물의 양도 달라져</Choice></div>
  {correct&&<button className="primary full sand-entry" data-next-action="true" onClick={onSand}>{sandEntry} <span aria-hidden="true">→</span></button>}
- <button className="secondary full" onClick={()=>{setHeld(false);dispatch({type:'repeatLiquid'});}}>물 다시 옮겨 보기</button>
+ <button className="secondary full" onClick={()=>dispatch({type:'repeatLiquid'})}>물 다시 옮겨 보기</button>
  </Panel>}</div></div>;
 }
 function SandTransfer({startPour,onNext,onWater}:{startPour:boolean;onNext?:()=>void;onWater:()=>void}){

@@ -86,7 +86,7 @@ export default function SampleRunStage({onGuide,onClassic}:Props){
   :nearStation&&nearStation.action==='stomp'&&!isRecorded(save,nearStation)?['「점프」로 발판에 뛰어올라 밟아요.','점프']
   :nearStation&&run.canAct&&!isRecorded(save,nearStation)?[nearStation.action==='pull'?'「당기기」를 꾹 누르고 있어요.':`「${nearZone!.actionLabel}」 버튼으로 시험해요.`,nearZone!.actionLabel]
   :allDone?['네 가지 시험을 모두 비교했어요!']
-  :next?[`${runZones[next.zone].name} 구역의 ${shortNames[next.sampleId]} 시료로 걸어가요.`,shortNames[next.sampleId]]:[''];
+  :next?[`${runZones[next.zone].name} 구역의 ${shortNames[next.sampleId]} 재료로 걸어가요.`,shortNames[next.sampleId]]:[''];
  useEffect(()=>{onGuide(guide[0],guide[1]);},[guide[0],guide[1]]);
 
  // Nothing to press yet: the sample to walk to is the one thing that glows.

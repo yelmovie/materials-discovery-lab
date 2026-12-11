@@ -8,6 +8,13 @@ for(const order of makerOrders){
 }
 test('old student saves keep progress with empty delivery archive',()=>{const s=freshSave();const old=JSON.parse(JSON.stringify(s));delete old.deliveries;expect(decodeSave(JSON.stringify(old)).deliveries).toEqual({});});
 test('invalid delivery records are discarded without losing student data',()=>{const s=freshSave();s.name='연구원';s.deliveries={S02:{parts:{roof:'wrong'},attempts:1}};expect(decodeSave(JSON.stringify(s)).name).toBe('연구원');expect(decodeSave(JSON.stringify(s)).deliveries).toEqual({});});
-test('a delivery saved before the S06 order changed is still a finished delivery',()=>{const s=freshSave();s.deliveries={S06:{parts:{tray:'solid',cup:'closed'},attempts:2}};expect(decodeSave(JSON.stringify(s)).deliveries.S06).toEqual({parts:{jelly:'flat',honey:'cup',sponge:'flat'},attempts:2});});
+// 2026-12-11 S06은 「고체일까, 액체일까」 판단으로 바뀌었다. 앞선 두 번의 전달 기록(받침·컵 / 받침 위·컵 속)도 끝낸 것으로 읽는다.
+for(const parts of [{tray:'solid',cup:'closed'},{jelly:'flat',honey:'cup',sponge:'flat'}] as Record<string,string>[])
+ test('a delivery saved before the S06 order changed is still a finished delivery: '+Object.keys(parts)[0],()=>{const s=freshSave();s.deliveries={S06:{parts,attempts:2}};expect(decodeSave(JSON.stringify(s)).deliveries.S06).toEqual({parts:{jelly:'solid',honey:'liquid',sponge:'solid'},attempts:2});});
+test('S06 judges solid or liquid from what the move showed',()=>{const o=makerOrders.find(o=>o.screen==='S06')!;
+ expect(o.slots.map(s=>[s.id,s.choices.map(c=>c.id),s.accept,s.shape])).toEqual([['jelly',['solid','liquid'],['solid'],'same'],['honey',['solid','liquid'],['liquid'],'changed'],['sponge',['solid','liquid'],['solid'],'same']]);
+ // 모양이 그대로이면 고체, 그릇 모양대로 바뀌면 액체: 관찰과 판단이 어긋나지 않는다.
+ for(const s of o.slots)expect(s.accept).toEqual([s.shape==='same'?'solid':'liquid']);
+ for(const text of o.slots.flatMap(s=>[s.ask,s.observed,s.failure,s.look]))expect(text).toBeTruthy();});
 // 2026-12-09 S08은 그림 속 물건을 직접 만지게 바뀌었다. 저장에 쓰는 자리·부품 id는 그대로여야 한다.
 test('S08 keeps the saved slot and part ids',()=>{const o=makerOrders.find(o=>o.screen==='S08')!;expect(o.slots.map(s=>[s.id,s.choices.map(c=>c.id),s.accept])).toEqual([['tube',['blocked','open'],['open']],['aim',['away','fan'],['fan']]]);});

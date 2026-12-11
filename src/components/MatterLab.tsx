@@ -25,13 +25,13 @@ export function AirLab({down,vent,show,enabled,onLower,onVent,hold='먼저 마�
  const [depth,setDepth]=useState<number|null>(null),start=useRef<{y:number;top:number}|null>(null);
  const top=depth??(down||onVent?CUP_DOWN:0);
  return <div className={`matter-lab air-lab ${show?'air-highlight':''}`}>
-  <p className="lab-instruction">{onVent?vent?'물과 휴지가 어떻게 달라졌나요?':'구멍을 열어 봐요.':down?'휴지가 젖었나요?':enabled?'컵을 끌거나 눌러 물속에 넣어요.':hold}</p>
+  <p className="lab-instruction">{onVent?vent?'물과 휴지가 어떻게 달라졌나요?':'컵을 살짝 기울여 봐요.':down?'휴지가 젖었나요?':enabled?'컵을 끌거나 눌러 물속에 넣어요.':hold}</p>
   <div className="matter-scene air-scene">
   <div className="water-tank"><div className="tank-water"/><span className="water-line">물 표면</span></div>
   <div className={`air-cup ${down?'submerged':''} ${vent?'vented':''} ${show?'show-air':''}`} style={{top:`min(${top}%, max(0px, calc(100% - 48px)))`}}>
    <img className="air-cup-art" src={`${import.meta.env.BASE_URL}assets/generated/lab-glass.webp`} alt="" draggable={false}/><button className="cup-drag-handle" aria-label="컵을 아래로 끌어 물속에 넣기" disabled={!enabled||!!onVent} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);start.current={y:e.clientY,top};}} onPointerMove={e=>{if(start.current){const h=e.currentTarget.closest('.air-scene')!.getBoundingClientRect().height;setDepth(Math.max(0,Math.min(CUP_DOWN,start.current.top+(e.clientY-start.current.y)/h*100)));}}} onPointerUp={()=>{if(!start.current)return;start.current=null;if((depth??top)>3){onLower();playSound('air');}setDepth(null);}} onPointerCancel={()=>{start.current=null;setDepth(null);}} onLostPointerCapture={()=>{start.current=null;setDepth(null);}} onClick={()=>{if(enabled&&!onVent&&!down)onLower();}}><span className="tissue"><img className="tissue-art" src={`${import.meta.env.BASE_URL}assets/generated/dry-tissue.webp`} alt="" draggable={false}/><span className="sr-only">{vent?'젖은 휴지':'마른 휴지'}</span></span></button>
    <div className="cup-water"/>{show&&!vent&&<span className="air-space"><i aria-hidden="true"/>공기 공간</span>}
-   {onVent?<button className={`vent-switch ${vent?'open':''}`} aria-label="컵 위 구멍 열기" aria-pressed={vent} onClick={()=>{onVent();playSound('air');}}>{vent?'열림 ✓':'구멍 열기'}</button>:null}{!vent&&<span className="vent-plug"/>}
+   {onVent?<button className={`vent-switch ${vent?'open':''}`} aria-label="그림 속 컵 살짝 기울이기" aria-pressed={vent} onClick={()=>{onVent();playSound('air');}}>{vent?'기울임 ✓':'살짝 기울이기'}</button>:null}
    {vent&&<div className="air-bubbles" aria-hidden="true"><i/><i/><i/></div>}
   </div>
   {vent&&<div className="air-flow" aria-hidden="true"><span>공기 ↑</span><span>물 ↑</span></div>}

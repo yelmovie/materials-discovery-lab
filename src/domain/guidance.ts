@@ -25,10 +25,10 @@ export function guidance(s:Save,id:Screen):[string,string,string]{
     if(c.sandStep===3)return ['모래가 처음 컵에 돌아오면 모래알이 확대돼요.','더미에서 알갱이 하나를 골라 살펴봐요.','옮기기 전후에 알갱이 하나의 모양이 달라졌는지 확인해요.'];
     return [c.sandStep?'「계속 붓기」를 누르면 남은 용기로 옮겨요.':'「모래 붓기 시작」을 누르면 세 용기로 차례로 옮겨요.','모래가 떨어져 쌓일 때 더미의 모양을 살펴봐요.','모래를 처음 컵으로 돌려보낸 다음 알갱이를 확대해 봐요.'];
    }
-   return [!s.predictions.S06?'먼저 물의 모양과 양을 예상해요.':c.liquidStep<3?'「끝까지 붓기」를 눌러 물을 옮겨요.':'처음 컵에 돌아온 물을 눈금과 비교해요.','「누르는 동안 붓기」는 손을 떼면 멈춰요.',concept.observe];
+   return [!s.predictions.S06?'먼저 물의 모양과 양을 예상해요.':c.liquidStep<3?'「물 붓기」를 누르면 세 용기로 차례로 옮겨요.':'처음 컵에 돌아온 물을 눈금과 비교해요.','「누르는 동안 붓기」는 손을 떼면 멈춰요.',concept.observe];
   }
   case 'S07':return ['마른 휴지를 확인하고 컵을 물속에 넣어요.','컵 안쪽 위의 휴지와 물이 올라온 높이를 견주어 봐요.',concept.observe];
-  case 'S08':return [!s.checkpoints.open?'구멍을 열고 컵 안을 살펴봐요.':!s.checkpoints.airCompared?'닫힌 컵과 열린 컵에서 달라진 것을 비교해요.':'펌프를 세 번 눌러 주머니를 관찰해요.','같은 컵을 같은 깊이로 넣었어요. 이번에는 구멍만 열었어요.',concept.observe];
+  case 'S08':return [!s.checkpoints.open?'컵을 살짝 기울이고 컵 안을 살펴봐요.':!s.checkpoints.airCompared?'곧게 넣은 컵과 기울인 컵에서 달라진 것을 비교해요.':'펌프를 세 번 눌러 주머니를 관찰해요.','같은 컵을 같은 깊이로 넣었어요. 이번에는 컵만 살짝 기울였어요.',concept.observe];
   case 'S09':{
    const step=s.checkpoints.cannonStep;
    return [step===0?'통 후보를 받침대에 올리고 물을 부어 봐요.':step===1?'마개 후보로 병을 막고 펌프를 한 번 눌러 봐요.':step===2?'펌프를 세 번 눌러 물을 쏴 봐요.':concept.takeaway,'틀린 후보도 써 보면 왜 안 되는지 보여요.',concept.observe];

@@ -285,6 +285,11 @@ THE SOFTWARE.
 
 - `models/pinwheel.glb`: 직접 만든 모형이다. Blender 5.2(로컬, 화면 없이 실행)에서 `scripts/blender/pinwheel.py`로 처음부터 빚었다. 외부 모형·그림·텍스처·생성 도구는 쓰지 않았고 재질 색만 썼다(삼각형 3,416개, 노드 `Rotor`·`Pin`·`Stand`).
 
+## S06 주문 제작 그릇과 재료 그림 · 2026-12-11
+
+- `generated/carry/`의 7장(둥근 유리 그릇 `bowl-round.webp`, 네모 유리 그릇 `bowl-square.webp`, 젤리 `jelly.webp`, 스펀지 `sponge.webp`, 꿀이 담긴 둥근 그릇 `honey-round.webp`, 꿀이 담긴 네모 그릇 `honey-square.webp`, 꿀 줄기 `honey-stream.webp`)은 메인 키아트와 기존 실험 유리컵 그림을 화풍 참조로 붙여 ChatGPT 구독의 Codex 내장 이미지 생성(GPT 이미지)으로 만들었다. 글자·인물은 넣지 않았다.
+- 원본 PNG는 `references/generated/carry-20261211/sheet-a.png`, `sheet-b.png`다. 자르기·WebP 변환은 `scripts/prepare-carry-art.cjs`로 다시 만들 수 있다. 상업 이용 근거(ChatGPT 요금제·이미지 약관)는 계정 기록과 함께 별도 보관이 필요하다.
+
 ## 공기 물대포 그림 · 2026-12-11
 
 - `generated/cannon/`의 13장(종이 상자 `paper-box.webp`, 그물 주머니 `net-bag.webp`, 플라스틱 병 `bottle.webp`, 나무 마개 `stopper-wood.webp`, 휴지 뭉치 `stopper-tissue.webp`, 고무 마개 `stopper-rubber.webp`, 마른·싱싱한 화분 `plant-dry.webp`·`plant-fresh.webp`, 먼지 낀·깨끗한 창문 `window-dusty.webp`·`window-clean.webp`, 먼지 낀·깨끗한 현미경 `microscope-dusty.webp`·`microscope-clean.webp`, 완성된 물대포 `water-cannon.webp`)과 의뢰 그림 `generated/quests/quest-5.webp`, 성취 카드 `reward-cards/card-5-invention.webp`·`thumb-5-invention.webp`는 메인 키아트와 기존 병·펌프·의뢰 그림(카드는 기존 카드 5)을 화풍 참조로 붙여 ChatGPT 구독의 Codex 내장 이미지 생성(GPT 이미지)으로 만들었다. 카드는 기존 두 캐릭터·공방 배경·구도를 유지하고 가운데 물건만 물대포로 바꿨다. 새 그림에는 글자·인물을 넣지 않았다(카드는 기존 캐릭터만).

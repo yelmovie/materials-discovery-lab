@@ -24,5 +24,5 @@ html[data-reduced="true"] .live-activity .activity-footer > .primary[data-cta=tr
 html[data-reduced="true"] .live-activity button[data-pulse=true]::after { animation: none; }
 @media (prefers-reduced-motion:reduce) { .live-activity .activity-footer > .primary::after, .live-activity button[data-pulse=true]::after { animation: none; } }
 .transfer-workspace { position: relative; }
-/* 지금 눌러야 할 활동 단추(예: S06 「끝까지 붓기」)도 같은 빛으로 */
+/* 지금 눌러야 할 활동 단추(예: S06 「물 붓기」)도 같은 빛으로 */
 html[data-reduced="true"] .live-activity button[data-pulse=true] { animation: none; }

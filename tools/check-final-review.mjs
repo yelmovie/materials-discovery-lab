@@ -55,10 +55,8 @@ async function finish(p,id,dir,run){
   if(id==='S06')await tap(role(p,'다음'));
   else{await waitFooter(p,'주문 제작');await tap(footer(p));}
   if(id==='S06'){
-   // 2026-12-09 S06은 옮겨 보기 → 싣기(CarryMission). 셋을 옮겨 본 뒤 맞는 자리에 싣는다.
-   for(const slot of order.slots){await tap(p.locator('.carry-station').filter({hasText:slot.label}));await p.locator('.carry-station.seen').filter({hasText:slot.label}).waitFor();}
-   await tap(role(p,'운반대에 싣기 →'));
-   for(const slot of order.slots){await tap(p.locator('.carry-shelf .carry-item').filter({hasText:slot.label}));await tap(p.locator(`.carry-${slot.accept[0]} .carry-put`));}
+   // 2026-12-11 S06은 한 가지씩 옮겨 보고 모양 → 고체·액체를 고른다(CarryMission). 자세한 검사는 check-s06-carry.mjs.
+   for(const slot of order.slots){await tap(p.locator('.carry-station'));await p.locator('.carry-station.seen').waitFor({timeout:8000});await tap(p.locator(`.carry-choice[data-answer="${slot.shape}"]`));await tap(p.locator(`.carry-choice[data-answer="${slot.accept[0]}"]`));await tap(p.locator('.carry-next'));}
   }else if(id==='S08'){
    // 2026-12-09 S08은 그림 속 관·노즐·펌프를 직접 만진다(PinwheelRig).
    await tap(p.locator('.s08-tube[aria-label^="관 B"]'));await tap(p.locator('.s08-arm'));
@@ -68,7 +66,8 @@ async function finish(p,id,dir,run){
    await tap(row.getByRole('button',{name:choice.label,exact:true}));
    await tap(p.locator('.maker-socket').filter({hasText:slot.label}));
   }
-  await tap(id==='S08'?p.locator('.s08-grab[aria-label^="펌프"]'):role(p,order.trial));await tap(p.locator('.maker-deliver'));
+  if(id!=='S06')await tap(id==='S08'?p.locator('.s08-grab[aria-label^="펌프"]'):role(p,order.trial));
+  await tap(p.locator('.maker-deliver'));
   await screenshot(p,dir,id+'-maker');
  }
  await waitFooter(p,'새 의뢰');await tap(footer(p));
@@ -158,7 +157,7 @@ async function fullFlow(view){
  await snapshot('S05');await finish(p,'S05',dir,run);await next(p,'S06');
  where=view+' S06';console.log(where);
  await tap(p.locator('.prediction-inline .choice').filter({hasText:'모양은 달라지고 양은 같을'}));
- for(let i=0;i<3;i++){await tap(role(p,'끝까지 붓기'));await p.waitForFunction(a=>JSON.parse(localStorage.getItem(a.key)).checkpoints.liquidStep>a.i,{key:KEY,i},{timeout:15000});}
+ await tap(role(p,'물 붓기'));await p.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).checkpoints.liquidStep===3,KEY,{timeout:30000});
  check(await p.locator('.water-balance').textContent().then(s=>s.includes('흘리거나 더하지')),'no no-spill condition');
  await tap(p.locator('.stage-conclusion-options .choice').filter({hasText:'물의 양도 달라져'}));
  check(!m.canCompleteInvestigation(await saved(p),'S06'),'wrong liquid conclusion accepted');
@@ -173,13 +172,13 @@ async function fullFlow(view){
  await tap(role(p,'마른 휴지 먼저 확인'));await tap(role(p,'컵을 물속에 넣기'));await p.locator('.evidence-card').waitFor();
  await snapshot('S07');await finish(p,'S07',dir,run);await next(p,'S08');
  where=view+' S08';console.log(where);
- await tap(role(p,'구멍 열기'));await p.locator('.stage-conclusion-options').waitFor();
+ await tap(role(p,'컵 살짝 기울이기'));await p.locator('.stage-conclusion-options').waitFor();
  await tap(role(p,'컵을 더 깊게 넣었어요'));check(!(await saved(p)).checkpoints.airCompared,'wrong depth explanation credited');
  await tap(role(p,'공기가 빠져나간 자리에 물이 들어왔어요'));
  await tap(role(p,'같은 조건으로 다시 실험하기'));
  check(!(await p.locator('.air-cup').getAttribute('class')).includes('vented'),'vent did not reset');
  check((await p.locator('.air-cup').getAttribute('class')).includes('submerged'),'same depth not preserved');
- await screenshot(p,dir,'S08-retry-closed');await tap(role(p,'구멍 열기'));
+ await screenshot(p,dir,'S08-retry-closed');await tap(role(p,'컵 살짝 기울이기'));
  await tap(role(p,'공기가 빠져나간 자리에 물이 들어왔어요'));
  for(let i=0;i<3;i++)await tap(role(p,/펌프를 세 번/));
  await snapshot('S08');await finish(p,'S08',dir,run);await next(p,'S09');

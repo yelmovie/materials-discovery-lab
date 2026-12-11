@@ -37,7 +37,7 @@ type ModalKind='settings'|'evidence'|'mission'|'reward'|'reset'|'restart'|'story
 export default function App(){
  const {save,student,demo,notice,dispatch}=useGame();
  const [modal,setModal]=useState<ModalKind>(null),[selectedStage,setSelectedStage]=useState(0),[target,setTarget]=useState<number|null>(null),[arrived,setArrived]=useState<number|null>(null),[toast,setToast]=useState(''),[direction,setDirection]=useState<MapDirection|null>(null),[guide,setGuide]=useState(false),[conceptAdvance,setConceptAdvance]=useState(false),[storyStep,setStoryStep]=useState(0),[hand,setHand]=useState(false),[overview,setOverview]=useState(false),[reveal,setReveal]=useState<number|null>(null);
- const guideAnchor=useRef<HTMLDivElement>(null),guidedDoor=useRef<number|null>(null);
+ const guideAnchor=useRef<HTMLDivElement>(null),guidedDoor=useRef<number|null>(null),directDoor=useRef<number|null>(null);
  const labels=useRef<HTMLElement>(null),pendingReveal=useRef<number|null>(null);
  const [clearCore,setClearCore]=useState(false);
  // A tapped map node: WorldCanvas walks there and reports arrival by id; then runs once.
@@ -117,7 +117,7 @@ export default function App(){
  },[save.coreComplete,demo]);
  useEffect(()=>{if(previousDemo.current!==demo){history.current=[];cancelMapWalk();pendingReveal.current=null;setReveal(null);previousDemo.current=demo;}},[demo]);
  useEffect(()=>{window.scrollTo(0,0);cancelMapWalk();setDirection(null);setGuide(false);setHand(false);setOverview(false);if(route!=='world'){setReveal(null);setClearCore(false);}else if(pendingReveal.current!==null){setReveal(pendingReveal.current);pendingReveal.current=null;}else if(pendingCoreDialogue.current){setClearCore(true);pendingCoreDialogue.current=false;}},[route,phase]);
- useEffect(()=>{if(modal){setDirection(null);if(guidedDoor.current!==null)cancelMapWalk();}},[modal]);
+ useEffect(()=>{if(modal){setDirection(null);if(guidedDoor.current!==null||directDoor.current!==null)cancelMapWalk();}},[modal]);
  const shownUrl=useRef('');
  useEffect(()=>{const hash=(e?:Event)=>{const [r,p]=location.hash.slice(1).split('/');if(['home','world',...screens.map(s=>s.id)].includes(r)){if(e)setModal(null);dispatch({type:'navigate',route:r as Route,phase:(['report','core','ending','certificate'].includes(p)?p:'activity') as Phase});
   // A locked link is refused and nothing re-renders: put the address back on the screen that is still shown (F15).
@@ -138,27 +138,32 @@ export default function App(){
  function finish(){if(!screen||!canComplete(save,screen.id as Screen))return;if(screen.next==='world'&&stage&&!save.evidence.some(e=>e.id===`E0${stage.id}`))pendingReveal.current=stage.id-1;dispatch({type:'complete',screen:screen.id as Screen});clickSound(true,true);setConceptAdvance(true);setModal('concept');}
  function continueAfterConcept(){if(!screen)return;setConceptAdvance(false);if(screen.next==='world')setModal('reward');else navigate(screen.next as Route);}
  function isOpen(i:number){return demo||(i===5?canFinalize(save)||save.coreComplete:canAccess(save,stages[i].screens[0] as Screen));}
- function cancelMapWalk(){guidedDoor.current=null;setTarget(null);setArrived(null);}
+ function cancelMapWalk(){guidedDoor.current=null;directDoor.current=null;setTarget(null);setArrived(null);}
  function pickDestination(i:number,guided=false){
-  guidedDoor.current=null;
+  guidedDoor.current=null;directDoor.current=null;
   if(!isOpen(i)){cancelMapWalk();setToast(i===5?'다섯 공방의 연구 기록과 물대포의 세 가지 일을 먼저 마쳐 주세요.':`${stages[i-1].name}의 연구 기록을 먼저 모아 주세요.`);return;}
   if(arrived===i&&guided){enter(i);return;}
   guidedDoor.current=guided?i:null;setSelectedStage(i);if(arrived!==i)setArrived(null);setDirection(null);setOverview(false);setHand(false);setTarget(i);setGuide(false);
  }
- function onArrive(i:number){if((target!==null&&target!==i)||!isOpen(i))return;setSelectedStage(i);setArrived(i);if(guidedDoor.current===i){guidedDoor.current=null;enter(i);}}
+ function onArrive(i:number){if(target!==null&&target!==i)return;if(directDoor.current===i){directDoor.current=null;setArrived(i);nextEntry()?.go();return;}if(!isOpen(i))return;setSelectedStage(i);setArrived(i);if(guidedDoor.current===i){guidedDoor.current=null;enter(i);}}
+ // 「활동 시작」: 연구원이 지도에서 그 공방 문까지 걸어간 뒤에 활동으로 들어간다. 지도를 못 쓸 때만 바로 들어간다.
+ function walkThenStart(){const entry=nextEntry();if(!entry)return;if(!mapReady||mapFailed){entry.go();return;}cancelMapWalk();setSelectedStage(entry.door);setDirection(null);setOverview(false);setHand(false);setGuide(false);setTarget(entry.door);directDoor.current=entry.door;}
  function enter(i:number){if(!isOpen(i))return;if(i===5)navigate('S10',save.coreComplete?'certificate':'report');else{setSelectedStage(i);setModal('mission');}}
  function enterStage(fromStart=false,index=selectedStage){if(!isOpen(index))return;if(index===5){navigate('S10',save.coreComplete?'certificate':'report');return;}const entry=stages[index];const first=entry.screens[0] as Screen,second=entry.screens[1] as Screen;focusActivity.current=true;navigate(!fromStart&&save.completedScreens.includes(first)?second:first);}
- function enterWithoutMap(){
+ // 다음 활동이 있는 공방 문(door)과 그 활동으로 들어가는 동작(go).
+ function nextEntry():{door:number;go:()=>void}|null{
   if(nextStage===5){
    const finalPhase=save.coreComplete?'certificate':'report';
-   if(demo||canAccess(save,'S10',finalPhase)){focusActivity.current=true;navigate('S10',finalPhase);return;}
+   if(demo||canAccess(save,'S10',finalPhase))return {door:5,go:()=>{focusActivity.current=true;navigate('S10',finalPhase);}};
   }
   for(let i=Math.min(nextStage,4);i>=0;i--){
    const [first,second]=stages[i].screens as [Screen,Screen];
    const destination=save.completedScreens.includes(first)&&canAccess(save,second)?second:first;
-   if(demo||canAccess(save,destination)){focusActivity.current=true;navigate(destination);return;}
+   if(demo||canAccess(save,destination))return {door:i,go:()=>{focusActivity.current=true;navigate(destination);}};
   }
+  return null;
  }
+ function enterWithoutMap(){nextEntry()?.go();}
  function mapRecovery(failed:boolean){
   return <section className="map-entry-recovery">
    <p role="status">{failed?'지도를 불러오지 못했어요. 탐구부터 시작할 수 있어요.':mapSlow?'지도가 늦게 열리고 있어요. 탐구부터 시작할 수 있어요.':'숲속 공방으로 가는 길을 준비해요…'}</p>
@@ -219,7 +224,7 @@ export default function App(){
  {arrived!==null&&arrived<5&&isOpen(arrived)&&<button className="secondary map-briefing-action" onClick={()=>enter(arrived)}>의뢰 이야기 보기</button>}
  <button className={`primary map-next-action ${!save.coreComplete&&reveal===null&&target===null&&arrived===null&&!reducedMotion?'map-next-cue':''}`}
   disabled={reveal!==null||mapWalking} aria-busy={reveal!==null||mapWalking}
-  onClick={()=>arrived!==null&&isOpen(arrived)?enterStage(false,arrived):enterWithoutMap()}>
+  onClick={()=>arrived!==null&&isOpen(arrived)?enterStage(false,arrived):walkThenStart()}>
   {mapWalking?'이동 중…':<><span>{nextPlace} 활동 시작</span><Icon name="next"/></>}
  </button></div>
  </div></div>}

@@ -349,37 +349,36 @@ K.close(11.5, 12.0, 12.8);`,
  },
  S08: {
   title: '공기가 나가면 물이 들어와', npc: 'barami',
-  question: '공기가 나갈 길을 열면 어떻게 될까?',
+  question: '컵을 살짝 기울이면 어떻게 될까?',
   conclusion: {words: ['공기는', '공간을', '차지해'], key: [1]},
-  // 2026-12-11 게임 활동 순서대로: 같은 깊이의 두 컵 중 한쪽만 구멍을 열어 비교한 뒤, 손펌프로 공기주머니에 공기를 넣는다.
+  // 2026-12-11 게임 활동 순서대로: 같은 깊이의 두 컵 중 한쪽만 살짝 기울였다 세워 비교한 뒤, 손펌프로 공기주머니에 공기를 넣는다.
+  // 기울이면 올라간 오른쪽 입구 가장자리로 공기가 기포로 빠져나가고, 그 자리에 물이 들어온다(구멍 없는 컵).
   props: `<g id="tank"><rect x="200" y="400" width="1020" height="580" rx="18" fill="#F3FAF8" stroke="#6E9A92" stroke-width="7"/>
    <rect x="207" y="440" width="1006" height="533" rx="12" fill="#7FD0DE" fill-opacity=".85"/>
    <rect x="344" y="564" width="212" height="296" fill="#F7FBFA"/><rect x="344" y="830" width="212" height="30" fill="#7FD0DE"/>
-   <rect x="764" y="564" width="212" height="296" fill="#F7FBFA"/><rect id="inB" x="764" y="830" width="212" height="30" fill="#7FD0DE"/>
-   ${invCup('ca', 340, 560, 220, 300)}${invCup('cb', 760, 560, 220, 300)}
-   <rect x="852" y="552" width="36" height="16" fill="#F7FBFA"/>
-   <rect id="cap" x="846" y="540" width="48" height="22" rx="6" fill="#E8A06A" stroke="#214D43" stroke-width="4"/>
+   ${invCup('ca', 340, 560, 220, 300)}
+   <g id="tiltB"><rect x="764" y="564" width="212" height="296" fill="#F7FBFA"/><rect id="inB" x="764" y="830" width="212" height="30" fill="#7FD0DE"/>${invCup('cb', 760, 560, 220, 300)}</g>
    <line id="depth" x1="300" y1="860" x2="1020" y2="860" stroke="#D99A1E" stroke-width="6" stroke-dasharray="16 10" stroke-linecap="round"/>
-   ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<circle class="bub" id="b${i}" cx="${862 + (i % 3) * 8}" cy="548" r="${11 + (i % 4) * 2}" fill="#fff" fill-opacity=".7" stroke="#3FA0B6" stroke-width="4" opacity="0"/>`).join('')}</g>
+   ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<circle class="bub" id="b${i}" cx="${984 + (i % 3) * 9}" cy="804" r="${11 + (i % 4) * 2}" fill="#fff" fill-opacity=".7" stroke="#3FA0B6" stroke-width="4" opacity="0"/>`).join('')}</g>
    ${bagScene}`,
   notes: `<div class="note" id="np" style="left:378px;top:786px">손펌프</div><div class="note" id="nq" style="left:940px;top:786px">공기주머니</div>`,
   labels: [
    {id: 'l0', x: 660, y: 945, main: '같은 깊이', to: null, accent: true},
-   {id: 'l1', x: 1330, y: 470, main: '구멍 열기', to: [880, 540]},
-   {id: 'l2', x: 1330, y: 610, main: '기포', to: [900, 495]},
+   {id: 'l1', x: 1330, y: 470, main: '살짝 기울이기', to: [960, 600]},
+   {id: 'l2', x: 1330, y: 610, main: '기포', to: [1000, 640]},
    {id: 'l3', x: 1330, y: 760, main: '물이 들어와', to: [930, 700], accent: true},
    {id: 'l4', x: 450, y: 480, main: '공기 그대로', to: [450, 640]},
   ],
   anim: `
 K.open(.7, 2.4);
 K.draw('#depth', 1.2, .5); K.label('l0', 1.6, 4.6);
-// 1장면: 구멍을 열자 기포가 빠져나온다
+// 1장면: 컵을 살짝 기울이자 올라간 입구 가장자리에서 기포가 빠져나온다
 K.label('l1', 2.6, 4.4);
-tl.to('#cap', {x: 40, y: -60, rotation: 30, transformOrigin: '50% 50%', duration: .45, ease: 'power2.out'}, 2.9);
-K.out('#cap', 3.8);
-for (let i = 0; i < 10; i++) { const t = 3.3 + i * .36; tl.fromTo('#b' + i, {y: 0, opacity: 0}, {opacity: 1, duration: .1}, t); tl.to('#b' + i, {y: -112 - (i % 2) * 6, x: (i % 2 ? 10 : -8), duration: .8, ease: 'power1.in'}, t); tl.to('#b' + i, {opacity: 0, duration: .12}, t + .78); }
+tl.to('#tiltB', {rotation: -14, svgOrigin: '760 860', duration: .5, ease: 'power2.inOut'}, 2.9);
+tl.to('#tiltB', {rotation: 0, svgOrigin: '760 860', duration: .5, ease: 'power2.inOut'}, 7.0);
+for (let i = 0; i < 10; i++) { const t = 3.3 + i * .36; tl.fromTo('#b' + i, {y: 0, opacity: 0}, {opacity: 1, duration: .1}, t); tl.to('#b' + i, {y: -370 - (i % 2) * 8, x: (i % 2 ? 12 : -6), duration: 1.2, ease: 'power1.in'}, t); tl.to('#b' + i, {opacity: 0, duration: .12}, t + 1.18); }
 K.label('l2', 3.8, 7.0);
-// 2장면: 열린 컵에만 물이 차오르고, 닫힌 컵에는 공기가 남는다
+// 2장면: 기울였던 컵에만 물이 차오르고, 곧게 둔 컵에는 공기가 남는다
 tl.to('#inB', {attr: {y: 576, height: 284}, duration: 4.0, ease: 'power1.inOut'}, 3.3);
 K.label('l3', 5.6, 9.6); K.label('l4', 6.4, 9.6);
 K.out('#tank', 9.7, .3);

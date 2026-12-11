@@ -1,0 +1,81 @@
+/* 2026-12-11 카드 옮기기(DragBoard에서 칸이 cards를 받는 분류 보드, 새 의뢰 classify 전부).
+   놓은 카드는 칸 안에 같은 카드 모양으로 들어가고(.slot-card), 카드 줄의 원래 자리에는 점선 흔적만 남는다(.drag-token.placed).
+   끄는 동안 제자리 카드는 흐려지고, 놓일 칸은 초록으로 커지고, 놓는 순간 카드가 칸에 착 내려앉는다. */
+.app .live-activity .challenge-classify .drag-board.card-moves { --card-fs: clamp(16px, 1.1vw, 21px); --card-edge: #cdbb8a; }
+@media (min-height: 640px) and (min-width: 900px) { .app .live-activity .challenge-classify .drag-board.card-moves { --card-fs: clamp(19px, 1.5vw, 26px); } }
+@media (max-height: 450px) { .app .live-activity .challenge-classify .drag-board.card-moves { --card-fs: 14px; } }
+
+/* 글 카드: 종이 카드(아래 두께 + 그림자) + 왼쪽 손잡이 점 */
+.app .live-activity .challenge-classify .drag-board.card-moves:not(.parts-board, .cards-board) .drag-token {
+  background: #fffaf0; border: 2px solid #c9b887; border-radius: 12px; color: #2f3a2a; font-weight: 600; word-break: keep-all;
+  box-shadow: 0 3px 0 var(--card-edge), 0 8px 14px rgba(40, 58, 40, .16); transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+}
+.app .live-activity .challenge-classify .drag-board.card-moves:not(.parts-board, .cards-board) :is(.drag-token, .slot-card)::before {
+  content: ""; flex: none; width: 10px; height: 22px; background: radial-gradient(circle, #b3a06c 1.6px, transparent 2px) 0 0 / 5px 7.33px;
+}
+.app .live-activity .challenge-classify .drag-board.card-moves:not(.parts-board, .cards-board) .drag-token.picked {
+  border-color: #2f6f4f; background: #e9f4e0; transform: translateY(-4px) rotate(-1.5deg);
+  box-shadow: 0 3px 0 #9dbb8c, 0 12px 18px rgba(40, 58, 40, .24), 0 0 0 3px rgba(47, 111, 79, .3);
+}
+/* 놓고 난 자리: 빈 점선 흔적. 눌러서 다시 집을 수는 있다(키보드용). */
+.app .live-activity .challenge-classify .drag-board.card-moves:not(.parts-board) .drag-token.placed,
+.app .live-activity .challenge-classify .drag-board.card-moves:not(.parts-board) .drag-token.placed.picked {
+  background: transparent; border: 2px dashed #b9ad84; box-shadow: none; color: rgba(47, 58, 42, .3); transform: none; cursor: pointer;
+}
+.app .live-activity .challenge-classify .drag-board.card-moves:not(.parts-board) .drag-token.placed.picked { border-color: #2f6f4f; color: rgba(47, 58, 42, .55); }
+.app .live-activity .challenge-classify .drag-board.card-moves .drag-token.placed::before { opacity: 0; }
+.app .live-activity .challenge-classify .drag-board.card-moves.cards-board .drag-token.placed .drag-part-art { opacity: .16; filter: grayscale(1); }
+.app .live-activity .challenge-classify .drag-board.card-moves.cards-board .drag-token.placed .drag-part-label { color: rgba(47, 58, 42, .35); }
+/* 끄는 동안: 손에 든 카드(고스트)만 또렷하게 */
+.app .live-activity .challenge-classify .drag-board.card-moves :is(.drag-token, .slot-card).dragging { opacity: .28; }
+
+/* 칸: 이름표 + 카드가 들어갈 자리 */
+.app .live-activity .challenge-classify .drag-board.card-moves .drop-slot {
+  justify-content: flex-start; align-items: stretch; border: 2px solid #c5d1a8; background: #f3f6e4; border-radius: 16px;
+  transition: transform .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease;
+}
+.app .live-activity .challenge-classify .drag-board.card-moves .drop-slot > b { color: #2f4a37; }
+/* 빈 자리: 점선 윤곽 + 「여기에 놓기」 */
+.app .live-activity .challenge-classify .drag-board.card-moves .drop-slot > span:not(.slot-cards) {
+  flex: 1 1 auto; display: grid; place-items: center; min-height: 44px; padding: 6px 10px; border: 2px dashed #a9b98c; border-radius: 12px;
+  background: rgba(255, 255, 255, .5); color: #5d6b52; font-size: var(--card-fs); line-height: 1.3;
+}
+.app .live-activity .challenge-classify .drag-board.card-moves .drop-slot.filled { border-color: #78a067; background: #e9f3da; }
+.app .live-activity .challenge-classify .drag-board.card-moves .drop-slot.awaiting { border-color: #2f6f4f; box-shadow: 0 0 0 3px rgba(47, 111, 79, .2); }
+html[data-dragging=true] .app .live-activity .challenge-classify .drag-board.card-moves .drop-slot { border-color: #7ea56b; }
+.app .live-activity .challenge-classify .drag-board.card-moves .drop-slot.drop-target {
+  border: 3px solid #2f6f4f; background: #dff0cf; box-shadow: 0 0 0 5px rgba(47, 111, 79, .22); transform: scale(1.03);
+}
+/* 칸 안에 놓인 카드: 카드 줄의 카드와 같은 모양 */
+.app .live-activity .challenge-classify .drag-board.card-moves .slot-cards { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 8px; min-width: 0; white-space: normal; }
+.app .live-activity .challenge-classify .drag-board.card-moves .slot-card {
+  display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; max-width: 100%; min-height: 44px; padding: 6px 12px;
+  background: #fffaf0; border: 2px solid #c9b887; border-radius: 12px; box-shadow: 0 3px 0 var(--card-edge), 0 6px 10px rgba(40, 58, 40, .14);
+  color: #2f3a2a; font-size: var(--card-fs); font-weight: 600; line-height: 1.3; text-align: left; white-space: normal; word-break: keep-all;
+  touch-action: none; cursor: grab; animation: card-settle .26s cubic-bezier(.2, 1.5, .4, 1) both;
+}
+.app .live-activity .challenge-classify .drag-board.card-moves .slot-card.picked { border-color: #2f6f4f; background: #e9f4e0; box-shadow: 0 3px 0 #9dbb8c, 0 0 0 3px rgba(47, 111, 79, .3); }
+.app .live-activity .challenge-classify .drag-board.card-moves .slot-card img { flex: none; height: clamp(30px, 6vh, 56px); width: auto; max-width: 96px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(40, 58, 40, .22)); }
+/* 그림 카드·조각 카드는 그림 위, 이름 아래 */
+.app .live-activity .challenge-classify .drag-board.card-moves:is(.cards-board, .parts-board) .slot-card { flex-direction: column; gap: 3px; padding: 6px 10px; text-align: center; }
+@keyframes card-settle { from { transform: translateY(-14px) scale(1.1) rotate(-2deg); box-shadow: 0 3px 0 var(--card-edge), 0 18px 22px rgba(40, 58, 40, .3); } }
+
+/* 손에 든 카드 */
+.drag-ghost.card-ghost { max-width: min(340px, 44vw); white-space: normal; word-break: keep-all; text-align: center; line-height: 1.3; font-weight: 600; background: #fffaf0; border: 2px solid #2f6f4f; rotate: -3deg; scale: 1.05;
+  box-shadow: 0 3px 0 #9dbb8c, 0 18px 26px rgba(40, 58, 40, .32); }
+
+@media (max-height: 520px) {
+  .app .live-activity .challenge-classify .drag-board.card-moves .drop-slot > span:not(.slot-cards) { min-height: 0; padding: 2px 8px; border-width: 1.5px; }
+  .app .live-activity .challenge-classify .drag-board.card-moves .slot-cards { gap: 4px; }
+  .app .live-activity .challenge-classify .drag-board.card-moves .slot-card { min-height: 0; padding: 2px 8px; border-radius: 9px; box-shadow: 0 2px 0 var(--card-edge); }
+  .app .live-activity .challenge-classify .drag-board.card-moves .slot-card img { height: 24px; }
+  .app .live-activity .challenge-classify .drag-board.card-moves:not(.parts-board, .cards-board) :is(.drag-token, .slot-card)::before { height: 14px; background-size: 5px 7px; }
+}
+html[data-reduced=true] .app .live-activity .challenge-classify .drag-board.card-moves :is(.slot-card, .drag-token, .drop-slot) { animation: none; transition: none; }
+html[data-reduced=true] .app .live-activity .challenge-classify .drag-board.card-moves :is(.drag-token.picked, .drop-slot.drop-target) { transform: none; }
+html[data-reduced=true] .drag-ghost.card-ghost { rotate: none; scale: none; }
+@media (prefers-reduced-motion: reduce) {
+  .app .live-activity .challenge-classify .drag-board.card-moves :is(.slot-card, .drag-token, .drop-slot) { animation: none; transition: none; }
+  .app .live-activity .challenge-classify .drag-board.card-moves :is(.drag-token.picked, .drop-slot.drop-target) { transform: none; }
+  .drag-ghost.card-ghost { rotate: none; scale: none; }
+}

@@ -17,19 +17,19 @@ function SampleExperiment({sample='rubber_soft',experiment='elastic_return',acti
  const tool=(name:string)=>`${import.meta.env.BASE_URL}assets/generated/cards/tool-${name}.webp`;
  const mechanical=experiment==='elastic_return'||experiment==='compression_recovery';
  const state=!active?'ready':moving?'running':'observed';
- const instructions={elastic_return:'집게를 잡아 바깥으로 당겼다가 손을 놓아요.',compression_recovery:'같은 힘으로 누른 다음 손을 떼어요.',light_transmission:'시료 뒤의 표시까지 빛이 가는지 살펴봐요.',water_absorption:'같은 크기의 물방울을 떨어뜨려요.'};
+ const instructions={elastic_return:'집게를 잡아 바깥으로 당겼다가 손을 놓아요.',compression_recovery:'같은 힘으로 누른 다음 손을 떼어요.',light_transmission:'재료 뒤의 표시까지 빛이 가는지 살펴봐요.',water_absorption:'같은 크기의 물방울을 떨어뜨려요.'};
  const width=experiment==='elastic_return'&&moving&&m.cushioning?270:200;
  const height=experiment==='compression_recovery'&&moving&&m.cushioning?38:70;
  const sx=300-width/2,sy=153-height/2;
  const observations={
   elastic_return:m.cushioning?'당기는 동안 양 끝 사이가 멀어졌고, 놓은 뒤 점선 안에 들어왔어요.':'당기는 동안 양 끝 위치가 거의 같았어요.',
   compression_recovery:m.cushioning?'누르는 동안 높이가 낮아졌고, 놓은 뒤 점선 높이로 돌아왔어요.':'누르는 동안 높이가 거의 같았어요.',
-  light_transmission:m.transparent?'손전등을 켜니 시료 뒤 별 표시가 밝게 보여요.':'손전등을 켜도 시료 뒤 별 표시가 어둡게 가려져 있어요.',
-  water_absorption:m.waterResistant?'물방울이 시료 표면에 둥글게 남아 있어요.':'물방울 자리에 넓고 짙은 자국이 생겼어요.',
+  light_transmission:m.transparent?'손전등을 켜니 재료 뒤 별 표시가 밝게 보여요.':'손전등을 켜도 재료 뒤 별 표시가 어둡게 가려져 있어요.',
+  water_absorption:m.waterResistant?'물방울이 재료 위에 둥글게 남아 있어요.':'물방울 자리에 넓고 짙은 자국이 생겼어요.',
  };
  return <figure className={`experiment-canvas experiment-stage sample-simulation ${state} ${reduced?'motion-reduced':''}`} data-experiment={experiment} style={{'--sample-color':color} as CSSProperties}>
   <figcaption className="experiment-stage-heading"><span className="experiment-eyebrow"><img className="experiment-specimen" src={`${import.meta.env.BASE_URL}assets/generated/materials/${m.id}.webp`} alt="" aria-hidden="true" onError={e=>{e.currentTarget.style.display='none';}}/>{shortNames[m.id]}</span><strong>{instructions[experiment]}</strong><span className={`experiment-state ${state}`}>{!active?'준비':moving?'시험 중':'관찰'}</span></figcaption>
-  <div className="experiment-scene" role="img" aria-label={!active?`${shortNames[m.id]} 시료가 도구 아래에 놓여 있어요.`:moving?'같은 조건으로 시료를 시험하고 있어요.':observations[experiment]}>
+  <div className="experiment-scene" role="img" aria-label={!active?`${shortNames[m.id]} 재료가 도구 아래에 놓여 있어요.`:moving?'같은 조건으로 재료를 시험하고 있어요.':observations[experiment]}>
    <svg viewBox="0 0 600 260" aria-hidden="true">
     <defs>
      <linearGradient id={`${uid}-sample`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff" stopOpacity=".62"/><stop offset=".4" stopColor={color}/><stop offset="1" stopColor={color}/></linearGradient>
@@ -60,8 +60,8 @@ function SampleExperiment({sample='rubber_soft',experiment='elastic_return',acti
     {experiment==='water_absorption'&&<><image href={tool('dropper')} x="289.6" y="24" width="20.8" height="62"/>{!active&&<image href={`${import.meta.env.BASE_URL}assets/generated/cards/raindrop.webp`} x="294" y="91" width="12" height="18"/>}</>}
     {experiment==='compression_recovery'&&<g className="sim-pressure-tool" transform={`translate(0 ${moving?sy-80:0})`}><image href={tool('press')} x="257" y="17" width="86" height="67"/>{moving&&<path d="M300 5v15m-8-8 8 8 8-8" fill="none" stroke="#3d7b66" strokeWidth="4"/>}</g>}
    </svg>
-   {experiment==='light_transmission'&&<div className="experiment-position-labels" aria-hidden="true"><span>손전등</span><span>시료</span><span>뒤쪽 표시</span></div>}
-   {mechanical&&<div className="experiment-outline-key"><i aria-hidden="true"/>점선은 시험 전 시료의 윤곽이에요.</div>}
+   {experiment==='light_transmission'&&<div className="experiment-position-labels" aria-hidden="true"><span>손전등</span><span>재료</span><span>뒤쪽 표시</span></div>}
+   {mechanical&&<div className="experiment-outline-key"><i aria-hidden="true"/>점선은 시험 전 재료의 윤곽이에요.</div>}
   </div>
 
  </figure>;
@@ -169,8 +169,8 @@ function LiquidExperiment({volumes,reduced,pour,moving,onHold}:{volumes:number[]
       <ellipse cx="80" cy="188" rx={w/2+12} ry="7" fill="#597c70" opacity=".12"/>
       {stream}<g className={grab&&!moving&&!lifted?'liquid-ready':undefined}>{cup}</g>
       {i===0&&<path d={`M${left-8} ${baseline}h${w+16}`} stroke="#bc8445" strokeWidth="2.5" strokeDasharray="5 4"/>}
-      {/* 붓는 컵을 손가락으로 누르고 있는 동안 붓는다(옆의 「누르는 동안 붓기」와 같다) */}
-      <rect className="liquid-grab" x={left-8} y={top-8} width={w+16} height={h+16} fill="transparent" pointerEvents={grab?'all':'none'} onPointerDown={ev=>{ev.currentTarget.setPointerCapture(ev.pointerId);onHold?.(true);}} onPointerUp={()=>onHold?.(false)} onPointerCancel={()=>onHold?.(false)} onLostPointerCapture={()=>onHold?.(false)}/>
+      {/* 붓는 컵을 눌러도 옆의 「물 붓기」처럼 붓기 시작한다 */}
+      <rect className="liquid-grab" x={left-8} y={top-8} width={w+16} height={h+16} fill="transparent" pointerEvents={grab?'all':'none'} onPointerDown={()=>onHold?.(true)}/>
      </svg>
      <span className="liquid-vessel-name">{name}</span>
     </div>;
@@ -256,13 +256,13 @@ function CanvasExperiment(props:ExperimentProps){const host=useRef<HTMLDivElemen
     if(p.airDown){const water=p.vent?17+103*ventProgress:17*downProgress;g.fillStyle(0x79c3df,.9).fillRect(253,bottom-water,124,water);}
     g.lineStyle(5,0x6c8795);g.beginPath();g.moveTo(250,bottom);g.lineTo(250,top);g.lineTo(380,top);g.lineTo(380,bottom);g.strokePath();g.fillStyle(p.vent&&ventProgress>.8?0x8ac4d2:0xfffef4).fillRect(286,top+13,58,25);g.lineStyle(2,0x9ca49b).strokeRect(286,top+13,58,25);
     if(p.vent&&ventProgress<1){g.lineStyle(2,0xeafcff);for(let i=0;i<5;i++){const y=155-((time/20+i*19)%75);g.strokeCircle(315+Math.sin(i)*9,y,5+i%3);}}else if(!p.vent){g.fillStyle(0xbb8762).fillRect(303,top-5,24,8);}
-    this.label(315,355,p.vent?'구멍 열림 · 물이 더 들어왔어':p.airDown?'구멍 닫힘 · 공기 공간이 남아 있어':'컵 입구가 아래를 향하게 넣어 봐');
+    this.label(315,355,p.vent?'컵 기울임 · 물이 더 들어왔어':p.airDown?'컵 곧게 · 공기 공간이 남아 있어':'컵 입구가 아래를 향하게 넣어 봐');
     if(p.showAir)this.label(470,75,'노란색은\n공기 위치 표시', '#826b40',16);
    }else{const bw=p.inflated?180+110*bagProgress:180,bh=p.inflated?35+145*bagProgress:35;g.fillStyle(0xe8b277,.8).fillEllipse(315,240,bw,bh);g.lineStyle(4,0xa17c5d).strokeEllipse(315,240,bw,bh);g.lineStyle(8,0x778d8c).lineBetween(180,240,80,290);g.fillStyle(0x779395).fillRect(40,270,50,55);this.label(315,75,p.inflated?'공기가 들어가 주머니가 부풀었어':'펌프로 주머니에 공기를 넣어 봐');}
   }
  }
  const game=new Phaser.Game({type:Phaser.CANVAS,canvas:document.createElement('canvas'),parent:host.current,width:630,height:410,transparent:true,scene:ExperimentScene,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},banner:false,audio:{noAudio:true}});return()=>game.destroy(true);
  },[props.kind]);
- return <div ref={host} className="experiment-canvas" role="img" aria-label={`${{samples:'시료 반응',solid:'세 용기와 같은 크기의 고체',liquid:'세 용기 사이 액체 이동',air:'뒤집힌 컵과 공기 공간',sand:'모래 더미와 알갱이 확대',bag:'공기 주머니'}[props.kind]} 실험. 아래 버튼으로 조작할 수 있어.`}/>;
+ return <div ref={host} className="experiment-canvas" role="img" aria-label={`${{samples:'재료 반응',solid:'세 용기와 같은 크기의 고체',liquid:'세 용기 사이 액체 이동',air:'뒤집힌 컵과 공기 공간',sand:'모래 더미와 알갱이 확대',bag:'공기 주머니'}[props.kind]} 실험. 아래 버튼으로 조작할 수 있어.`}/>;
 }
 
