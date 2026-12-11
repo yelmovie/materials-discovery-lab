@@ -45,9 +45,11 @@ async function card(p){
  }
  throw Error('reward card did not finish');
 }
+// 2026-12-01부터 S01~S04·S08~S10은 활동 앞에 「내 예상」을 먼저 고른다.
+async function guess(p){const g=p.locator('.pre-guess .choice').first();if(await g.waitFor({timeout:4000}).then(()=>true,()=>false))await tap(g);}
 async function next(p,id){
  if(new URL(p.url()).hash==='#world'){await card(p);await tap(p.locator('.map-next-action'));}
- await route(p,id);
+ await route(p,id);await guess(p);
 }
 async function finish(p,id,dir,run){
  const order=maker.makerOrders.find(o=>o.screen===id);
@@ -78,6 +80,7 @@ async function finish(p,id,dir,run){
   if(id==='S01'&&i===0){
    await tap(p.locator('.challenge-options .choice').filter({hasText:label('color')}));
    await p.locator('.challenge-feedback.retry').waitFor();check(!(await saved(p)).challengeResults.some(r=>r.id===c.id),'wrong challenge was credited');
+   await p.waitForTimeout(500); // 틀린 뒤 450ms는 보기를 받지 않는다(ChallengePanel select)
   }
   if(await p.locator('.concept-brief').count())await tap(p.getByRole('button',{name:'문제 풀기',exact:true})); // 2026-12-07 S02-a 개념 팝업 닫기
   if(c.mode==='classify'){
@@ -89,9 +92,10 @@ async function finish(p,id,dir,run){
    for(const a of c.answer)await tap(p.locator('.challenge-options .choice').filter({hasText:label(a)}));
   }
   await p.locator('.challenge-feedback.success').waitFor();
-  if((id==='S01'||id==='S02'||id==='S06')&&i===0){
-   await p.waitForTimeout(3000);check(await p.locator('#challenge-title').textContent()===c.title,'correct answer advanced automatically');
-   await screenshot(p,dir,id+'-feedback-wait');await tap(footer(p));
+  // S01·S02·S06은 정답 설명을 남겨 두고 「다음 의뢰로」를 눌러야 넘어간다(ChallengePanel manualAdvance).
+  if((id==='S01'||id==='S02'||id==='S06')&&i<list.length-1){
+   if(i===0){await p.waitForTimeout(3000);check(await p.locator('#challenge-title').textContent()===c.title,'correct answer advanced automatically');await screenshot(p,dir,id+'-feedback-wait');}
+   await waitFooter(p,'다음 의뢰');await tap(footer(p));
   }
  }
  if(id==='S06'){await waitFooter(p,'적용 의뢰 마무리');await tap(footer(p));await p.locator('.transfer-complete').waitFor();}
@@ -105,8 +109,7 @@ async function finish(p,id,dir,run){
 // 물대포 조작 대신 저장값으로 S09 조립(cannonStep 3)·S10 세 가지 일(cannonJobs)을 끝낸 상태로 다시 연다.
 async function cannonDone(p,id){
  await p.evaluate(([k,id,jobs])=>{const s=JSON.parse(localStorage.getItem(k));if(id==='S09')s.checkpoints.cannonStep=3;else s.checkpoints.cannonJobs=jobs;localStorage.setItem(k,JSON.stringify(s));},[KEY,id,m.cannonJobs]);
- await p.reload();const guess=p.locator('.pre-guess .choice').first();
- if(await guess.waitFor({timeout:4000}).then(()=>true,()=>false))await tap(guess);
+ await p.reload();await guess(p);
  await p.waitForFunction(()=>{const b=document.querySelector('.activity-footer>button');return b&&!b.disabled;},null,{timeout:15000});
 }
 async function place(p,material,slot){
@@ -122,7 +125,7 @@ async function fullFlow(view){
  const snapshot=async id=>{run.snapshots[id]=await saved(p);await screenshot(p,dir,id);await collectLayout(p,id,run);};
  where=view+' home';console.log(where);
  await p.goto(BASE+'/#home');await tap(role(p,'시작하기'));
- await p.locator('.story-film-intro').waitFor();await screenshot(p,dir,'intro');await tap(p.locator('.story-film-skip'));await route(p,'S01');
+ await p.locator('.story-film-intro').waitFor();await screenshot(p,dir,'intro');await tap(p.locator('.story-film-skip'));await route(p,'S01');await guess(p);
  for(const name of ['덮개','우산살','손잡이'])await tap(role(p,name+' 살펴보기'));
  await snapshot('S01');await finish(p,'S01',dir,run);await next(p,'S02');
  where=view+' S02';console.log(where);
@@ -173,16 +176,23 @@ async function fullFlow(view){
  await tap(role(p,'고체야'));
  await snapshot('S06');await finish(p,'S06',dir,run);await next(p,'S07');
  where=view+' S07';console.log(where);
- await tap(role(p,'마른 휴지 먼저 확인'));await tap(role(p,'컵을 물속에 넣기'));await p.locator('.evidence-card').waitFor();
- await tap(role(p,'다시 해 보기'));
+ // 2026-12 S07: 마른 휴지 → 예상 → 컵 넣기 → 휴지가 어떻게 됐는지 고르기. 한 단계 뒤 450ms 안의 두 번째 누름은 무시한다(Air doubleTap).
+ const pause=()=>p.waitForTimeout(500),pick=text=>tap(p.locator('.stage-conclusion-options .choice').filter({hasText:text}));
+ const s07=async wrong=>{
+  await tap(role(p,'마른 휴지 먼저 확인'));await pause();await pick('안 젖을 것 같아');await pause();await tap(role(p,'컵을 물속에 넣기'));
+  await p.locator('.stage-conclusion-options .choice').filter({hasText:'마른 채 그대로야'}).waitFor();
+  if(wrong){await pick('물에 젖었어');await p.locator('.sample-feedback.retry').waitFor();check(!(await saved(p)).checkpoints.closed,'wet tissue answer credited');await pause();}
+  await pick('마른 채 그대로야');await p.locator('.evidence-card').waitFor();await pause();
+ };
+ await s07(true);await tap(role(p,'다시 해 보기'));
  check(!(await p.locator('.air-cup').getAttribute('class')).includes('submerged'),'S07 cup did not reset');
- await tap(role(p,'마른 휴지 먼저 확인'));await tap(role(p,'컵을 물속에 넣기'));await p.locator('.evidence-card').waitFor();
+ await s07(false);
  await snapshot('S07');await finish(p,'S07',dir,run);await next(p,'S08');
  where=view+' S08';console.log(where);
  await tap(role(p,'컵 살짝 기울이기'));await p.locator('.stage-conclusion-options').waitFor();
  await tap(role(p,'컵을 더 깊게 넣었어요'));check(!(await saved(p)).checkpoints.airCompared,'wrong depth explanation credited');
  await tap(role(p,'공기가 빠져나간 자리에 물이 들어왔어요'));
- await tap(role(p,'같은 조건으로 다시 실험하기'));
+ await p.waitForTimeout(500);await tap(role(p,'같은 조건으로 다시 실험하기'));
  check(!(await p.locator('.air-cup').getAttribute('class')).includes('vented'),'vent did not reset');
  check((await p.locator('.air-cup').getAttribute('class')).includes('submerged'),'same depth not preserved');
  await screenshot(p,dir,'S08-retry-closed');await tap(role(p,'컵 살짝 기울이기'));
@@ -208,7 +218,7 @@ async function fullFlow(view){
  await p.evaluate(()=>{window.__qaPrinted=false;window.print=()=>{window.__qaPrinted=true;};});await tap(role(p,'인증서 인쇄 / PDF 저장'));check(await p.evaluate(()=>window.__qaPrinted),'print control did not call print');
  const pdf=await p.pdf({path:join(dir,'certificate.pdf'),preferCSSPageSize:true,printBackground:true});
  check((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length===1,'certificate not one PDF page');
- const final=await saved(p);check(final.completedScreens.length===10&&final.challengeResults.length===20&&final.evidence.length===5&&final.coreComplete&&final.completionArchive.length===1,'final student progress incomplete');
+ const final=await saved(p);check(final.completedScreens.length===10&&final.challengeResults.length===t.challenges.length&&final.evidence.length===5&&final.coreComplete&&final.completionArchive.length===1,'final student progress incomplete');
  check(Object.keys(final.deliveries).length===3,'three maker deliveries missing');
  await p.reload();await p.locator('#certificate').waitFor();check(!(await p.locator('.story-film-outro').count()),'outro repeated after reload');
  check(run.pageErrors.length===0,'page errors: '+run.pageErrors.join(','));
@@ -221,6 +231,7 @@ async function seeded(save,hash,options={}){
  const p=await ctx.newPage();page=p;p.on('pageerror',e=>report.errors.push(e.message));await p.goto(BASE+'/#'+hash);return {ctx,p};
 }
 async function regressions(data){
+ let ctx,p;
  where='ready experiment controls and 3D fallback';console.log(where);
  let ready=await seeded(data.snapshots.S03,'S03');const layout={layouts:[]};
  for(const experiment of m.experiments){await tap(role(ready.p,new RegExp(m.experimentNames[experiment])));await collectLayout(ready.p,'S03 '+experiment,layout);}
@@ -246,7 +257,8 @@ async function regressions(data){
  ({ctx,p}=await seeded(data.final,'S03',{serviceWorkers:'allow'}));
  await p.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:60000});
  const cacheInfo=await p.evaluate(async()=>{const names=(await caches.keys()).filter(n=>n.startsWith('material-workshop-offline-'));const c=await caches.open(names[0]);return {name:names[0],files:(await c.keys()).length,status:document.querySelector('.offline-status')?.textContent};});
- const offlineFiles=JSON.parse(readFileSync('dist/sw.js','utf8').match(/^const FILES=(\[.*\]);$/m)[1]);
+ // 띄운 빌드의 sw.js를 읽는다(작업 폴더의 dist는 다른 세션이 다시 빌드할 수 있다).
+ const offlineFiles=JSON.parse((await (await fetch(BASE+'/sw.js')).text()).match(/^const FILES=(\[.*\]);$/m)[1]);
  check(cacheInfo.files===offlineFiles.length,'offline cache incomplete: '+cacheInfo.files+' / '+offlineFiles.length);check(cacheInfo.status?.includes('준비'),'offline readiness not announced');
  await screenshot(p,OUT,'offline-ready');await ctx.setOffline(true);
  const sandTexture=await p.evaluate(async()=>{
@@ -266,7 +278,7 @@ async function regressions(data){
  await screenshot(p,OUT,'offline-reload');report.regressions.push({offline:cacheInfo,models,unknownQueryBlocked,range,recordPersisted:true});await ctx.close();
 }
 try{
- browser=await chromium.launch({channel:'chrome',headless:true,args:['--autoplay-policy=no-user-gesture-required']});
+ browser=await chromium.launch({channel:'chrome',headless:true,args:['--autoplay-policy=no-user-gesture-required','--mute-audio']});
  let data;if(process.argv[4]==='regressions')data=JSON.parse(readFileSync(join(OUT,'student-'+views[0]+'.json'),'utf8'));else for(const view of views){data=await fullFlow(view);writeFileSync(join(OUT,'student-'+view+'.json'),JSON.stringify(data));}
  await regressions(data);report.status=report.errors.length?'FAIL':'PASS';
 }catch(e){report.status='FAIL';for(const r of report.runs)if(r.status==='running')r.status='FAIL';report.errors.push(String(e.stack||e));if(page&&!page.isClosed())await page.screenshot({path:join(OUT,'failure.png')}).catch(()=>{});}
