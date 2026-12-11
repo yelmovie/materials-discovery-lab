@@ -1,3 +1,8 @@
+# 인계 · 2026-12-11 (좌측 상단 지도 버튼)
+공통 지침 `_shared/NAV-BUTTONS-20261211.md`. `src/App.tsx` 공통 헤더(`.topbar`)의 홈·이전 뒤에 지도 아이콘 버튼(`aria-label="공방 지도"`, 기존 `Icon name="map"`) 하나를 더했다. 시작 화면엔 헤더 버튼이 없고, 지도 화면(world)엔 지도 버튼을 그리지 않는다. 동작은 설정 창 「공방 지도 보기」와 같은 `navigate('world')`.
+- 확인: 테스트 155개·빌드 통과(HEAD+패치 임시 worktree). 소리 끈 헤드리스 크롬 1280×720·1024×768·844×390에서 지도·S01·S10 보고 화면 버튼 순서·겹침 없음, 지도→#world, 이전→S01, 홈→시작 화면.
+배포: 2026-12-11 `3f95ea9`, Workers `materials-discovery-lab` 버전 ae0e5431-d872-4835-a832-907746cb834b(`KEEP_DOCS=1 deploy.sh 09nav "9 things" worker-cfg materials-discovery-lab`, `cfg/09nav.json`은 `cfg/09.json` 복사본). cmp(index 청크·index)·sw.js MATCH, 운영 1280×720에서 같은 확인 통과.
+
 # 인계 · 2026-12-09 (S06·S08 주문 제작과 S08 차례 놓기를 화면에서 직접 만지게)
 사용자 요청("S06 운반대가 앞 활동과 겹치고 이상하다 → 젤리처럼 헷갈리는 물질을 실험으로 이해하고 해결", "S08 연결관·관 끝을 클릭으로 고르지 말고 화면에서 조작").
 - **S06 「흘리지 않는 운반대」**: 새 화면 `src/components/CarryMission.tsx`(+`carry-mission.css`), `Activities.tsx`가 S06만 이 화면으로 보냄. ① 옮겨 보기: 둥근 그릇의 젤리·꿀·스펀지를 눌러(또는 끌어) 네모 그릇에 옮겨 모양을 본다 → ② 싣기: 셋을 받침 위나 하나뿐인 컵 속에 끌어 놓는다(탭→「…에 놓기」, 키보드 가능) → 운반 시험 → 전달. 꿀을 받침에 놓으면 앞으로 흘러내린다. 판정·저장은 그대로 `makerOrders`/`evaluateOrder`/`deliver`(슬롯 jelly·honey·sponge, 값 flat·cup). 예전 전달 기록 `{tray:'solid',cup:'closed'}`은 `storage.ts`가 새 기록으로 읽는다(테스트 있음).
