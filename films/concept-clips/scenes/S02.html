@@ -51,14 +51,30 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
     <defs>
      <pattern id="wood" patternUnits="userSpaceOnUse" width="300" height="105"><image href="assets/img/wood-sample.webp" width="300" height="105" preserveAspectRatio="none"/></pattern>
     </defs>
-    <line id="z0" x1="360" y1="464.8" x2="860" y2="384" stroke="#214D43" stroke-width="4" stroke-dasharray="12 10" opacity="0"/><line id="z1" x1="520" y1="490.4" x2="860" y2="612" stroke="#214D43" stroke-width="4" stroke-dasharray="12 10" opacity="0"/><line id="z2" x1="635.2" y1="823.2" x2="860" y2="840" stroke="#214D43" stroke-width="4" stroke-dasharray="12 10" opacity="0"/>
+    <g transform="translate(230 240) scale(1.9)">
+   <defs>
+    <linearGradient id="ub-cloth" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4f72c0"/><stop offset="1" stop-color="#233f80"/></linearGradient>
+    <radialGradient id="ub-cloth-shine" cx=".35" cy=".25" r=".6"><stop stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ub-metal" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8e9ea4"/><stop offset=".45" stop-color="#f2f6f7"/><stop offset="1" stop-color="#7d8d93"/></linearGradient>
+    <linearGradient id="ub-wood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d4955a"/><stop offset="1" stop-color="#9a5a2a"/></linearGradient>
+   </defs>
+   <ellipse cx="200" cy="350" rx="120" ry="7" fill="#5d7d68" opacity=".14"/>
+   <path id="d-canopy" d="M36 176C50 90 130 44 200 44C270 44 350 90 364 176Q336.66666666666663 158 309.3333333333333 176Q282 158 254.66666666666666 176Q227.33333333333334 158 200 176Q172.66666666666666 158 145.33333333333331 176Q117.99999999999999 158 90.66666666666666 176Q63.33333333333333 158 36 176Z" fill="#fff" fill-opacity=".45" stroke-width="3" stroke="#5C827D" stroke-dasharray="9 7" stroke-linejoin="round" stroke-linecap="round"/>
+   <g id="f-canopy" opacity="0"><path d="M36 176C50 90 130 44 200 44C270 44 350 90 364 176Q336.66666666666663 158 309.3333333333333 176Q282 158 254.66666666666666 176Q227.33333333333334 158 200 176Q172.66666666666666 158 145.33333333333331 176Q117.99999999999999 158 90.66666666666666 176Q63.33333333333333 158 36 176Z" fill="url(#ub-cloth)" stroke="#1d335f" stroke-width="3" stroke-linejoin="round"/><path d="M36 176C50 90 130 44 200 44C270 44 350 90 364 176Q336.66666666666663 158 309.3333333333333 176Q282 158 254.66666666666666 176Q227.33333333333334 158 200 176Q172.66666666666666 158 145.33333333333331 176Q117.99999999999999 158 90.66666666666666 176Q63.33333333333333 158 36 176Z" fill="url(#ub-cloth-shine)"/></g>
+   <path id="d-frame" d="M200 50Q118 72 36 176M200 50Q145.33333333333331 72 90.66666666666666 176M200 50Q172.66666666666666 72 145.33333333333331 176M200 50Q227.33333333333331 72 254.66666666666666 176M200 50Q254.66666666666666 72 309.3333333333333 176M200 50Q282 72 364 176M200 26V298" fill="none" stroke-width="2.5" stroke="#5C827D" stroke-dasharray="9 7" stroke-linejoin="round" stroke-linecap="round"/>
+   <g id="f-frame" opacity="0"><path d="M200 50Q118 72 36 176M200 50Q145.33333333333331 72 90.66666666666666 176M200 50Q172.66666666666666 72 145.33333333333331 176M200 50Q227.33333333333331 72 254.66666666666666 176M200 50Q254.66666666666666 72 309.3333333333333 176M200 50Q282 72 364 176" fill="none" stroke="#c9d4d8" stroke-width="3.5" stroke-linecap="round" opacity=".85"/><path d="M200 26V300" stroke="#55666c" stroke-width="9" stroke-linecap="round"/><path d="M200 26V300" stroke="url(#ub-metal)" stroke-width="6" stroke-linecap="round"/><circle cx="200" cy="24" r="6" fill="url(#ub-metal)" stroke="#55666c" stroke-width="2"/></g>
+   <path id="d-handle" d="M200 298V318Q200 346 226 346Q252 346 252 320" fill="none" stroke-width="4" stroke="#5C827D" stroke-dasharray="9 7" stroke-linejoin="round" stroke-linecap="round"/>
+   <g id="f-handle" opacity="0"><path d="M200 298V318Q200 346 226 346Q252 346 252 320" fill="none" stroke="#6e3d1c" stroke-width="19" stroke-linecap="round"/><path d="M200 298V318Q200 346 226 346Q252 346 252 320" fill="none" stroke="url(#ub-wood)" stroke-width="15" stroke-linecap="round"/><path d="M196 304V318Q196 340 222 341" fill="none" stroke="#f1c08a" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>
+   <g transform="translate(200 112)" font-size="18"><g id="tg-canopy-todo"><rect x="-58" y="-17" width="116" height="34" rx="17" fill="#FFFEF6" stroke="#5C827D" stroke-width="1.5"/><text text-anchor="middle" dy="6" fill="#214C50">덮개 ＋</text></g><g id="tg-canopy-ok" opacity="0"><rect x="-58" y="-17" width="116" height="34" rx="17" fill="#E8F4E2" stroke="#4F8A5F" stroke-width="1.5"/><text text-anchor="middle" dy="6" fill="#1F5A3A">덮개 ✓</text></g></g><g transform="translate(200 236)" font-size="18"><g id="tg-frame-todo"><rect x="-58" y="-17" width="116" height="34" rx="17" fill="#FFFEF6" stroke="#5C827D" stroke-width="1.5"/><text text-anchor="middle" dy="6" fill="#214C50">우산살 ＋</text></g><g id="tg-frame-ok" opacity="0"><rect x="-58" y="-17" width="116" height="34" rx="17" fill="#E8F4E2" stroke="#4F8A5F" stroke-width="1.5"/><text text-anchor="middle" dy="6" fill="#1F5A3A">우산살 ✓</text></g></g><g transform="translate(300 322)" font-size="18"><g id="tg-handle-todo"><rect x="-58" y="-17" width="116" height="34" rx="17" fill="#FFFEF6" stroke="#5C827D" stroke-width="1.5"/><text text-anchor="middle" dy="6" fill="#214C50">손잡이 ＋</text></g><g id="tg-handle-ok" opacity="0"><rect x="-58" y="-17" width="116" height="34" rx="17" fill="#E8F4E2" stroke="#4F8A5F" stroke-width="1.5"/><text text-anchor="middle" dy="6" fill="#1F5A3A">손잡이 ✓</text></g></g>
+   <g id="rain"><path id="rd0" d="M70 0c-5 7-7 11 0 11s5-4 0-11Z" fill="#69bde0" stroke="#3d93bd" stroke-width="1" opacity="0"/><path id="rd1" d="M130 0c-5 7-7 11 0 11s5-4 0-11Z" fill="#69bde0" stroke="#3d93bd" stroke-width="1" opacity="0"/><path id="rd2" d="M200 0c-5 7-7 11 0 11s5-4 0-11Z" fill="#69bde0" stroke="#3d93bd" stroke-width="1" opacity="0"/><path id="rd3" d="M270 0c-5 7-7 11 0 11s5-4 0-11Z" fill="#69bde0" stroke="#3d93bd" stroke-width="1" opacity="0"/><path id="rd4" d="M330 0c-5 7-7 11 0 11s5-4 0-11Z" fill="#69bde0" stroke="#3d93bd" stroke-width="1" opacity="0"/></g>
+  </g>
    </svg>
-   <div class="pic" id="umb" style="left:200px;top:260px;width:640px;height:640px"><img src="assets/img/umbrella.webp" alt="" /></div><div class="pic" id="in0" style="left:860px;top:284px;width:212px;height:212px;border-radius:50%;overflow:hidden;border:6px solid #214D43;background:#fff"><img src="assets/img/umbrella.webp" alt="" style="position:absolute;filter:none;width:1408px;height:1408px;left:-252px;top:-350.56px;max-width:none" /></div><div class="pic" id="in1" style="left:860px;top:512px;width:212px;height:212px;border-radius:50%;overflow:hidden;border:6px solid #214D43;background:#fff"><img src="assets/img/umbrella.webp" alt="" style="position:absolute;filter:none;width:1408px;height:1408px;left:-604px;top:-406.88px;max-width:none" /></div><div class="pic" id="in2" style="left:860px;top:740px;width:212px;height:212px;border-radius:50%;overflow:hidden;border:6px solid #214D43;background:#fff"><img src="assets/img/umbrella.webp" alt="" style="position:absolute;filter:none;width:1408px;height:1408px;left:-857.44px;top:-1139.04px;max-width:none" /></div>
-   <svg id="lines" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
-   <div class="lab" id="l1" style="left:1250px;top:384px"><div class="card"><span class="tag">관찰</span><span class="main">천</span><span class="sub">펼쳐지고 접혀</span></div></div>
-   <div class="lab" id="l2" style="left:1250px;top:612px"><div class="card"><span class="tag">관찰</span><span class="main">금속</span><span class="sub">단단히 받쳐</span></div></div>
-   <div class="lab" id="l3" style="left:1250px;top:840px"><div class="card"><span class="tag">관찰</span><span class="main">나무</span><span class="sub">잡기 좋아</span></div></div>
    
+   <svg id="lines" viewBox="0 0 1920 1080" aria-hidden="true"><line id="w1-ln" x1="1250" y1="430" x2="820" y2="435" stroke="#214D43" stroke-width="4" stroke-linecap="round"/><circle id="w1-dot" cx="820" cy="435" r="10" fill="#214D43" stroke="#fff" stroke-width="4"/><line id="w2-ln" x1="1250" y1="630" x2="612" y2="615" stroke="#214D43" stroke-width="4" stroke-linecap="round"/><circle id="w2-dot" cx="612" cy="615" r="10" fill="#214D43" stroke="#fff" stroke-width="4"/><line id="w3-ln" x1="1250" y1="760" x2="612" y2="812" stroke="#214D43" stroke-width="4" stroke-linecap="round"/><circle id="w3-dot" cx="612" cy="812" r="10" fill="#214D43" stroke="#fff" stroke-width="4"/></svg>
+   <div class="lab" id="w1" style="left:1250px;top:430px"><div class="card"><span class="main">얇고 부드러워</span></div></div>
+   <div class="lab" id="w2" style="left:1250px;top:630px"><div class="card"><span class="main">가늘고 단단해</span></div></div>
+   <div class="lab" id="w3" style="left:1250px;top:760px"><div class="card"><span class="main">나뭇결이 보여</span></div></div>
+   <div id="k1" style="position:absolute;left:1135px;top:344px;width:230px;z-index:4;background:#fff;border:4px solid #214D43;border-radius:18px;padding:10px 10px 4px;text-align:center;box-shadow:0 8px 0 rgba(33,77,67,.12)"><img src="assets/img/card-cloth.webp" alt="" style="display:block;width:100%;height:96px;object-fit:contain" /><span style="display:block;font-size:44px;line-height:1.2">천</span></div><div id="k2" style="position:absolute;left:1135px;top:544px;width:230px;z-index:4;background:#fff;border:4px solid #214D43;border-radius:18px;padding:10px 10px 4px;text-align:center;box-shadow:0 8px 0 rgba(33,77,67,.12)"><img src="assets/img/card-metal.webp" alt="" style="display:block;width:100%;height:96px;object-fit:contain" /><span style="display:block;font-size:44px;line-height:1.2">금속</span></div><div id="k3" style="position:absolute;left:1135px;top:744px;width:230px;z-index:4;background:#fff;border:4px solid #214D43;border-radius:18px;padding:10px 10px 4px;text-align:center;box-shadow:0 8px 0 rgba(33,77,67,.12)"><img src="assets/img/card-wood.webp" alt="" style="display:block;width:100%;height:96px;object-fit:contain" /><span style="display:block;font-size:44px;line-height:1.2">나무</span></div>
   </div>
  </div>
  <div id="cast" class="clip" data-start="0" data-duration="15" data-track-index="2" style="z-index:2" data-layout-allow-overlap>
@@ -112,10 +128,34 @@ const K = {
  },
 };
 
-K.open(.7, 3.6);
-[0, 1, 2].forEach(i => { tl.fromTo('#z' + i, {opacity: 0}, {opacity: 1, duration: .25}, 1.6 + i * .6); tl.fromTo('#in' + i, {opacity: 0, scale: .4, transformOrigin: '0% 50%'}, {opacity: 1, scale: 1, duration: .45, ease: 'expo.out'}, 1.7 + i * .6); });
-['l1','l2','l3'].forEach((id, i) => { tl.fromTo('#' + id + ' .card', {opacity: 0, x: 40}, {opacity: 1, x: 0, duration: .4, ease: 'expo.out'}, 5.2 + i * .35); tl.fromTo('#' + id + ' .main', {opacity: 0, scale: .7}, {opacity: 1, scale: 1, duration: .3, ease: 'back.out(1.8)'}, 6.6 + i * 1.0); });
-K.close(10.6, 11.2, 12.2);
+K.open(.7, 2.5);
+K.show('#tg-canopy-todo', 1.2, .25); K.show('#tg-frame-todo', 1.5, .25); K.show('#tg-handle-todo', 1.8, .25);
+K.reveal('#k1', 2.9); K.reveal('#k2', 3.25); K.reveal('#k3', 3.6);
+// 카드를 고르면 살짝 들리고(게임의 고른 카드), 날아가 그 부분에 끼워진다.
+const fit = (k, part, pickAt, dx, dy, w) => {
+ tl.to('#' + k, {y: -12, borderColor: '#D99A1E', duration: .25, ease: 'power2.out'}, pickAt);
+ tl.to('#d-' + part, {attr: {stroke: '#C98D22'}, duration: .2}, pickAt);
+ const t = pickAt + .5;
+ tl.to('#' + k, {x: dx, y: dy, scale: .4, duration: .55, ease: 'power2.inOut'}, t);
+ tl.to('#' + k, {opacity: 0, duration: .14}, t + .45);
+ tl.fromTo('#f-' + part, {opacity: 0, scale: .86, transformOrigin: '50% 50%'}, {opacity: 1, scale: 1, duration: .45, ease: 'back.out(1.6)'}, t + .5);
+ K.out('#d-' + part, t + .5, .25);
+ K.out('#tg-' + part + '-todo', t + .7, .12); K.show('#tg-' + part + '-ok', t + .72, .2);
+ K.label(w, t + .9, 9.9);
+};
+fit('k1', 'canopy', 4.5, -610, -15, 'w1');
+fit('k2', 'frame', 6.0, -630, 25, 'w2');
+fit('k3', 'handle', 7.4, -560, 45, 'w3');
+// 셋째 장면: 완성된 우산 위로 빗방울이 떨어져 튕겨 나간다(게임 완성 장면과 같은 움직임).
+// 아래쪽 두 줄 자막 자리를 비우려고 우산 판을 꼭대기 기준으로 살짝 줄인다.
+K.cam(9.95, .9, 610, 260, .6);
+[[96, -46], [60, -34], [38, 30], [60, 34], [96, 46]].forEach(([hit, dx], i) => {
+ const t = 9.95 + i * .2;
+ tl.fromTo('#rd' + i, {opacity: 0, x: 0, y: 0}, {opacity: 1, duration: .15}, t);
+ tl.to('#rd' + i, {y: hit, duration: .6, ease: 'power1.in'}, t);
+ tl.to('#rd' + i, {x: dx, y: hit + 90, opacity: 0, duration: .6, ease: 'power1.out'}, t + .6);
+});
+K.close(11.0, 11.6, 12.6);
 window.__timelines["main"] = tl;
 </script>
 </body>

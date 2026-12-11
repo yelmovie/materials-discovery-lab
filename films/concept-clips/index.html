@@ -54,11 +54,11 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
     <circle id="r1" cx="435" cy="460" r="78" fill="none" stroke="#214D43" stroke-width="5" stroke-dasharray="14 12" opacity="0"/><circle id="r2" cx="652" cy="640" r="66" fill="none" stroke="#214D43" stroke-width="5" stroke-dasharray="14 12" opacity="0"/><circle id="r3" cx="752" cy="866" r="70" fill="none" stroke="#214D43" stroke-width="5" stroke-dasharray="14 12" opacity="0"/>
    </svg>
    <div class="pic" id="umb" style="left:260px;top:250px;width:700px;height:700px"><img src="assets/img/umbrella.webp" alt="" /></div>
-   <svg id="lines" viewBox="0 0 1920 1080" aria-hidden="true"><line id="l1-ln" x1="1150" y1="360" x2="435" y2="460" stroke="#214D43" stroke-width="4" stroke-linecap="round"/><circle id="l1-dot" cx="435" cy="460" r="10" fill="#214D43" stroke="#fff" stroke-width="4"/><line id="l2-ln" x1="1150" y1="600" x2="652" y2="640" stroke="#214D43" stroke-width="4" stroke-linecap="round"/><circle id="l2-dot" cx="652" cy="640" r="10" fill="#214D43" stroke="#fff" stroke-width="4"/><line id="l3-ln" x1="1150" y1="840" x2="752" y2="866" stroke="#214D43" stroke-width="4" stroke-linecap="round"/><circle id="l3-dot" cx="752" cy="866" r="10" fill="#214D43" stroke="#fff" stroke-width="4"/></svg>
-   <div class="lab" id="l1" style="left:1150px;top:360px"><div class="card"><span class="main">천</span><span class="sub">펼쳐지고 접혀</span></div></div>
-   <div class="lab" id="l2" style="left:1150px;top:600px"><div class="card"><span class="main">금속</span><span class="sub">단단히 받쳐</span></div></div>
-   <div class="lab" id="l3" style="left:1150px;top:840px"><div class="card"><span class="main">나무</span><span class="sub">잡기 좋아</span></div></div>
-   
+   <svg id="lines" viewBox="0 0 1920 1080" aria-hidden="true"><line id="l1-ln" x1="1150" y1="375" x2="435" y2="460" stroke="#214D43" stroke-width="4" stroke-linecap="round"/><circle id="l1-dot" cx="435" cy="460" r="10" fill="#214D43" stroke="#fff" stroke-width="4"/><line id="l2-ln" x1="1150" y1="590" x2="652" y2="640" stroke="#214D43" stroke-width="4" stroke-linecap="round"/><circle id="l2-dot" cx="652" cy="640" r="10" fill="#214D43" stroke="#fff" stroke-width="4"/><line id="l3-ln" x1="1150" y1="800" x2="752" y2="866" stroke="#214D43" stroke-width="4" stroke-linecap="round"/><circle id="l3-dot" cx="752" cy="866" r="10" fill="#214D43" stroke="#fff" stroke-width="4"/></svg>
+   <div class="lab" id="l1" style="left:1150px;top:375px"><div class="card"><span class="tag">덮개</span><span class="main">천</span><span class="sub">펼쳐지고 접혀</span></div></div>
+   <div class="lab" id="l2" style="left:1150px;top:590px"><div class="card"><span class="tag">우산살</span><span class="main">금속</span><span class="sub">단단히 받쳐</span></div></div>
+   <div class="lab" id="l3" style="left:1150px;top:800px"><div class="card"><span class="tag">손잡이</span><span class="main">나무</span><span class="sub">잡기 좋아</span></div></div>
+   <div id="nb1" style="position:absolute;left:463px;top:372px;width:60px;height:60px;box-sizing:border-box;border-radius:50%;background:#214D43;border:5px solid #fff;color:#fff;font-size:34px;line-height:50px;text-align:center;z-index:3">1</div><div id="nb2" style="position:absolute;left:670px;top:562px;width:60px;height:60px;box-sizing:border-box;border-radius:50%;background:#214D43;border:5px solid #fff;color:#fff;font-size:34px;line-height:50px;text-align:center;z-index:3">2</div><div id="nb3" style="position:absolute;left:772px;top:786px;width:60px;height:60px;box-sizing:border-box;border-radius:50%;background:#214D43;border:5px solid #fff;color:#fff;font-size:34px;line-height:50px;text-align:center;z-index:3">3</div>
   </div>
  </div>
  <div id="cast" class="clip" data-start="0" data-duration="15" data-track-index="2" style="z-index:2" data-layout-allow-overlap>
@@ -114,6 +114,7 @@ const K = {
 
 K.open(.7, 4.4);
 K.ring('#r1', 2.3, 5.0); K.ring('#r2', 2.8, 5.0); K.ring('#r3', 3.3, 5.0);
+K.show('#nb1', 2.4, .25); K.show('#nb2', 2.9, .25); K.show('#nb3', 3.4, .25);
 K.cam(5.0, 1.06, 610, 600);
 K.label('l1', 5.6); K.label('l2', 6.8); K.label('l3', 8.0);
 K.cam(10.0, 1, 610, 600, .7);

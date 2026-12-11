@@ -19,18 +19,18 @@
       "files": [
         {
           "name": "S01.mp4",
-          "bytes": 359293,
-          "sha256": "75e59324013e2327ea5f16e357f05fed913169a79ae445470710e32d1a9e9be9"
+          "bytes": 366549,
+          "sha256": "90b5da689dafda1cf7b4b031d67c72d0a56fd0e4da0e5e1c5b9aa69143da90b9"
         },
         {
           "name": "S01.webm",
-          "bytes": 355213,
-          "sha256": "10a80da216d18b77744b40f2e205c541bae69e883129de81a8ca11c680628f00"
+          "bytes": 369941,
+          "sha256": "3561fa3b7575f16c76580cc962350305a7de2a71773ef5c8df821faa88c762c1"
         },
         {
           "name": "S01.webp",
-          "bytes": 29578,
-          "sha256": "5ac715dd7cc9697a7c97850c26ff2a026febbaf6961de330402bf4398b84b487"
+          "bytes": 31474,
+          "sha256": "a815f101efbbacf2cc16481a51a65cbedfd35d04799ea7d4fb0b01924ca0fe8f"
         }
       ]
     },
@@ -43,18 +43,18 @@
       "files": [
         {
           "name": "S02.mp4",
-          "bytes": 313330,
-          "sha256": "5a7ae7c812687b82c4c39ec59ed2d41cf2d1086777d24af182a5458dece96550"
+          "bytes": 370546,
+          "sha256": "5c9f6dce98832e561cd141c4ff57630ef7fbb567f25719d7b3254af64a1d3e0e"
         },
         {
           "name": "S02.webm",
-          "bytes": 337203,
-          "sha256": "13696b7127f004256f1288c7efa2408a88d56b959989eb3b4ec8f2a7be7e6332"
+          "bytes": 388304,
+          "sha256": "e02e41d20b5406fcf0fe9f327c4e7de7f62585548fc36d052e181789f6014dd9"
         },
         {
           "name": "S02.webp",
-          "bytes": 36394,
-          "sha256": "a405a88a319d6bfa60ed3cc4d5a50190e400327e0648e8d93254224069939b5f"
+          "bytes": 23010,
+          "sha256": "f712014e7fd6435af150bd5f4d4cf35121482d26d702709fa3b486a025a6416a"
         }
       ]
     },
@@ -67,18 +67,18 @@
       "files": [
         {
           "name": "S03.mp4",
-          "bytes": 314864,
-          "sha256": "184db8a1adf1dcacf3e4c07f6f92b5c6c92eb19665073614bd370bf07d5368aa"
+          "bytes": 321385,
+          "sha256": "43365add0054c320ff2fda1a942768e51a08338b46ec47db967debc7c57e4a46"
         },
         {
           "name": "S03.webm",
-          "bytes": 318450,
-          "sha256": "95e0af9f370ae02c384d96b5f3e1d3bd0926744168e05a3fd56fe3e952023799"
+          "bytes": 320535,
+          "sha256": "64ccc51c2472f7da7f15525a69ce8fb47baf010d2135ac30401ff52a45cfdb9d"
         },
         {
           "name": "S03.webp",
-          "bytes": 23752,
-          "sha256": "d564460f3612daa307feba68c1c4c16d394eb0af3477eb1728129e3f9534263f"
+          "bytes": 23872,
+          "sha256": "57e58fe5d6cd4fc925f5c669e6e56cf0d6560af300b4024fc4bc3476c724ac0d"
         }
       ]
     },
@@ -139,18 +139,18 @@
       "files": [
         {
           "name": "S06.mp4",
-          "bytes": 296851,
-          "sha256": "5fac3064445d16532fdcd52632e7c71697329c72edd2a08c73048572da9dab5b"
+          "bytes": 322556,
+          "sha256": "7432150790467006442395a34cfb3fdaef8617fa77331b0076c786393f2a3c38"
         },
         {
           "name": "S06.webm",
-          "bytes": 300100,
-          "sha256": "d64a0277b2c5bd5812f786380c8ccd5209a7a6ad2fc1bdcd1e3901607af0dd94"
+          "bytes": 326385,
+          "sha256": "3c5712b5ff1966b3a4292d3a86523cde877f05cf273eae8ddaa02438cc904990"
         },
         {
           "name": "S06.webp",
-          "bytes": 24714,
-          "sha256": "a4c8b0b1dc2fa7aa26e396934bfd613ef810eae5593744b5747d017d2510f404"
+          "bytes": 28502,
+          "sha256": "f621bdc32c72a1621d3d69c90737f7fe5a291385a44c6069c70c9235a4b3fbf1"
         }
       ]
     },
@@ -187,18 +187,18 @@
       "files": [
         {
           "name": "S08.mp4",
-          "bytes": 274003,
-          "sha256": "35b7a37d8ed948af0c9693b7932c4a20047d045f05b2471591e8768fdf3331a5"
+          "bytes": 312188,
+          "sha256": "2d402a2d72a4bed3bfe0c51849b7fc69385ef31afdb2ad4e21cf4eb659e45c67"
         },
         {
           "name": "S08.webm",
-          "bytes": 282511,
-          "sha256": "115268021b4044345d8de95521d174f5f64733c9acede9111ad906ea2d6c4f17"
+          "bytes": 327467,
+          "sha256": "744a02e88042478fb52d7ead224689d5f6ac3573a51faea43ffe8beff0ef8eb6"
         },
         {
           "name": "S08.webp",
-          "bytes": 22782,
-          "sha256": "27a4c9632849e00c09ff649b59affc51d135c2f8d42fdc8e73edc7c595e974a6"
+          "bytes": 24688,
+          "sha256": "bf793b8c4a1cfacee2199ef6af028389e91fb7188cdb2241d5910e28fb21bc98"
         }
       ]
     },
