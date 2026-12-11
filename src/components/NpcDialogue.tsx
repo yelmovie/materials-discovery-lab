@@ -15,7 +15,9 @@ type Props = {
 };
 
 // Lines whose text changed were recorded again under a new name (old files kept). docs/VOICE-FILL-20261118.json lists them.
-const REVOICED:Record<string,string>={'dandani-mission-0':'dandani-mission-0-v2','dandani-mission-1':'dandani-mission-1-v2','banguli-mission-0':'banguli-mission-0-v2','banguli-mission-1':'banguli-mission-1-v2'};
+const REVOICED:Record<string,string>={'dandani-mission-0':'dandani-mission-0-v2','dandani-mission-1':'dandani-mission-1-v2','banguli-mission-0':'banguli-mission-0-v2','banguli-mission-1':'banguli-mission-1-v2',
+  // 2026-12-11 공방을 되살린 까닭을 말하는 복구 대사와, 제작소가 왜 물대포를 찾는지 말하는 토리의 의뢰
+  ...Object.fromEntries(['moru-reward','dandani-reward','banguli-reward','barami-reward','tori-reward','tori-mission-0','tori-mission-1','tori-mission-2'].map(k=>[k,k+'-v2']))};
 
 export function NpcDialogue({npc,name,lines,kind,muted,reducedMotion,children,detail}:Props) {
   const [index,setIndex]=useState(0);

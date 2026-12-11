@@ -141,7 +141,7 @@ with sync_playwright() as p:
   page.wait_for_function('()=>{const b=document.querySelector(".activity-footer .primary");return b&&!b.disabled&&b.innerText.includes("개념 보고")}',timeout=8000)
   concept_done(page)
   if page.locator('dialog[open]').count():
-   shot(page,f'reward-{screen}');reward=page.get_by_role('button',name=re.compile('불이 켜진 공방'))
+   shot(page,f'reward-{screen}');reward=page.get_by_role('button',name=re.compile('달라진 공방'))
    if reward.count():reward.click()
    else:close_dialog(page)
  # Small, real-pointer manipulation checks.

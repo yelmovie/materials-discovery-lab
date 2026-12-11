@@ -35,7 +35,7 @@ export function guidance(s:Save,id:Screen):[string,string,string]{
   }
   case 'S10':{
    const left=cannonJobs.filter(j=>!s.checkpoints.cannonJobs.includes(j)).length;
-   return [left?`남은 일 ${left}개. 겨누고, 펌프를 누르고, 쏴 봐요.`:concept.takeaway,'높이 보내려면 공기를 더 넣어요. 젖으면 안 되는 곳은 물을 빼요.',concept.observe];
+   return [left?`남은 곳 ${left}개. 고칠 곳을 누르고, 펌프를 누른 뒤 쏴 봐요.`:concept.takeaway,'높이 보내려면 공기를 더 넣어요. 젖으면 안 되는 곳은 물을 빼요.',concept.observe];
   }
  }
 }

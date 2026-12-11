@@ -27,7 +27,7 @@ export default function FinalPanels({navigate}:{navigate:(phase:Phase)=>void}){
   document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',stop);
   return()=>{document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',stop);stop();};
  },[endingLine,quietVoice]);
- if(!valid&&phase!=='certificate'&&!demo)return <div className="final-card"><h2>물대포로 세 가지 일을 먼저 해 줘</h2><p>화분, 렌즈, 창문을 모두 고치면 코어를 켤 수 있어.</p><button className="primary" onClick={()=>navigate('activity')}>물대포로 돌아가기</button></div>;
+ if(!valid&&phase!=='certificate'&&!demo)return <div className="final-card"><h2>물대포로 제작소 세 곳을 먼저 고쳐 줘</h2><p>화분, 렌즈, 창문을 모두 고치면 코어를 켤 수 있어.</p><button className="primary" onClick={()=>navigate('activity')}>물대포로 돌아가기</button></div>;
  if(phase==='report')return <div className="final-card report">
   <div className="evidence-report">{save.evidence.map(e=>{
    const workshop=Number(e.id.slice(1));

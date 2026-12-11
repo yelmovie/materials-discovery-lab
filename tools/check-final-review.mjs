@@ -103,7 +103,7 @@ async function finish(p,id,dir,run){
  const leave=p.locator('.concept-actions .primary');await leave.waitFor();
  await p.waitForFunction(()=>{const b=document.querySelector('.concept-actions .primary');return b&&!b.disabled;},null,{timeout:30000});
  await tap(leave);
- if(Number(id.slice(1))%2===0)await tap(role(p,/불이 켜진 공방/));
+ if(Number(id.slice(1))%2===0)await tap(role(p,/달라진 공방/));
  run.steps.push(id+' complete with requests, concept, reward'+(order?', maker':''));
 }
 // 물대포 조작 대신 저장값으로 S09 조립(cannonStep 3)·S10 세 가지 일(cannonJobs)을 끝낸 상태로 다시 연다.

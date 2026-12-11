@@ -101,7 +101,7 @@ try{
    await button(p,'더미 모양이 바뀌는 건 알갱이 자리가 바뀌어서예요').click();check((await footer.innerText()).includes('적용 의뢰 마무리'),'missing request wrap-up');
    await footer.click();await p.getByText('두 의뢰를 해결했어요!',{exact:true}).waitFor();
    await footer.click();const concept=p.locator('.concept-actions .primary');await concept.waitFor();await concept.click({timeout:15000});
-   await p.getByRole('button',{name:/불이 켜진 공방/}).click();
+   await p.getByRole('button',{name:/달라진 공방/}).click();
    await p.waitForURL('**/#world');
    const completed=await saved(p);
    check(completed.completedScreens.includes('S06')&&completed.evidence.some(e=>e.id==='E03'),'stage completion or reward unrecorded');

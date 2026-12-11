@@ -1,6 +1,6 @@
-// 발명 제작소 공기 물대포(S09 조립 · S10 세 가지 일, 2026-12-11) 화면 검사.
+// 발명 제작소 공기 물대포(S09 조립 · S10 제작소 세 곳 고치기, 2026-12-11) 화면 검사.
 // S09: 미리 생각 → 통(틀린 후보 써 보기 → 플라스틱 병) → 마개(새는 마개 → 고무 마개) → 펌프 3번 → 집게 풀기.
-// S10: 미리 생각 → 모자란 공기로 창문 쏘기(실패) → 화분 → 렌즈에 물(젖음) → 물 빼고 렌즈 → 펌프 3번으로 창문.
+// S10: 미리 생각 → 고칠 곳 누르기 → 모자란 공기로 창문 쏘기(실패) → 화분 → 렌즈에 물(젖음) → 물 빼고 렌즈 → 펌프 3번으로 창문. 차례마다 빛나는 것 하나.
 // 실행: PLAYWRIGHT_MODULE_PATH=<playwright 모듈 경로> QA_OUTPUT=<스크린샷 폴더> node tools/check-water-cannon.mjs http://127.0.0.1:5461
 import {createRequire} from 'node:module';import {createServer} from 'vite';import {mkdirSync,writeFileSync} from 'node:fs';
 const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE_PATH||'playwright');
@@ -99,28 +99,38 @@ try{
   await p.locator('.wc-use').waitFor();await layout(p,'S10 start');await shot10('S10-1-start');
   const jobs=async()=>[...(await saved(p)).checkpoints.cannonJobs].sort().join(',');
   const nozzle=p.locator('.wc-nozzle');
-  const aimAt=async name=>{
-   for(let i=0;i<3&&!(await nozzle.getAttribute('aria-label')).includes(name);i++){await reachable(p,nozzle,'nozzle');await tap(nozzle);}
-   check((await nozzle.getAttribute('aria-label')).includes(name),'nozzle did not turn to '+name);
+  // 처음에는 고칠 곳만 빛나고 병 속·펌프 단추는 아직 없다.
+  await guide(p,'고칠 곳');check(await p.locator('.wc-target.is-hint').count()===3&&await tools(p).locator('.wc-job.is-hint').count()===3,'the three places do not glow at the start');
+  check(await tools(p).getByRole('button',{name:/펌프 누르기/}).count()===0,'pump shows before a place is picked');
+  // 고칠 곳은 그림을 눌러도, 목록을 눌러도 된다. 누르면 노즐이 그쪽을 겨눈다.
+  let turn=0;
+  const pick=async job=>{
+   const place=turn++%2?tools(p).locator('.wc-job').nth(['plant','lens','window'].indexOf(job)):p.locator(`.wc-target[data-job="${job}"]`);
+   await reachable(p,place,'place '+job);await tap(place);
+   await p.locator(`.wc-target.is-picked[data-job="${job}"]`).waitFor({timeout:4000});
   };
-  const fire=async(mode,aim,pumps,expect)=>{
-   await tap(tools(p).locator('.choice').filter({hasText:mode==='water'?'물 채우기':'물 빼기'}));await aimAt(aim);
+  const lit=async name=>{check(await tools(p).getByRole('button',{name}).getAttribute('data-next-action')==='true',`${name} is not the lit next move`);};
+  const fire=async(mode,job,pumps,expect)=>{
+   await pick(job);await lit(/펌프 누르기/);
+   await tap(tools(p).locator('.choice').filter({hasText:mode==='water'?'물 채우기':'물 빼기'}));
    for(let i=0;i<pumps;i++)await tap(i%2?tools(p).getByRole('button',{name:/펌프 누르기/}):p.locator('.wc-pump'));
-   const go=tools(p).getByRole('button',{name:'집게 풀어 쏘기'});await reachable(p,go,'fire button');await tap(go);
-   // 결과 글은 패널과 아래 안내 줄에 나온다(낮은 화면에서는 패널 속 결과 글을 숨기고, 다 끝나면 안내 줄은 예상 비교로 바뀐다).
-   await p.waitForFunction(t=>[...document.querySelectorAll('.next-step,.cannon-stage .sample-feedback')].some(e=>e.textContent.includes(t)),expect,{timeout:8000}).catch(async()=>{throw Error(`${mode}/${aim}/${pumps}: guide "${await p.locator('.next-step').textContent()}" lacks "${expect}"`);});
+   const go=tools(p).getByRole('button',{name:'집게 풀어 쏘기'});await lit('집게 풀어 쏘기');await reachable(p,go,'fire button');await tap(go);
+   // 결과 글은 아래 안내 줄 한 곳에만 나온다(다 끝나면 안내 줄은 예상 비교로 바뀐다).
+   await p.waitForFunction(t=>document.querySelector('.next-step')?.textContent.includes(t)||document.querySelectorAll('.wc-target.is-done').length===3,expect,{timeout:8000}).catch(async()=>{throw Error(`${mode}/${job}/${pumps}: guide "${await p.locator('.next-step').textContent()}" lacks "${expect}"`);});
   };
   if(width===1280&&!reduced){
-   // 마우스로 노즐 끝을 위로 끌어 「높게」에 맞춘다.
+   // 마우스로 노즐 끝을 위로 끌면 높은 창문을 겨눈다.
    const b=await nozzle.boundingBox();await p.mouse.move(b.x+b.width*.8,b.y+b.height/2);await p.mouse.down();
-   for(let i=1;i<=10;i++)await p.mouse.move(b.x+b.width*.8-i*4,b.y+b.height/2-i*12);await p.mouse.up();
-   check((await nozzle.getAttribute('aria-label')).includes('높게'),'dragging the nozzle up did not aim high');run.checks.push('mouse drag turns the nozzle to the high aim');
+   for(let i=1;i<=10;i++)await p.mouse.move(b.x+b.width*.8+i*2,b.y+b.height/2-i*12);await p.mouse.up();
+   await p.locator('.wc-target.is-picked[data-job="window"]').waitFor({timeout:4000}).catch(()=>{throw Error('dragging the nozzle up did not aim at the window');});run.checks.push('mouse drag turns the nozzle to the high window');
   }
-  await fire('water','높게',1,'못 갔어');check(await jobs()==='','short shot was credited');await shot10('S10-2-short');
-  await fire('water','낮게',1,'새싹');check(await jobs()==='plant','plant not credited');await shot10('S10-3-plant');
-  await fire('water','가운데',1,'젖었어');check(await p.locator('.wc-target.is-wet').count()===1,'wet lens not shown');check(await jobs()==='plant','wet lens was credited');await shot10('S10-4-wet-lens');
-  await fire('air','가운데',2,'렌즈 먼지');check(await jobs()==='lens,plant','lens not credited');await shot10('S10-5-lens');
-  await fire('water','높게',3,'창문');check(await jobs()==='lens,plant,window','window not credited');
+  await fire('water','window',1,'못 갔어');check(await jobs()==='','short shot was credited');check(await p.locator('.wc-target.is-picked[data-job="window"]').count()===1,'a missed place did not stay picked');await shot10('S10-2-short');
+  await fire('water','plant',1,'새싹');check(await jobs()==='plant','plant not credited');
+  // 고친 뒤에는 남은 두 곳만 다시 빛나고, 안내가 다음에 누를 곳을 말한다.
+  await guide(p,'다음에 고칠 곳');check(await p.locator('.wc-target.is-hint').count()===2&&await p.locator('.wc-target.is-picked').count()===0,'the two places left do not glow after a fix');await shot10('S10-3-plant');
+  await fire('water','lens',1,'젖었어');check(await p.locator('.wc-target.is-wet').count()===1,'wet lens not shown');check(await jobs()==='plant','wet lens was credited');await shot10('S10-4-wet-lens');
+  await fire('air','lens',2,'렌즈 먼지');check(await jobs()==='lens,plant','lens not credited');await shot10('S10-5-lens');
+  await fire('water','window',3,'창문');check(await jobs()==='lens,plant,window','window not credited');
   check(await p.locator('.wc-target.is-done').count()===3,'cleaned pictures not shown');await shot10('S10-6-done');await layout(p,'S10 done');
   await p.waitForFunction(()=>{const b=document.querySelector('.activity-footer>button');return b&&!b.disabled&&b.textContent.includes('새 의뢰');});
   run.checks.push('S10: short shot, wet lens and air-only lens all explained; three jobs credited once each and shown as fixed');

@@ -44,7 +44,7 @@ def finish(page,screen,failure=False):
    page.get_by_role('button',name='개념 영상 일시 정지').click();t=page.locator('video').evaluate('(v)=>v.currentTime');page.get_by_role('button',name='이어서 보기').click();page.wait_for_function('(t)=>document.querySelector("video").currentTime>t+.1',arg=t);events.append('Video pause/resume preserves time')
  page.locator('.concept-actions .primary').click()
  if failure:page.unroute('**/assets/concepts/S02.*')
- if int(screen[1:])%2==0:page.get_by_role('button',name='불이 켜진 공방 보러 가기').click()
+ if int(screen[1:])%2==0:page.get_by_role('button',name='달라진 공방 보러 가기').click()
  events.append(screen+' lab + 2 transfer tasks + concept + continuation');print(screen+' OK',flush=True)
  page.wait_for_timeout(80)
 

@@ -294,3 +294,9 @@ THE SOFTWARE.
 
 - `generated/cannon/`의 13장(종이 상자 `paper-box.webp`, 그물 주머니 `net-bag.webp`, 플라스틱 병 `bottle.webp`, 나무 마개 `stopper-wood.webp`, 휴지 뭉치 `stopper-tissue.webp`, 고무 마개 `stopper-rubber.webp`, 마른·싱싱한 화분 `plant-dry.webp`·`plant-fresh.webp`, 먼지 낀·깨끗한 창문 `window-dusty.webp`·`window-clean.webp`, 먼지 낀·깨끗한 현미경 `microscope-dusty.webp`·`microscope-clean.webp`, 완성된 물대포 `water-cannon.webp`)과 의뢰 그림 `generated/quests/quest-5.webp`, 성취 카드 `reward-cards/card-5-invention.webp`·`thumb-5-invention.webp`는 메인 키아트와 기존 병·펌프·의뢰 그림(카드는 기존 카드 5)을 화풍 참조로 붙여 ChatGPT 구독의 Codex 내장 이미지 생성(GPT 이미지)으로 만들었다. 카드는 기존 두 캐릭터·공방 배경·구도를 유지하고 가운데 물건만 물대포로 바꿨다. 새 그림에는 글자·인물을 넣지 않았다(카드는 기존 캐릭터만).
 - 원본 PNG는 `references/generated/cannon-20261211/`의 `sheet-props.png`, `net-bag.png`, `sheet-targets.png`, `water-cannon.png`, `quest-5b.png`, `card-5.png`이고, 바꾸기 전 파일은 같은 폴더 `old/`에 있다. 자르기·WebP 변환은 `scripts/prepare-cannon-art.cjs`로 다시 만들 수 있다. 상업 이용 근거(ChatGPT 요금제·이미지 약관)는 계정 기록과 함께 별도 보관이 필요하다.
+
+### 공기 물대포 장치 그림 (둘째 묶음) · 2026-12-11
+
+- S09·S10 장치를 화면에서 선으로 그리던 것을 그림으로 바꿨다. `generated/cannon/`의 12장: 세로 관 `riser.webp`, 노즐 `nozzle.webp`, 집게 `clip.webp`·`clip-open.webp`, 물통 `jug.webp`, 받침대 `stand.webp`, 탁자 `table.webp`, 물보라 `splash.webp`, 바람 `puff.webp`, 물웅덩이 `puddle.webp`, 반짝임 `sparkle.webp`, 제작소 벽 `workshop-wall.webp`. 완성된 물대포 그림(`water-cannon.png`)을 화풍 참조로 붙여 ChatGPT 구독의 Codex 내장 이미지 생성(GPT 이미지)으로 만들었다. 글자는 그림에 넣지 않았다.
+- 원본 PNG는 `references/generated/cannon-rig-20261211/`의 `sheet-rig.png`(관·노즐·호스·집게·물통·받침대), `sheet-fx.png`(탁자·물보라·바람·물웅덩이·열린 집게·반짝임), `scene-wall.png`이다. 자르기·WebP 변환은 `scripts/prepare-cannon-rig-art.cjs`. 시트의 호스 그림은 쓰지 않았다(펌프 꼭지에서 마개까지 자리에 맞춰 이어야 해서 화면에서 같은 색 선으로 그린다). 물 높이·공기 점·물줄기도 움직여야 해서 그림 위에 그린다.
+- 상업 이용 근거는 위 첫 묶음과 같다.

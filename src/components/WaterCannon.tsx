@@ -1,9 +1,10 @@
-// 발명 제작소(S09·S10) 공기 물대포(2026-12-11). S09: 통 → 마개 → 발사를 써 보고, 보고, 고친다. S10: 물대포로 공방의 세 가지 일을 한다.
+// 발명 제작소(S09·S10) 공기 물대포(2026-12-11). S09: 통 → 마개 → 발사를 써 보고, 보고, 고친다. S10: 물대포로 제작소의 세 곳(시든 새싹, 먼지 낀 렌즈, 얼룩진 창문)을 고친다.
 // 틀린 후보를 써 보는 것은 화면 상태로만 두고, 도메인에는 맞는 단계(cannon)와 해낸 일(cannonShot)만 보낸다.
-// 장치는 물 높이와 공기 점이 움직여야 해서 SVG로 그리고, 후보·목표물은 그림(public/assets/generated/cannon)을 쓴다.
+// 장치·후보·목표물·제작소 벽은 모두 그림(public/assets/generated/cannon)이고, 움직여야 하는 것(물 높이, 공기 점, 물줄기)만 SVG로 그 위에 그린다.
+// S10은 고칠 곳을 누르면 노즐이 그쪽을 겨눈다: 고칠 곳 → 병 속(물·공기만) → 펌프 → 쏘기. 한 번에 한 가지만 빛난다.
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent} from 'react';
 import {useGame} from '../state/GameContext';
-import {cannonJobs,shotOutcome,type Aim,type CannonJob} from '../domain/model';
+import {cannonJobs,jobAims,shotOutcome,type Aim,type CannonJob} from '../domain/model';
 import {DragBoard} from './DragBoard';
 import {Panel,Choice,useActivityGuide} from '../screens/activity-kit';
 import {useExperimentPlayback} from './ExperimentPlayback';
@@ -24,23 +25,25 @@ const STOPPERS:Candidate[]=[
 ];
 const FIRE_RECORD='넣은 공기가 병 위쪽 자리를 차지하고, 물을 관 밖으로 밀어냈어.';
 const STEP_NAMES=['통 고르기','마개 고르기','발사'];
-// 병(가로 80, 몸통 아래 끝 y=0 기준)을 그리는 경로. 두 화면이 같은 병을 다른 자리·크기로 쓴다.
-const BOTTLE='M26 -166 V-150 Q26 -140 14 -134 Q0 -126 0 -110 V-12 Q0 0 12 0 H68 Q80 0 80 -12 V-110 Q80 -126 66 -134 Q54 -140 54 -150 V-166 Z';
 // 공기 점: 넣은 횟수만큼 병 위쪽(물 위)에 모인다. spread = 물이 나간 뒤 넓어진 공기 자리까지 퍼진다.
 function airDots(count:number,top:number,bottom:number){
  const rows=Math.ceil(count/4),gap=Math.max(6,(bottom-top-10)/Math.max(rows,1));
  return Array.from({length:count},(_,i)=>{const col=i%4,row=Math.floor(i/4);return <circle key={i} className="wc-air-dot" cx={17+col*15+(row%2)*7} cy={top+5+(row+.5)*gap} r={3.4+(i%3)*.8}/>;});
 }
-const FULL=-96; // 병 속 물 높이(병 바닥 0 기준). 위쪽 빈자리에 공기가 모인다.
-function Bottle({drop=0,air=0,airBottom=FULL,id}:{drop?:number;air?:number;airBottom?:number;id:string}){
+const FULL=-96,BOTTLE_H=175; // 병 그림은 가로 80, 세로 175(바닥 y=0). FULL = 병 속 물 높이. 위쪽 빈자리에 공기가 모인다.
+// 병 그림 위에 물과 공기 점을 얹는다. 병 그림의 알파를 조금 줄여 가면으로 써서 물이 병 안쪽에만 보인다. tube = 마개에서 내려온 관.
+function Bottle({drop=0,air=0,airBottom=FULL,id,tube=false}:{drop?:number;air?:number;airBottom?:number;id:string;tube?:boolean}){
  return <g className="wc-bottle">
-  <defs><clipPath id={id}><path d={BOTTLE}/></clipPath></defs>
-  <path d={BOTTLE} fill="#eef9ff" opacity=".9"/>
-  <g clipPath={`url(#${id})`}><rect className="wc-water" x="-4" y={FULL} width="88" height={-FULL+4} style={{transform:`translateY(${drop}px)`}}/>{airDots(air,-126,airBottom)}</g>
-  <path d={BOTTLE} fill="none" stroke="#2f5566" strokeWidth="4" strokeLinejoin="round"/>
-  <path d="M10 -104 V-22" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".75"/>
+  <defs><mask id={id} style={{maskType:'alpha'}}><image href={`${ART}bottle.webp`} x="5" y={-BOTTLE_H+4} width="70" height={BOTTLE_H-9} preserveAspectRatio="none"/></mask></defs>
+  <image href={`${ART}bottle.webp`} x="0" y={-BOTTLE_H} width="80" height={BOTTLE_H} preserveAspectRatio="none"/>
+  <g mask={`url(#${id})`}><rect className="wc-water" x="-4" y={FULL} width="88" height={-FULL+4} style={{transform:`translateY(${drop}px)`}}/>{airDots(air,-128,airBottom)}</g>
+  {tube&&<><path d="M40 -160 V-14" stroke="#6d98a8" strokeWidth="6" strokeLinecap="round" opacity=".55"/><path d="M40 -160 V-14" stroke="#f4fcff" strokeWidth="3" strokeLinecap="round" opacity=".85"/></>}
  </g>;
 }
+// 호스는 펌프 아래 꼭지에서 마개까지 자리에 맞춰 이어야 해서, 그림과 같은 테두리·초록·빛 세 겹 선으로 그린다.
+const Hose=({d}:{d:string})=><g className="wc-hose" fill="none" strokeLinecap="round"><path d={d} stroke="#5a4326" strokeWidth="11"/><path d={d} stroke="#3ea78c" strokeWidth="8"/><path d={d} stroke="#a6e3cf" strokeWidth="2" opacity=".7" transform="translate(-1.6 -1.6)"/></g>;
+// 장치 그림을 미리 불러 둬서 단계가 바뀔 때 늦게 뜨지 않게 한다.
+const preload=(names:string[])=>{for(const n of names)new Image().src=`${ART}${n}.webp`;};
 const press=(run:()=>void,disabled=false)=>({role:'button',tabIndex:disabled?-1:0,'aria-disabled':disabled||undefined,onClick:()=>{if(!disabled)run();},onKeyDown:(e:KeyboardEvent)=>{if((e.key==='Enter'||e.key===' ')&&!disabled){e.preventDefault();run();}}});
 function useLater(reduced:boolean){
  const timer=useRef<number|undefined>(undefined);useEffect(()=>()=>window.clearTimeout(timer.current),[]);
@@ -51,6 +54,7 @@ export function CannonBuild(){
  const {save,dispatch}=useGame(),reduced=save.settings.reducedMotion,saved=save.checkpoints.cannonStep;
  const [view,setView]=useState(Math.min(saved,2)),[placed,setPlaced]=useState<string|null>(null),[run,setRun]=useState<'idle'|'busy'|'seen'>('idle');
  const [tried,setTried]=useState<string[]>([]),[air,setAir]=useState(saved===3?3:0),[fired,setFired]=useState(saved===3),[presses,setPresses]=useState(0);
+ useEffect(()=>preload(['workshop-wall','stand','bottle','jug','puddle','riser','nozzle','clip','clip-open','splash']),[]);
  const later=useLater(reduced),list=view===0?CONTAINERS:STOPPERS,cand=list.find(c=>c.id===placed),okSeen=run==='seen'&&!!cand?.ok;
  function place(id:string){if(run==='busy'||view===2)return;setPlaced(id);setRun('idle');}
  // 통에 물 붓기, 마개를 막고 펌프 한 번 누르기. 맞는 후보면 그 단계가 저장된다.
@@ -83,37 +87,33 @@ export function CannonBuild(){
  const firing=view===2&&busy,drop=view===0?(run==='idle'?100:0):firing||view===2&&fired?56:0;
  const dots=view===1?(sealed?4:0):view===2?(fired?12:air*4):0;
  const rig=(picked:string|null,put:(slot:string)=>void)=><svg className="wc-rig wc-build" data-step={view} data-run={run} data-fired={fired||undefined} viewBox="0 0 480 300" role="group" aria-label="물대포 조립대">
-  <ellipse cx="240" cy="284" rx="200" ry="12" fill="#557d5a" opacity=".14"/>
-  <rect x="176" y="262" width="128" height="18" rx="5" fill="#b98a52" stroke="#7a5a33" strokeWidth="2.5"/>
-  {view>=1&&<><path className="wc-hose" d="M86 104 C120 34 206 34 232 96" fill="none" stroke="#3f6f6a" strokeWidth="7" strokeLinecap="round"/>
+  <image href={`${ART}workshop-wall.webp`} x="0" y="0" width="480" height="300" preserveAspectRatio="xMidYMax slice"/>
+  <image href={`${ART}stand.webp`} x="164" y="255" width="152" height="45" preserveAspectRatio="none"/>
+  {view>=1&&<><Hose d="M93 231 C132 236 150 262 172 232 C196 198 168 96 198 62 C214 44 230 62 233 90"/>
    <g className={`wc-grab wc-pump ${view===2&&!fired&&air<3||view===1&&!!cand&&run==='idle'?'is-hint':''}`} {...press(pump,busy||view===1&&!cand)} aria-label={view===2?`펌프 누르기 · 공기 ${air}/3`:'펌프 한 번 누르기'}>
     <rect className="wc-hit" x="34" y="86" width="78" height="180"/>
     <g key={presses} className={presses?'wc-pumped':''}><image href="/assets/generated/air-pump.webp" x="40" y="92" width="64" height="166"/></g>
    </g></>}
-  {/* 0단계: 고른 통. 병이면 SVG 병을 그려 물이 차는 모습을 보인다. */}
+  {/* 0단계: 고른 통. 병이면 물이 차는 모습을 보인다. */}
   {vessel&&vessel!=='bottle'&&<image className={`wc-vessel ${run!=='idle'?'is-'+vessel:''}`} href={`${ART}${vessel}.webp`} x="184" y="118" width="112" height="146" preserveAspectRatio="xMidYMax meet"/>}
-  {vessel==='bottle'&&<g transform="translate(200 262)"><Bottle id="wc-build-bottle" drop={drop} air={dots} airBottom={view===2&&fired?FULL+56:FULL}/>
-   {(view>=1&&stopper)&&<path d="M46 -150 V-18" stroke="#5f8a86" strokeWidth="4" opacity=".8"/>}</g>}
-  {view===0&&run!=='idle'&&vessel&&<path className="wc-pour" d="M372 82 Q330 86 242 122" fill="none" stroke="#3f9dcc" strokeWidth="8" strokeLinecap="round"/>}
-  {view===0&&run!=='idle'&&vessel==='net-bag'&&<><path className="wc-drain" d="M228 170 V262 M252 180 V262" fill="none" stroke="#3f9dcc" strokeWidth="5" strokeLinecap="round" strokeDasharray="10 9"/><ellipse className="wc-puddle" cx="240" cy="282" rx="70" ry="8" fill="#3f9dcc" opacity=".55"/></>}
-  {view===0&&run!=='idle'&&vessel==='paper-box'&&<g className="wc-drip" fill="#3f9dcc"><path d="M206 266q-5 8 0 11 5-3 0-11z"/><path d="M262 268q-5 8 0 11 5-3 0-11z"/><ellipse cx="240" cy="283" rx="44" ry="6" opacity=".5"/></g>}
+  {vessel==='bottle'&&<g transform="translate(200 262)"><Bottle id="wc-build-bottle" drop={drop} air={dots} airBottom={view===2&&fired?FULL+56:FULL} tube={view>=1&&!!stopper}/></g>}
+  {view===0&&busy&&vessel&&<path className="wc-pour" d={vessel==='bottle'?'M364 86 Q300 60 242 92':'M364 86 Q296 96 242 200'} fill="none" stroke="#3f9dcc" strokeWidth="8" strokeLinecap="round"/>}
+  {view===0&&run!=='idle'&&vessel==='net-bag'&&<><path className="wc-drain" d="M228 170 V262 M252 180 V262" fill="none" stroke="#3f9dcc" strokeWidth="5" strokeLinecap="round" strokeDasharray="10 9"/><image className="wc-puddle" href={`${ART}puddle.webp`} x="176" y="268" width="128" height="30" preserveAspectRatio="none"/></>}
+  {view===0&&run!=='idle'&&vessel==='paper-box'&&<g className="wc-drip"><path d="M206 266q-5 8 0 11 5-3 0-11z" fill="#3f9dcc"/><path d="M262 268q-5 8 0 11 5-3 0-11z" fill="#3f9dcc"/><image href={`${ART}puddle.webp`} x="194" y="274" width="92" height="22" preserveAspectRatio="none"/></g>}
   {view===0&&<g className={`wc-grab wc-jug ${busy?'is-pouring':''} ${placed&&run==='idle'?'is-hint':''}`} {...press(tryIt,!placed||run!=='idle')} aria-label="물통 기울여 물 붓기">
-   <rect className="wc-hit" x="360" y="40" width="96" height="110"/>
-   <path d="M378 62 H436 Q446 62 446 72 V132 Q446 142 436 142 H388 Q378 142 378 132 Z" fill="#cfeefa" stroke="#2f5566" strokeWidth="4" strokeLinejoin="round"/>
-   <path d="M380 92 H444 V132 Q444 140 436 140 H388 Q380 140 380 132 Z" fill="#3f9dcc" opacity=".85"/>
-   <path d="M378 70 L360 78 L378 86" fill="#cfeefa" stroke="#2f5566" strokeWidth="4" strokeLinejoin="round"/>
-   <path d="M446 78 Q468 82 466 104 Q464 120 446 122" fill="none" stroke="#2f5566" strokeWidth="5"/>
+   <rect className="wc-hit" x="360" y="40" width="104" height="110"/>
+   <image href={`${ART}jug.webp`} x="362" y="46" width="100" height="91"/>
   </g>}
-  {stopper&&<><image className={`wc-stopper ${leak&&stopper==='stopper-tissue'?'is-soggy':''}`} href={`${ART}${stopper}.webp`} x="224" y="78" width="32" height="30" preserveAspectRatio="xMidYMid meet"/>
-   <path className="wc-tube" d="M248 82 V58 Q248 48 258 48 H344" fill="none" stroke="#5f8a86" strokeWidth="6" strokeLinecap="round"/>
-   <path d="M342 40 L366 44 V52 L342 56 Z" fill="#d7b25c" stroke="#7a6230" strokeWidth="2.5" strokeLinejoin="round"/></>}
+  {stopper&&<><image href={`${ART}riser.webp`} x="233" y="33" width="14" height="56" preserveAspectRatio="none"/>
+   <image className={`wc-stopper ${leak&&stopper==='stopper-tissue'?'is-soggy':''}`} href={`${ART}${stopper}.webp`} x="224" y="78" width="32" height="30" preserveAspectRatio="xMidYMid meet"/>
+   <image href={`${ART}nozzle.webp`} x="240" y="30" width="80" height="22.4"/></>}
   {leak&&<g className="wc-hiss" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeDasharray="7 6"><path d="M222 92 L192 80"/><path d="M222 100 L190 104"/><path d="M258 92 L288 80"/><path d="M258 100 L290 104"/><text x="296" y="94" fill="#c4572b" stroke="none" fontSize="18" fontWeight="800" strokeDasharray="0">쉬익</text></g>}
-  {sealed&&<path className="wc-jet wc-dribble" d="M366 48 Q380 52 384 72" fill="none" stroke="#3f9dcc" strokeWidth="5" strokeLinecap="round"/>}
+  {sealed&&<path className="wc-jet wc-dribble" d="M320 42 Q334 46 338 68" fill="none" stroke="#3f9dcc" strokeWidth="5" strokeLinecap="round"/>}
   {view===2&&<g className={`wc-grab wc-clip ${air===3&&!fired&&!busy?'is-hint':''}`} {...press(release,air<3||fired||busy)} aria-label={fired?'집게 풀림':'집게 풀어 쏘기'}>
-   <rect className="wc-hit" x="274" y="18" width="62" height="62"/>
-   <g className={firing||fired?'wc-clip-open':''}><rect x="296" y="38" width="16" height="20" rx="3" fill="#e2852b" stroke="#8a4a14" strokeWidth="2.5"/></g>
+   <rect className="wc-hit" x="236" y="12" width="64" height="64"/>
+   <image href={`${ART}${firing||fired?'clip-open':'clip'}.webp`} x="258" y="36" width="20" height="24" preserveAspectRatio="none"/>
   </g>}
-  {(firing||view===2&&fired)&&<><path className="wc-jet" d="M366 48 Q432 4 470 150" fill="none" stroke="#3f9dcc" strokeWidth="8" strokeLinecap="round" pathLength={1}/><g className="wc-splash" fill="#3f9dcc"><path d="M462 158q-5 8 0 11 5-3 0-11z"/><path d="M474 164q-5 8 0 11 5-3 0-11z"/></g></>}
+  {(firing||view===2&&fired)&&<><path className="wc-jet" d="M320 41 Q396 0 450 150" fill="none" stroke="#3f9dcc" strokeWidth="8" strokeLinecap="round" pathLength={1}/><image className="wc-splash" href={`${ART}splash.webp`} x="426" y="134" width="46" height="42"/></>}
   {view===0&&<g className={`wc-drop ${picked?'is-awaiting':''} ${placed?'':'is-empty'}`} data-drop-slot="stand" {...press(()=>put('stand'),!picked)} aria-label={picked?'받침대에 놓기':'받침대'}><rect x="180" y="112" width="120" height="152" rx="10"/></g>}
   {view===1&&<g className={`wc-drop ${picked?'is-awaiting':''} ${placed?'':'is-empty'}`} data-drop-slot="mouth" {...press(()=>put('mouth'),!picked)} aria-label={picked?'병 입구에 놓기':'병 입구'}><rect x="204" y="58" width="72" height="60" rx="12"/></g>}
  </svg>;
@@ -127,102 +127,116 @@ export function CannonBuild(){
   {view<2?<>
    {/* 단추가 기록 위에 있어야 기록이 쌓여도 자리가 그대로다. 기록은 최근 것이 위. */}
    {okSeen?<button className="primary full" data-next-action="true" onClick={next}>{view===0?'마개 고르기':'발사 준비'} →</button>
-    :<button className="secondary full" disabled={!placed||run!=='idle'} onClick={view===0?tryIt:pump}>{view===0?'물 붓기':'펌프 한 번 누르기'}</button>}
+    :<button className="secondary full" disabled={!placed||run!=='idle'} data-next-action={!!placed&&run==='idle'||undefined} onClick={view===0?tryIt:pump}>{view===0?'물 붓기':'펌프 한 번 누르기'}</button>}
    <ul className="wc-records">{[...tried,...(okSeen&&placed?[placed]:[])].reverse().map(id=>list.find(c=>c.id===id)!).map(c=><li key={c.id} className={c.ok?'ok':'no'}><img src={`${ART}${c.id}.webp`} alt=""/><span><b>{c.label} {c.ok?'✓':'✗'}</b>{c.seen}</span></li>)}</ul>
   </>:<>
    {fired?<div className="evidence-card"><small>관찰 기록 ✓</small><p>{FIRE_RECORD}</p></div>
     :<><div className="pump-meter"><span style={{width:`${air/3*100}%`}}/></div>
-     <div className="stage-action-pair"><button className="secondary full" disabled={busy||air>=3} onClick={pump}>펌프 누르기 {air}/3</button><button className="primary full" data-next-action={air===3||undefined} disabled={air<3||busy} onClick={release}>집게 풀기</button></div></>}
+     <div className="stage-action-pair"><button className="secondary full" disabled={busy||air>=3} data-next-action={air<3&&!busy||undefined} onClick={pump}>펌프 누르기 {air}/3</button><button className="primary full" data-next-action={air===3||undefined} disabled={air<3||busy} onClick={release}>집게 풀기</button></div></>}
   </>}
  </Panel></div></div>;
 }
 
-// S10: 목표 셋(낮은 화분, 가운데 현미경 렌즈, 높은 창문). 노즐 각도와 끝점(뷰박스 0 0 640 340).
-const AIMS:Aim[]=['low','mid','high'],AIM_DEG:Record<Aim,number>={low:14,mid:-14,high:-42},AIM_NAMES:Record<Aim,string>={low:'낮게',mid:'가운데',high:'높게'};
-const PIVOT:[number,number]=[150,110],NOZZLE=46;
-const JOBS:Record<CannonJob,{name:string;before:string;after:string;at:[number,number,number,number]}>={
- plant:{name:'낮은 화분에 물 주기',before:'plant-dry',after:'plant-fresh',at:[248,226,84,84]},
- lens:{name:'현미경 렌즈 먼지 날리기',before:'microscope-dusty',after:'microscope-clean',at:[388,138,92,100]},
- window:{name:'높은 창문 씻기',before:'window-dusty',after:'window-clean',at:[508,16,116,116]},
+// S10: 고칠 곳 셋(낮은 화분, 가운데 현미경 렌즈, 높은 창문). 고칠 곳을 누르면 노즐이 그쪽을 겨눈다(뷰박스 0 0 640 340).
+const AIMS:Aim[]=['low','mid','high'],AIM_DEG:Record<Aim,number>={low:26,mid:6,high:-32};
+const PIVOT:[number,number]=[108,103],NOZZLE=62;
+const JOBS:Record<CannonJob,{name:string;place:string;before:string;after:string;at:[number,number,number,number]}>={
+ plant:{name:'낮은 화분에 물 주기',place:'시든 새싹',before:'plant-dry',after:'plant-fresh',at:[248,222,84,84]},
+ lens:{name:'현미경 렌즈 먼지 날리기',place:'먼지 낀 현미경',before:'microscope-dusty',after:'microscope-clean',at:[388,136,92,100]},
+ window:{name:'높은 창문 씻기',place:'얼룩진 창문',before:'window-dusty',after:'window-clean',at:[508,14,116,116]},
 };
-const TARGET:Record<CannonJob,[number,number]>={plant:[290,240],lens:[434,166],window:[566,74]};
+const TARGET:Record<CannonJob,[number,number]>={plant:[290,238],lens:[434,164],window:[566,72]};
+const USE_RECORD='창문까지는 공기를 세 번 넣어야 물이 닿았어. 렌즈는 물을 빼고 공기만 쐈어.';
 function tip(aim:Aim):[number,number]{const r=AIM_DEG[aim]*Math.PI/180;return [PIVOT[0]+NOZZLE*Math.cos(r),PIVOT[1]+NOZZLE*Math.sin(r)];}
+function shotEnd(mode:'water'|'air',aim:Aim,pumps:number):[number,number]{
+ const [x,y]=tip(aim),r=AIM_DEG[aim]*Math.PI/180;
+ return mode==='air'?(aim==='mid'?TARGET.lens:aim==='low'?TARGET.plant:[x+Math.cos(r)*190,y+Math.sin(r)*190]):aim==='low'?TARGET.plant:aim==='mid'?TARGET.lens:pumps===3?TARGET.window:pumps===2?[505,306]:[360,306];
+}
 function shotPath(mode:'water'|'air',aim:Aim,pumps:number){
- const [x,y]=tip(aim),r=AIM_DEG[aim]*Math.PI/180,dir:[number,number]=[Math.cos(r),Math.sin(r)];
- const end:[number,number]=mode==='air'?(aim==='mid'?TARGET.lens:aim==='low'?TARGET.plant:[x+dir[0]*190,y+dir[1]*190]):aim==='low'?TARGET.plant:aim==='mid'?TARGET.lens:pumps===3?TARGET.window:pumps===2?[505,306]:[360,306];
+ const [x,y]=tip(aim),r=AIM_DEG[aim]*Math.PI/180,dir:[number,number]=[Math.cos(r),Math.sin(r)],end=shotEnd(mode,aim,pumps);
  if(mode==='air')return `M${x} ${y} L${end[0]} ${end[1]}`;
  const k=Math.hypot(end[0]-x,end[1]-y)*.45;return `M${x} ${y} Q${x+dir[0]*k} ${y+dir[1]*k} ${end[0]} ${end[1]}`;
 }
 export function CannonUse(){
  const {save,dispatch}=useGame(),reduced=save.settings.reducedMotion,jobs=save.checkpoints.cannonJobs;
- const [mode,setMode]=useState<'water'|'air'>('water'),[aim,setAim]=useState<Aim>('low'),[air,setAir]=useState(0),[presses,setPresses]=useState(0);
+ const [mode,setMode]=useState<'water'|'air'>('water'),[target,setTarget]=useState<CannonJob|null>(null),[aim,setAim]=useState<Aim>('low'),[air,setAir]=useState(0),[presses,setPresses]=useState(0);
  const [shot,setShot]=useState<{mode:'water'|'air';aim:Aim;pumps:number;job:CannonJob|null;text:string;done:boolean}|null>(null),[drag,setDrag]=useState<number|null>(null);
  const later=useLater(reduced),svg=useRef<SVGSVGElement>(null),grab=useRef<{x:number;y:number;moved:boolean}|null>(null),skip=useRef(false);
- const busy=!!shot&&!shot.done,left=cannonJobs.filter(j=>!jobs.includes(j));
+ const busy=!!shot&&!shot.done,left=cannonJobs.filter(j=>!jobs.includes(j)),choosing=!target&&left.length>0&&!busy;
  // 고친 뒤 그림을 미리 불러 둬서, 맞히는 순간 바로 바뀌게 한다.
- useEffect(()=>{for(const j of cannonJobs)new Image().src=`${ART}${JOBS[j].after}.webp`;},[]);
- function pump(){if(busy)return;setAir(n=>Math.min(3,n+1));setPresses(p=>p+1);if(shot?.done)setShot(null);playSound('air');}
+ useEffect(()=>preload([...cannonJobs.map(j=>JOBS[j].after),'clip-open','splash','puff','sparkle']),[]);
+ // 고칠 곳을 누르면 노즐이 그쪽을 겨눈다. 이미 고친 곳은 다시 고르지 않는다.
+ function pick(j:CannonJob){if(busy||jobs.includes(j))return;setTarget(j);setAim(jobAims[j]);setAir(0);if(shot?.done)setShot(null);playSound('select');}
+ function pump(){if(busy||!target)return;setAir(n=>Math.min(3,n+1));setPresses(p=>p+1);if(shot?.done)setShot(null);playSound('air');}
  function fire(){
-  if(busy||air<1)return;const o=shotOutcome(mode,aim,air);setShot({mode,aim,pumps:air,...o,done:false});playSound(mode==='water'?'pour':'air');
-  later(1100,()=>{dispatch({type:'cannonShot',mode,aim,pumps:air});setShot(s=>s&&{...s,done:true});setAir(0);playSound(o.job?'success':'retry');});
+  if(busy||air<1||!target)return;const o=shotOutcome(mode,aim,air);setShot({mode,aim,pumps:air,...o,done:false});playSound(mode==='water'?'pour':'air');
+  // 고쳤으면 고칠 곳을 비워서, 남은 곳이 다음 차례로 빛나게 한다. 못 고쳤으면 그곳을 그대로 두고 바꿔서 다시 쏜다.
+  later(1100,()=>{dispatch({type:'cannonShot',mode,aim,pumps:air});setShot(s=>s&&{...s,done:true});setAir(0);if(o.job)setTarget(null);playSound(o.job?'success':'retry');});
  }
- function chooseAim(a:Aim){if(busy)return;setAim(a);if(shot?.done)setShot(null);}
  function chooseMode(m:'water'|'air'){if(busy)return;setMode(m);if(shot?.done)setShot(null);playSound('pour');}
- // 노즐을 끌면 세 각도 중 가까운 곳에 멈춘다. 누르면 낮게 → 가운데 → 높게 차례로 바뀐다.
- const angleAt=(e:PointerEvent)=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.current!.getScreenCTM()!.inverse());return Math.max(-60,Math.min(30,Math.atan2(p.y-PIVOT[1],p.x-PIVOT[0])*180/Math.PI));};
+ // 노즐을 끌면 가까운 고칠 곳을 겨눈다. 누르면 남은 곳을 차례로 겨눈다.
+ const angleAt=(e:PointerEvent)=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.current!.getScreenCTM()!.inverse());return Math.max(-60,Math.min(40,Math.atan2(p.y-PIVOT[1],p.x-PIVOT[0])*180/Math.PI));};
  const nearest=(deg:number)=>AIMS.reduce((a,b)=>Math.abs(AIM_DEG[b]-deg)<Math.abs(AIM_DEG[a]-deg)?b:a);
  function down(e:PointerEvent<SVGGElement>){if(busy||e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);grab.current={x:e.clientX,y:e.clientY,moved:false};}
  function move(e:PointerEvent){const g=grab.current;if(!g)return;if(!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<8)return;g.moved=true;setDrag(angleAt(e));}
- function up(e:PointerEvent){const g=grab.current;grab.current=null;setDrag(null);if(!g?.moved)return;skip.current=true;window.setTimeout(()=>{skip.current=false;},0);chooseAim(nearest(angleAt(e)));}
- const cycle=()=>{if(skip.current){skip.current=false;return;}chooseAim(AIMS[(AIMS.indexOf(aim)+1)%3]);};
- useActivityGuide(busy?'물이 어디까지 날아가는지 봐요.':shot?.done?shot.text:!left.length?'세 가지 일을 모두 해냈어요!':air<1?'노즐을 끌어 겨누고, 펌프를 눌러 공기를 넣어요.':'「집게 풀어 쏘기」를 눌러요.',busy?undefined:shot?.done?undefined:air<1?'펌프':'쏘기');
- useExperimentPlayback({label:'물대포 세 가지 일 재생',enabled:left.length>0&&!busy,run:async flow=>{
+ function up(e:PointerEvent){const g=grab.current;grab.current=null;setDrag(null);if(!g?.moved)return;skip.current=true;window.setTimeout(()=>{skip.current=false;},0);const a=nearest(angleAt(e));pick(cannonJobs.find(j=>jobAims[j]===a)!);}
+ const cycle=()=>{if(skip.current){skip.current=false;return;}if(left.length)pick(left[(left.indexOf(target as CannonJob)+1)%left.length]);};
+ // 쏜 결과는 아래 안내 한 곳에만 쓴다(패널에 또 쓰지 않는다). 고쳤으면 다음에 누를 곳을 이어서 말한다.
+ useActivityGuide(busy?(shot?.mode==='air'?'공기가 어디로 가는지 봐요.':'물이 어디까지 날아가는지 봐요.'):!left.length?'세 곳을 모두 고쳤어요! 제작소가 환해졌어요.':shot?.done?shot.text+(shot.job?' 다음에 고칠 곳을 눌러요.':''):!target?'먼저 고칠 곳을 눌러요.':air<1?'병 속을 정하고 펌프를 눌러요.':'공기를 더 넣거나, 집게를 풀어 쏴요.',busy||!left.length?undefined:!target?'고칠 곳':air<1?'펌프':'쏘기');
+ useExperimentPlayback({label:'물대포로 세 곳 고치기 재생',enabled:left.length>0&&!busy,run:async flow=>{
   const wait=(ms:number)=>flow.wait(reduced?250:ms);
-  for(const [job,m,a,n] of [['plant','water','low',1],['lens','air','mid',1],['window','water','high',3]] as const){
-   if(jobs.includes(job))continue;setMode(m);setAim(a);setShot(null);
+  for(const [job,m,n] of [['plant','water',1],['lens','air',1],['window','water',3]] as const){
+   if(jobs.includes(job))continue;const a=jobAims[job];setMode(m);setTarget(job);setAim(a);setShot(null);await wait(400);if(flow.isStopped())return;
    for(let i=1;i<=n;i++){setAir(i);setPresses(p=>p+1);playSound('air');await wait(380);if(flow.isStopped())return;}
    const o=shotOutcome(m,a,n);setShot({mode:m,aim:a,pumps:n,...o,done:false});await wait(1100);if(flow.isStopped())return;
-   dispatch({type:'cannonShot',mode:m,aim:a,pumps:n});setShot(s=>s&&{...s,done:true});setAir(0);await wait(600);if(flow.isStopped())return;
+   dispatch({type:'cannonShot',mode:m,aim:a,pumps:n});setShot(s=>s&&{...s,done:true});setAir(0);setTarget(null);await wait(600);if(flow.isStopped())return;
   }
  }});
- const deg=drag??AIM_DEG[aim],wetLens=!!shot?.done&&shot.mode==='water'&&shot.aim==='mid';
+ const deg=drag??AIM_DEG[aim],wetLens=!!shot?.done&&shot.mode==='water'&&shot.aim==='mid',end=shot&&shotEnd(shot.mode,shot.aim,shot.pumps);
  return <div className="activity-grid cannon-stage"><div className="workspace wc-workspace">
-  <svg ref={svg} className="wc-rig wc-use" data-busy={busy||undefined} viewBox="0 0 640 340" role="group" aria-label="물대포와 공방의 세 목표">
-   <rect x="0" y="0" width="640" height="308" rx="14" fill="#f6ecd9"/><rect x="0" y="300" width="640" height="40" rx="8" fill="#d8bd92"/>
-   {cannonJobs.map(j=>{const t=JOBS[j],[x,y,w,h]=t.at;return <g key={j} className={`wc-target ${jobs.includes(j)?'is-done':''} ${j==='lens'&&wetLens?'is-wet':''}`}>
-    {j==='lens'&&<><rect x="378" y="236" width="112" height="10" rx="3" fill="#a97c48" stroke="#7a5a33" strokeWidth="2"/><path d="M390 246 V300 M478 246 V300" stroke="#7a5a33" strokeWidth="6"/></>}
-    <image href={`${ART}${jobs.includes(j)?t.after:t.before}.webp`} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMax meet"/>
-    {j==='lens'&&wetLens&&<g fill="#3f9dcc"><path d="M424 170q-5 8 0 11 5-3 0-11z"/><path d="M440 178q-5 8 0 11 5-3 0-11z"/><path d="M432 190q-5 8 0 11 5-3 0-11z"/></g>}
+  <svg ref={svg} className="wc-rig wc-use" data-busy={busy||undefined} viewBox="0 0 640 340" role="group" aria-label="물대포와 제작소의 고칠 곳 세 군데">
+   <image href={`${ART}workshop-wall.webp`} x="0" y="0" width="640" height="340" preserveAspectRatio="xMidYMax slice"/>
+   {/* 고칠 곳이 남은 만큼 제작소가 어둑하고, 창문을 씻으면 햇빛이 들어온다. */}
+   <rect className="wc-gloom" x="0" y="0" width="640" height="340" fill="#3a3350" style={{opacity:left.length*.1}}/>
+   {jobs.includes('window')&&<path className="wc-sunbeam" d="M528 104 L604 112 L470 306 L270 306 Z" fill="#fff2a8"/>}
+   <image href={`${ART}table.webp`} x="372" y="230" width="124" height="80" preserveAspectRatio="none"/>
+   {cannonJobs.map(j=>{const t=JOBS[j],[x,y,w,h]=t.at,fixed=jobs.includes(j);return <g key={j} className={`wc-grab wc-target ${fixed?'is-done':''} ${j==='lens'&&wetLens?'is-wet':''} ${choosing&&!fixed?'is-hint':''} ${target===j?'is-picked':''}`} data-job={j} {...press(()=>pick(j),busy||fixed)} aria-label={fixed?`${t.place} · 고쳤어요`:`${t.place} 고치러 겨누기`} aria-pressed={target===j}>
+    <rect className="wc-hit" x={x-8} y={y-8} width={w+16} height={h+16}/>
+    <ellipse className="wc-ring" cx={x+w/2} cy={y+h/2} rx={w/2+9} ry={h/2+9}/>
+    <image href={`${ART}${fixed?t.after:t.before}.webp`} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMax meet"/>
+    {j==='lens'&&wetLens&&<g fill="#3f9dcc"><path d="M424 168q-5 8 0 11 5-3 0-11z"/><path d="M440 176q-5 8 0 11 5-3 0-11z"/><path d="M432 188q-5 8 0 11 5-3 0-11z"/></g>}
+    {fixed&&<g transform={`translate(${x+w-8} ${y+10})`}><g className="wc-check"><circle r="11" fill="#2e9d57" stroke="#fff" strokeWidth="3"/><path d="M-5 0 L-1.5 4 L5.5 -4" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/></g></g>}
    </g>;})}
-   <rect x="54" y="290" width="116" height="14" rx="5" fill="#b98a52" stroke="#7a5a33" strokeWidth="2.5"/>
-   <path className="wc-hose" d="M40 158 C50 112 90 112 100 152" fill="none" stroke="#3f6f6a" strokeWidth="6" strokeLinecap="round"/>
-   <g className={`wc-grab wc-pump ${air<1&&!busy?'is-hint':''}`} {...press(pump,busy||air>=3)} aria-label={`펌프 누르기 · 공기 ${air}/3`}>
+   <image href={`${ART}stand.webp`} x="50" y="285" width="112" height="38" preserveAspectRatio="none"/>
+   <Hose d="M51 268 C64 272 70 262 70 236 C70 190 66 132 84 124 C96 120 100 136 101 152"/>
+   <g className={`wc-grab wc-pump ${!!target&&air<1&&!busy?'is-hint':''}`} {...press(pump,busy||air>=3||!target)} aria-label={`펌프 누르기 · 공기 ${air}/3`}>
     <rect className="wc-hit" x="2" y="140" width="62" height="156"/>
     <g key={presses} className={presses?'wc-pumped':''}><image href="/assets/generated/air-pump.webp" x="8" y="146" width="52" height="146"/></g>
    </g>
-   <g transform="translate(76 290) scale(.75)"><Bottle id="wc-use-bottle" drop={mode==='air'?100:busy&&shot?.mode==='water'?40:0} air={air*4} airBottom={mode==='air'?-6:FULL}/></g>
-   <image href={`${ART}stopper-rubber.webp`} x="92" y="148" width="28" height="22"/>
-   <path className="wc-tube" d="M110 152 V120 Q110 110 120 110 H150" fill="none" stroke="#5f8a86" strokeWidth="5" strokeLinecap="round"/>
-   <g className={`wc-grab wc-nozzle ${drag!==null?'is-dragging':''}`} style={{transform:`rotate(${deg}deg)`,transformOrigin:`${PIVOT[0]}px ${PIVOT[1]}px`}} {...press(cycle,busy)} aria-label={`노즐 겨누기: ${AIM_NAMES[aim]}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={()=>{grab.current=null;setDrag(null);}}>
-    <rect className="wc-hit" x="130" y="88" width="84" height="44"/>
-    <path d="M150 110 H184" stroke="#5f8a86" strokeWidth="6" strokeLinecap="round"/>
-    <path d="M182 101 L198 106 V114 L182 119 Z" fill="#d7b25c" stroke="#7a6230" strokeWidth="2.5" strokeLinejoin="round"/>
-    <circle cx="150" cy="110" r="9" fill="#6f8f93" stroke="#3f6164" strokeWidth="2.5"/>
+   <g transform="translate(76 290) scale(.75)"><Bottle id="wc-use-bottle" tube drop={mode==='air'?100:busy&&shot?.mode==='water'?40:0} air={air*4} airBottom={mode==='air'?-6:FULL}/></g>
+   <image href={`${ART}riser.webp`} x="102" y="96" width="12" height="58" preserveAspectRatio="none"/>
+   <image href={`${ART}stopper-rubber.webp`} x="92" y="146" width="28" height="24"/>
+   <g className={`wc-grab wc-nozzle ${drag!==null?'is-dragging':''}`} style={{transform:`rotate(${deg}deg)`,transformOrigin:`${PIVOT[0]}px ${PIVOT[1]}px`}} {...press(cycle,busy||!left.length)} aria-label={target?`노즐이 겨눈 곳: ${JOBS[target].place}`:'노즐'} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={()=>{grab.current=null;setDrag(null);}}>
+    <rect className="wc-hit" x="100" y="80" width="84" height="46"/>
+    <image href={`${ART}nozzle.webp`} x="108" y="94.3" width="62" height="17.4"/>
+    <image href={`${ART}${busy?'clip-open':'clip'}.webp`} x="122" y="99" width="15" height="18" preserveAspectRatio="none"/>
    </g>
-   <rect x="126" y="104" width="12" height="13" rx="3" fill={busy?'#f3b46a':'#e2852b'} stroke="#8a4a14" strokeWidth="2"/>
-   {shot&&<g key={presses+shot.aim+shot.mode} className={`wc-shot ${shot.mode==='air'?'is-air':'is-water'}`}>
-    {shot.mode==='air'?[-5,0,5].map(o=><path key={o} className="wc-jet wc-puff" d={shotPath('air',shot.aim,shot.pumps)} transform={`translate(0 ${o})`} fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeDasharray="10 8" pathLength={1}/>)
-     :<path className="wc-jet" d={shotPath('water',shot.aim,shot.pumps)} fill="none" stroke="#3f9dcc" strokeWidth="8" strokeLinecap="round" pathLength={1}/>}
+   {shot&&end&&<g key={presses+shot.aim+shot.mode} className={`wc-shot ${shot.mode==='air'?'is-air':'is-water'}`}>
+    {shot.mode==='air'?<>{[-5,0,5].map(o=><path key={o} className="wc-jet wc-puff" d={shotPath('air',shot.aim,shot.pumps)} transform={`translate(0 ${o})`} fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeDasharray="10 8" pathLength={1}/>)}<image className="wc-splash" href={`${ART}puff.webp`} x={end[0]-30} y={end[1]-22} width="64" height="36"/></>
+     :<><path className="wc-jet" d={shotPath('water',shot.aim,shot.pumps)} fill="none" stroke="#3f9dcc" strokeWidth="8" strokeLinecap="round" pathLength={1}/><image className="wc-splash" href={`${ART}splash.webp`} x={end[0]-24} y={end[1]-24} width="50" height="45"/></>}
+    {shot.done&&shot.job&&<image className="wc-sparkle" href={`${ART}sparkle.webp`} x={end[0]-4} y={end[1]-52} width="38" height="40"/>}
    </g>}
   </svg>
- </div><div className="tools"><Panel title={`물대포로 공방 고치기 · ${jobs.length}/3`}>
-  <ul className="wc-jobs">{cannonJobs.map(j=><li key={j} className={jobs.includes(j)?'done':''}><img src={`${ART}${jobs.includes(j)?JOBS[j].after:JOBS[j].before}.webp`} alt=""/><span>{JOBS[j].name}</span><b>{jobs.includes(j)?'✓':''}</b></li>)}</ul>
-  <div className="wc-controls" role="group" aria-label="병 속">
-   <Choice selected={mode==='water'} disabled={busy} onClick={()=>chooseMode('water')}>💧 물 채우기</Choice><Choice selected={mode==='air'} disabled={busy} onClick={()=>chooseMode('air')}>💨 물 빼기</Choice>
-  </div>
-  <div className="wc-controls" role="group" aria-label="겨누기">{AIMS.map(a=><Choice key={a} selected={aim===a} disabled={busy} onClick={()=>chooseAim(a)}>{AIM_NAMES[a]}</Choice>)}</div>
-  <div className="pump-meter"><span style={{width:`${air/3*100}%`}}/></div>
-  <div className="stage-action-pair"><button className="secondary full" disabled={busy||air>=3} onClick={pump}>펌프 누르기 {air}/3</button><button className="primary full" data-next-action={air>0&&!busy||undefined} disabled={busy||air<1} onClick={fire}>집게 풀어 쏘기</button></div>
-  {shot?.done&&<p className={`sample-feedback ${shot.job?'success':'retry'}`} role="status">{shot.text}</p>}
+ </div><div className="tools"><Panel title={`제작소 고치기 · ${jobs.length}/3`}>
+  {/* 고칠 곳 목록이 곧 겨누기 단추다. 고칠 곳을 고르기 전에는 이 목록만 빛난다. */}
+  <div className="wc-jobs" role="group" aria-label="고칠 곳" data-next-action={choosing||undefined}>{cannonJobs.map(j=>{const fixed=jobs.includes(j);return <button key={j} type="button" className={`wc-job ${fixed?'done':''} ${choosing&&!fixed?'is-hint':''}`} aria-pressed={target===j} disabled={fixed||busy} onClick={()=>pick(j)}><img src={`${ART}${fixed?JOBS[j].after:JOBS[j].before}.webp`} alt=""/><span>{JOBS[j].name}</span><b aria-hidden="true">{fixed?'✓':target===j?'◎':''}</b></button>;})}</div>
+  {!left.length?<div className="evidence-card"><small>관찰 기록 ✓</small><p>{USE_RECORD}</p></div>
+   :target&&<>
+    <div className="wc-controls" role="group" aria-label="병 속">
+     <Choice selected={mode==='water'} disabled={busy} onClick={()=>chooseMode('water')}>💧 물 채우기</Choice><Choice selected={mode==='air'} disabled={busy} onClick={()=>chooseMode('air')}>💨 물 빼기</Choice>
+    </div>
+    <div className="pump-meter"><span style={{width:`${air/3*100}%`}}/></div>
+    <div className="stage-action-pair"><button className="secondary full" disabled={busy||air>=3} data-next-action={air<1&&!busy||undefined} onClick={pump}>펌프 누르기 {air}/3</button><button className="primary full" data-next-action={air>0&&!busy||undefined} disabled={busy||air<1} onClick={fire}>집게 풀어 쏘기</button></div>
+   </>}
  </Panel></div></div>;
 }

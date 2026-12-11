@@ -226,7 +226,7 @@ def finish(page, screen, video_failure=False):
     if video_failure:
         page.unroute('**/assets/concepts/S02.*')
     if int(screen[1:]) % 2 == 0:
-        page.get_by_role('button', name=re.compile('불이 켜진 공방 보러 가기')).click()
+        page.get_by_role('button', name=re.compile('달라진 공방 보러 가기')).click()
     wait_saved(page, f's.completedScreens.includes({json.dumps(screen)})')
     events.append(screen + ': lab, two manual transfer tasks, concept, continuation')
     print(screen + ' OK', flush=True)
