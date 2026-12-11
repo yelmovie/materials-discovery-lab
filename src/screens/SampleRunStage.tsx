@@ -15,7 +15,7 @@ const hasBatchim=(w:string)=>(w.charCodeAt(w.length-1)-0xac00)%28>0;
 const watch:Record<RunAction,string>={
  stomp:'밟고 있을 때 발판이 점선보다 낮아지는지, 내려온 뒤 점선 높이로 돌아오는지 봐요.',
  pull:'당기는 동안 끈 끝이 점선 밖으로 나가는지, 놓은 뒤 점선 안으로 돌아오는지 봐요.',
- light:'손전등을 켰을 때 시료 뒤 별 표시가 밝아지는지 봐요.',
+ light:'손전등을 켰을 때 재료 뒤 별 표시가 밝아지는지 봐요.',
  drop:'물방울이 둥글게 남는지, 짙은 자국으로 번지는지 봐요.',
 };
 const hintText:Record<RunHint,string>={

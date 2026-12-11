@@ -23,11 +23,11 @@ export const experimentNames = {elastic_return:'당기고 놓기', light_transmi
 export const shortNames: Record<string,string> = {wood_raw:'코팅하지 않은 나무',metal_plate:'금속',glass_clear:'투명 유리',plastic_clear:'투명 플라스틱',plastic_opaque:'불투명 플라스틱',rubber_soft:'부드러운 고무'};
 export const sampleColors: Record<string,string> = {wood_raw:'#b68551',metal_plate:'#aab7c8',glass_clear:'#c6eaf3',plastic_clear:'#90d2de',plastic_opaque:'#f3c864',rubber_soft:'#e98981'};
 export const npcNames=['모루','단단이','방울이','바람이','토리'];
-// [부탁, 할 일, 해결하면 생기는 일]. 글은 npc-mission-N 음성과 짝이라 바꾸지 않는다.
+// [부탁, 할 일, 해결하면 생기는 일]. 글은 npc-mission-N 음성과 짝이다. 글을 바꾸면 같은 목소리로 다시 녹음해 NpcDialogue REVOICED에 새 이름을 적는다.
 export const missions=[
  ['비를 막는 작은 지붕을 부탁해!','먼저 우산의 천, 살, 손잡이를 살펴봐요. 알아낸 성질을 작은 지붕 만들기에 써요.','부품 조사 기록을 얻으면 재료 선반과 간판에 불이 들어와요.'],
  ['안을 볼 수 있는 보관함을 만들어 줘!','재료에 빛을 비추고 눌러 봐요. 그 결과를 보고 보관함의 창과 모서리를 골라요.','재료를 비교한 기록이 모이면 시험 장치가 다시 움직여요.'],
- ['흘리지 않는 운반대를 만들어 줘!','나무토막과 물을 다른 용기에 옮겨 봐요. 그 차이를 물 운반대 만들기에 써요.','두 가지가 어떻게 다른지 알아내면 물이 지나가는 관을 다시 쓸 수 있어요.'],
+ ['젤리, 꿀, 스펀지를 나눠 실어 줘!','나무토막과 물을 다른 용기에 옮겨 봐요. 그 차이로 젤리, 꿀, 스펀지를 나눠요.','두 가지가 어떻게 다른지 알아내면 물이 지나가는 관을 다시 쓸 수 있어요.'],
  ['공기로 바람개비를 돌려 줘!','컵 안에서 공기가 차지하는 자리를 찾아봐요. 펌프에서 나온 공기로 날개도 돌려 봐요.','공기 관찰 기록을 모으면 펌프와 환기팬이 움직여요.'],
  ['관찰 기록으로 발명해요!','병, 마개, 물로 공기 물대포를 만들어요. 펌프로 공기를 넣어 물을 쏘아 봐요.','물대포로 세 가지 일을 해결하면 제작소와 중앙 코어를 다시 쓸 수 있어요.'],
 ];

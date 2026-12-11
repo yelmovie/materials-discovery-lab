@@ -15,7 +15,7 @@ type Props = {
 };
 
 // Lines whose text changed were recorded again under a new name (old files kept). docs/VOICE-FILL-20261118.json lists them.
-const REVOICED:Record<string,string>={'dandani-mission-0':'dandani-mission-0-v2','dandani-mission-1':'dandani-mission-1-v2'};
+const REVOICED:Record<string,string>={'dandani-mission-0':'dandani-mission-0-v2','dandani-mission-1':'dandani-mission-1-v2','banguli-mission-0':'banguli-mission-0-v2','banguli-mission-1':'banguli-mission-1-v2'};
 
 export function NpcDialogue({npc,name,lines,kind,muted,reducedMotion,children,detail}:Props) {
   const [index,setIndex]=useState(0);
