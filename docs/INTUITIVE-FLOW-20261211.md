@@ -31,6 +31,8 @@
 | 4 | T2 | 예상 카드 | 윗줄을 뺐다. 아래 작은 글은 「맞히지 않아도 괜찮아요.」 | `src/screens/Activities.tsx`, `src/activity-polish.css` | `f83396b` |
 | 5 | T3 | S03 3D 길 | 이름표 대신 그 재료 쪽 방향 버튼이 빛난다 | `src/screens/SampleRunStage.tsx` | `e42408d` |
 | 6 | T3 | S04 | 카드를 고르기 전에는 카드 줄 전체가, 고른 뒤에는 붙일 자리가 빛난다. 카드 하나만 빛내면 답을 가리키게 되므로 묶음으로 빛낸다 | `src/screens/PropertyActivities.tsx`, `src/activity-polish.css` | `e42408d` |
+| 6-2 | T3 | S03 3D 길 | 누르기 시험 자리에서는 「점프」가, 받침에 서 있으면 내려갈 방향 버튼이 빛난다. 시험 길 버튼은 자기 배경색을 칠해서 공통 빛 표시가 안 보였으므로 시험 길 CSS에 같은 금빛을 넣었다 | `src/screens/SampleRunStage.tsx`, `src/screens/run-stage.css` | `714ef85` |
+| 6-3 | T2 | 개념 영상 창 | 영상 창이 열린 동안 뒤 스테이지 제목을 숨긴다(창 제목과 같은 말이 두 번 보였다) | `src/activity-polish.css` | `714ef85` |
 | 7 | T1·T2 | 고르기 문제 | 첫 오답 안내는 그 보기의 까닭 한 줄만 보여 준다. 힌트 문장은 「힌트」 버튼에 그대로 있다 | `src/domain/challenges.ts`, `tests/achievement.test.ts` | `e42408d` |
 | 8 | T2 | 의뢰 완료 | 아래 띠가 의뢰 셋째 줄을 다시 띄우지 않는다 | `src/screens/Activities.tsx` | `e42408d` |
 | 9 | T1·T2 | S01·S02 | 우산 관찰 기록을 짧게 줄였다. S02에서 틀려도 그 기록을 다시 베끼지 않는다. S01 예상 결과의 결론 문장을 뺐다 | `src/screens/Activities.tsx`, `src/domain/prePredictions.ts` | `e42408d` |
