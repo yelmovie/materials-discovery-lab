@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {freshSave,demoSave,reduceSave,linkedCorrectly,designReady,currentResults,resultFor,observationId,type Save} from '../src/domain/model';
+import {freshSave,demoSave,reduceSave,resultFor,observationId,type Save} from '../src/domain/model';
 import {decodeSave} from '../src/services/storage';
 import {challengesFor} from '../src/domain/challenges';
 
@@ -9,30 +9,8 @@ function student():Save {
  s.evidence=s.evidence.map(e=>({...e,origin:'student'}));
  return s;
 }
-const metalWater=observationId('water_absorption','metal_plate');
-describe('placed parts follow new evidence',()=>{
- it('fills the already placed body without changing the other parts or placing again',()=>{
-  let s=student();s.observations=s.observations.filter(o=>o.id!==metalWater);
-  s.design.parts.body.observationIds=s.design.parts.body.observationIds.filter(id=>id!==metalWater);
-  const others=structuredClone({window:s.design.parts.window,bumper:s.design.parts.bumper});
-  const revision=s.design.revision;
-  expect(designReady(s)).toBe(false);
-  s=reduceSave(s,{type:'navigate',route:'S03'});
-  s=reduceSave(s,{type:'observe',experiment:'water_absorption',sampleId:'metal_plate',answer:resultFor('water_absorption','metal_plate')});
-  expect(linkedCorrectly(s,'body')).toBe(true);expect(s.design.revision).toBe(revision+1);
-  expect(currentResults(s)).toEqual([]);expect(s.reportedRevision).toBeNull();
-  s=reduceSave(s,{type:'navigate',route:'S09'});
-  expect(designReady(s)).toBe(true);expect(s.design.parts.body.sampleId).toBe('metal_plate');
-  expect({window:s.design.parts.window,bumper:s.design.parts.bumper}).toEqual(others);
-  expect(decodeSave(JSON.stringify(s)).design).toEqual(s.design);
- });
- it('repairs missing links in an existing draft on return, then stays idempotent',()=>{
-  let s=student();s.lastRoute='S03';s.design.parts.body.observationIds=[];
-  const revision=s.design.revision;
-  s=reduceSave(s,{type:'navigate',route:'S09'});
-  expect(linkedCorrectly(s,'body')).toBe(true);expect(s.design.revision).toBe(revision+1);
-  expect(reduceSave(s,{type:'navigate',route:'S09'}).design).toEqual(s.design);
- });
+// 2026-12-11 공기 물대포: 시료 관찰은 옛 보관함 설계(저장 호환용)를 더는 바꾸지 않는다.
+describe('sample observations leave the saved box design alone',()=>{
  it('does not invalidate a tested design just for repeating an already linked observation',()=>{
   const s=student();s.lastRoute='S03';
   const repeated=reduceSave(s,{type:'observe',experiment:'water_absorption',sampleId:'metal_plate',answer:resultFor('water_absorption','metal_plate')});

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1920, height=1080" />
-<title>S10 시험하고, 고치고, 다시 시험해</title>
+<title>S10 쓰임에 맞게 쏘아 봐</title>
 <script src="assets/vendor/gsap.min.js"></script>
 <style>
 @font-face{font-family:'NanumSquareNeo';src:url('assets/fonts/NanumSquareNeoTTF-bRg.woff2') format('woff2');font-style:normal;font-weight:400;font-display:block}
@@ -51,26 +51,37 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
     <defs>
      <pattern id="wood" patternUnits="userSpaceOnUse" width="300" height="105"><image href="assets/img/wood-sample.webp" width="300" height="105" preserveAspectRatio="none"/></pattern>
     </defs>
-    <g id="rain"><path d="M300 230 l-10 34" stroke="#3FA0B6" stroke-width="7" stroke-linecap="round"/><path d="M360 230 l-10 34" stroke="#3FA0B6" stroke-width="7" stroke-linecap="round"/><path d="M420 230 l-10 34" stroke="#3FA0B6" stroke-width="7" stroke-linecap="round"/><path d="M480 230 l-10 34" stroke="#3FA0B6" stroke-width="7" stroke-linecap="round"/><path d="M540 230 l-10 34" stroke="#3FA0B6" stroke-width="7" stroke-linecap="round"/><path d="M600 230 l-10 34" stroke="#3FA0B6" stroke-width="7" stroke-linecap="round"/><path d="M660 230 l-10 34" stroke="#3FA0B6" stroke-width="7" stroke-linecap="round"/><path d="M720 230 l-10 34" stroke="#3FA0B6" stroke-width="7" stroke-linecap="round"/></g>
-   <g id="light"><g><circle cx="990" cy="330" r="38" fill="#F6D45E" stroke="#214D43" stroke-width="5"/><rect x="920" y="308" width="40" height="44" rx="8" fill="#8FA39B" stroke="#214D43" stroke-width="5"/></g><polygon id="beam" points="975,350 1005,360 652,768 292,700" fill="#F7D774" fill-opacity=".5"/></g>
+    <line x1="60" y1="902" x2="1250" y2="902" stroke="#B9CCBF" stroke-width="6" stroke-linecap="round"/><defs><clipPath id="p10-rc"><rect x="70" y="540" width="196" height="147"/></clipPath><clipPath id="p10-bc"><rect x="70" y="684" width="196" height="225"/></clipPath></defs>
+   <g clip-path="url(#p10-rc)"><image id="p10-rod" href="assets/img/air-pump.webp" x="110" y="600" width="116" height="300" preserveAspectRatio="none"/></g>
+   <image href="assets/img/air-pump.webp" x="110" y="600" width="116" height="300" preserveAspectRatio="none" clip-path="url(#p10-bc)"/>
+   <g transform="translate(300 900) scale(2.2)"><defs><clipPath id="b10-c"><path d="M26 -166 V-150 Q26 -140 14 -134 Q0 -126 0 -110 V-12 Q0 0 12 0 H68 Q80 0 80 -12 V-110 Q80 -126 66 -134 Q54 -140 54 -150 V-166 Z"/></clipPath></defs>
+   <path d="M26 -166 V-150 Q26 -140 14 -134 Q0 -126 0 -110 V-12 Q0 0 12 0 H68 Q80 0 80 -12 V-110 Q80 -126 66 -134 Q54 -140 54 -150 V-166 Z" fill="#eef9ff" opacity=".9"/>
+   <g clip-path="url(#b10-c)"><rect id="b10-w" x="-4" y="-96" width="88" height="100" fill="#5CC4D6" fill-opacity=".85"/>
+   <g id="b10-a0" opacity="0"><circle cx="34" cy="-136" r="4.2" fill="#effcff" stroke="#3FA0B6" stroke-width="1.4"/><circle cx="46" cy="-129" r="4.2" fill="#effcff" stroke="#3FA0B6" stroke-width="1.4"/><circle cx="30" cy="-122" r="4.2" fill="#effcff" stroke="#3FA0B6" stroke-width="1.4"/></g><g id="b10-a1" opacity="0"><circle cx="52" cy="-120" r="4.2" fill="#effcff" stroke="#3FA0B6" stroke-width="1.4"/><circle cx="18" cy="-114" r="4.2" fill="#effcff" stroke="#3FA0B6" stroke-width="1.4"/><circle cx="40" cy="-112" r="4.2" fill="#effcff" stroke="#3FA0B6" stroke-width="1.4"/></g><g id="b10-a2" opacity="0"><circle cx="62" cy="-106" r="4.2" fill="#effcff" stroke="#3FA0B6" stroke-width="1.4"/><circle cx="28" cy="-103" r="4.2" fill="#effcff" stroke="#3FA0B6" stroke-width="1.4"/><circle cx="50" cy="-101" r="4.2" fill="#effcff" stroke="#3FA0B6" stroke-width="1.4"/></g></g>
+   <path d="M26 -166 V-150 Q26 -140 14 -134 Q0 -126 0 -110 V-12 Q0 0 12 0 H68 Q80 0 80 -12 V-110 Q80 -126 66 -134 Q54 -140 54 -150 V-166 Z" fill="none" stroke="#214D43" stroke-width="2.27" stroke-linejoin="round"/>
+   <path d="M10 -104 V-22" stroke="#fff" stroke-width="2.27" stroke-linecap="round" opacity=".75"/></g>
+   <path d="M405 880 V490 Q405 468 428 468 H516" fill="none" stroke="#5f8a86" stroke-width="10" stroke-linecap="round"/>
+   <path d="M209 855 C330 852 300 470 374 510" fill="none" stroke="#3f6f6a" stroke-width="12" stroke-linecap="round"/>
+   <path d="M348 507 H428 V523 H420 L414 560 H362 L356 523 H348 Z" fill="#E98981" stroke="#214D43" stroke-width="5" stroke-linejoin="round"/>
+   <path d="M512 456 L552 462 V474 L512 480 Z" fill="#d7b25c" stroke="#7a6230" stroke-width="4" stroke-linejoin="round"/>
+   <path id="jet1" d="M552 468 Q770 380 960 690" fill="none" stroke="#3f9dcc" stroke-width="14" stroke-linecap="round"/>
+   <path id="jet2" d="M552 468 Q660 50 940 300" fill="none" stroke="#3f9dcc" stroke-width="14" stroke-linecap="round"/>
+   <g id="puff"><path class="puff" d="M552 450 Q750 412 945 572" fill="none" stroke="#6fb7cf" stroke-width="7" stroke-linecap="round" stroke-dasharray="20 16"/><path class="puff" d="M552 468 Q750 430 945 590" fill="none" stroke="#6fb7cf" stroke-width="7" stroke-linecap="round" stroke-dasharray="20 16"/><path class="puff" d="M552 486 Q750 448 945 608" fill="none" stroke="#6fb7cf" stroke-width="7" stroke-linecap="round" stroke-dasharray="20 16"/></g>
    </svg>
-   <div class="pic" id="inv" style="left:220px;top:330px;width:600px;height:600px"><img src="assets/img/invention.webp" alt="" /></div><svg class="pic" id="cover" style="left:0;top:0;width:1920px;height:1080px;overflow:visible" viewBox="0 0 1920 1080"><rect x="290" y="586" width="364" height="184" rx="16" fill="url(#wood2)" stroke="#7A5530" stroke-width="6"/><defs><pattern id="wood2" patternUnits="userSpaceOnUse" width="300" height="105"><image href="assets/img/wood-sample.webp" width="300" height="105" preserveAspectRatio="none"/></pattern></defs></svg><svg class="pic" id="glow" style="left:0;top:0;width:1920px;height:1080px" viewBox="0 0 1920 1080"><rect x="292" y="588" width="360" height="180" rx="16" fill="#F7D774" fill-opacity=".45"/></svg><svg class="pic" id="press-rig" style="left:0;top:0;width:1920px;height:1080px;opacity:0" viewBox="0 0 1920 1080" aria-hidden="true">
-      <path d="M766 876 H856" fill="none" stroke="#214D43" stroke-width="8" stroke-linecap="round"/>
-      <rect id="press-pad" x="771" y="814" width="80" height="60" rx="15" fill="#E98981" stroke="#214D43" stroke-width="5"/>
-      <path d="M770 814 H854" fill="none" stroke="#214D43" stroke-width="4" stroke-dasharray="7 7" opacity=".55"/>
-      <g id="press-plate"><rect x="755" y="722" width="112" height="32" rx="9" fill="#8FA39B" stroke="#214D43" stroke-width="5"/><rect x="799" y="682" width="24" height="40" fill="#8FA39B" stroke="#214D43" stroke-width="5"/></g>
-    </svg>
-   <svg id="lines" viewBox="0 0 1920 1080" aria-hidden="true"><line id="l1-ln" x1="560" y1="250" x2="472" y2="640" stroke="#D99A1E" stroke-width="4" stroke-linecap="round"/><circle id="l1-dot" cx="472" cy="640" r="10" fill="#D99A1E" stroke="#fff" stroke-width="4"/></svg>
-   <div class="lab accent" id="l1" style="left:560px;top:250px"><div class="card"><span class="main">창: 투명한 재료로</span><span class="sub">근거: 빛 시험 기록</span></div></div>
-   <div class="lab" id="t1" style="left:1110px;top:420px"><div class="card" style="min-width:300px"><span class="sub" style="color:#214D43;font-size:40px">비 시험 <b class="ok" style="font-weight:400">✓</b><b class="no" style="font-weight:400;color:#C9503F"> ✗ 다시</b></span></div></div><div class="lab" id="t2" style="left:1110px;top:600px"><div class="card" style="min-width:300px"><span class="sub" style="color:#214D43;font-size:40px">빛 시험 <b class="ok" style="font-weight:400">✓</b><b class="no" style="font-weight:400;color:#C9503F"> ✗ 다시</b></span></div></div><div class="lab" id="t3" style="left:1110px;top:780px"><div class="card" style="min-width:300px"><span class="sub" style="color:#214D43;font-size:40px">모서리 누르기 시험 <b class="ok" style="font-weight:400">✓</b><b class="no" style="font-weight:400;color:#C9503F"> ✗ 다시</b></span></div></div>
+   <div class="pic" id="plantA" style="left:850px;top:557px;width:250px;height:345px"><img src="assets/img/plant-dry.webp" alt="" /></div><div class="pic" id="plantB" style="left:850px;top:557px;width:250px;height:345px"><img src="assets/img/plant-fresh.webp" alt="" /></div><div class="pic" id="winA" style="left:800px;top:130px;width:340px;height:350px"><img src="assets/img/window-dusty.webp" alt="" /></div><div class="pic" id="winB" style="left:800px;top:130px;width:340px;height:350px"><img src="assets/img/window-clean.webp" alt="" /></div><div class="pic" id="micA" style="left:850px;top:530px;width:250px;height:372px"><img src="assets/img/microscope-dusty.webp" alt="" /></div><div class="pic" id="micB" style="left:850px;top:530px;width:250px;height:372px"><img src="assets/img/microscope-clean.webp" alt="" /></div>
+   <svg id="lines" viewBox="0 0 1920 1080" aria-hidden="true"><line id="l1-ln" x1="1330" y1="560" x2="975" y2="660" stroke="#214D43" stroke-width="4" stroke-linecap="round"/><circle id="l1-dot" cx="975" cy="660" r="10" fill="#214D43" stroke="#fff" stroke-width="4"/><line id="l2-ln" x1="1330" y1="420" x2="985" y2="320" stroke="#D99A1E" stroke-width="4" stroke-linecap="round"/><circle id="l2-dot" cx="985" cy="320" r="10" fill="#D99A1E" stroke="#fff" stroke-width="4"/><line id="l3-ln" x1="1330" y1="560" x2="990" y2="580" stroke="#D99A1E" stroke-width="4" stroke-linecap="round"/><circle id="l3-dot" cx="990" cy="580" r="10" fill="#D99A1E" stroke="#fff" stroke-width="4"/></svg>
+   <div class="lab" id="l1" style="left:1330px;top:560px"><div class="card"><span class="tag">화분</span><span class="main">펌프 1번</span><span class="sub">가까이</span></div></div>
+   <div class="lab accent" id="l2" style="left:1330px;top:420px"><div class="card"><span class="tag">창문</span><span class="main">펌프 3번</span><span class="sub">더 높이</span></div></div>
+   <div class="lab accent" id="l3" style="left:1330px;top:560px"><div class="card"><span class="tag">렌즈</span><span class="main">공기만</span><span class="sub">젖지 않게</span></div></div>
+   
   </div>
  </div>
  <div id="cast" class="clip" data-start="0" data-duration="15" data-track-index="2" style="z-index:2" data-layout-allow-overlap>
   <div id="moru-pos"><img id="moru" src="assets/img/companion.webp" alt="모루" /></div>
-  <div id="bubble-pos"><div id="bubble">세 시험을 모두 통과할까?<svg viewBox="0 0 60 44"><path d="M4 0 L56 0 L44 42 Z" fill="#fff"/><path d="M4 0 L44 42 L56 0" fill="none" stroke="#214D43" stroke-width="4" stroke-linejoin="round"/></svg></div></div>
+  <div id="bubble-pos"><div id="bubble">어디에 얼마나 쏠까?<svg viewBox="0 0 60 44"><path d="M4 0 L56 0 L44 42 Z" fill="#fff"/><path d="M4 0 L44 42 L56 0" fill="none" stroke="#214D43" stroke-width="4" stroke-linejoin="round"/></svg></div></div>
   <div id="npc-pos"><img id="npc" src="assets/img/tori.webp" alt="" /></div>
-  <div id="concl-pos"><div id="concl"><span class="w" id="cw0">고치고</span><span class="w key" id="cw1">다시</span><span class="w key" id="cw2">시험해</span></div></div>
-  <div id="stamp-pos"><div id="stamp">발명<small>완성!</small></div></div>
+  <div id="concl-pos"><div id="concl"><span class="w key" id="cw0">쓰임에</span><span class="w" id="cw1">맞게</span><span class="w" id="cw2">쏴</span></div></div>
+  <div id="stamp-pos"><div id="stamp">물대포<small>완성!</small></div></div>
  </div>
 </div>
 <script>
@@ -116,35 +127,30 @@ const K = {
  },
 };
 
-K.open(.6, 2.3);
-['#t1','#t2','#t3'].forEach(s => { tl.set(s + ' .ok', {opacity: 0}, 0); tl.set(s + ' .no', {opacity: 0}, 0); });
-tl.fromTo('#rain', {y: -60, opacity: 0}, {y: 70, opacity: 1, duration: .6, ease: 'power1.in'}, 2.4); K.out('#rain', 3.0);
-K.reveal('#t1 .card', 3.1); tl.to('#t1 .ok', {opacity: 1, duration: .2}, 3.2);
-K.show('#light', 3.3); K.reveal('#t2 .card', 3.9); tl.to('#t2 .no', {opacity: 1, duration: .2}, 4.0); K.out('#light', 4.2);
-const press = t => {
- tl.to('#press-rig', {opacity: 1, duration: .14}, t);
- tl.to('#press-plate', {y: 60, duration: .22, ease: 'power2.in'}, t + .14);
- tl.to('#press-plate', {y: 85, duration: .16, ease: 'power1.out'}, t + .36);
- tl.to('#press-pad', {scaleY: .58, transformOrigin: '50% 100%', duration: .16, ease: 'power1.out'}, t + .36);
- tl.to('#press-plate', {y: 0, duration: .28, ease: 'power2.out'}, t + .65);
- tl.to('#press-pad', {scaleY: 1, duration: .28, ease: 'power2.out'}, t + .65);
- tl.to('#press-rig', {opacity: 0, duration: .2}, t + 1.14);
-};
-press(4.1);
-K.reveal('#t3 .card', 5.05); tl.to('#t3 .ok', {opacity: 1, duration: .2}, 5.18);
-tl.to('#cover', {y: 60, opacity: 0, duration: .6, ease: 'power3.in'}, 5.6);
-K.label('l1', 6.3);
-tl.to('#t2 .no', {opacity: 0, duration: .2}, 7.4);
-K.out(['#l1 .card', '#l1-ln', '#l1-dot'], 9.3);
-tl.set('#t1 .ok', {opacity: 0}, 9.55); tl.set('#t3 .ok', {opacity: 0}, 9.55);
-tl.fromTo('#rain', {y: -60, opacity: 0}, {y: 70, opacity: 1, duration: .6, ease: 'power1.in', immediateRender: false}, 9.6); K.out('#rain', 10.2);
-tl.to('#t1 .ok', {opacity: 1, duration: .2}, 10.22);
-tl.fromTo('#light', {opacity: 0}, {opacity: 1, duration: .3, immediateRender: false}, 10.3);
-tl.fromTo('#glow', {opacity: 0}, {opacity: 1, duration: .3}, 10.55);
-tl.to('#t2 .ok', {opacity: 1, duration: .2}, 10.86); K.out('#light', 11.03);
-press(10.86);
-tl.to('#t3 .ok', {opacity: 1, duration: .2}, 11.94);
-K.close(12.15, 12.45, 12.8);
+const pump = (k, t) => { tl.to('#' + k + '-rod', {y: 40, duration: .18, ease: 'power2.in'}, t); tl.to('#' + k + '-rod', {y: 0, duration: .26, ease: 'power2.out'}, t + .2); };
+['#plantB', '#winA', '#winB', '#micA', '#micB', '#puff', '#b10-a0', '#b10-a1', '#b10-a2'].forEach(s => tl.set(s, {opacity: 0}, 0));
+const on = (s, t, d = .25) => tl.fromTo(s, {opacity: 0}, {opacity: 1, duration: d, immediateRender: false}, t);
+const off = (s, t) => tl.fromTo(s, {opacity: 1}, {opacity: 0, duration: .15, immediateRender: false}, t);
+K.open(.6, 2.4);
+// 1장면: 낮은 화분 — 펌프 한 번
+pump('p10', 2.8); on('#b10-a0', 3.0, .2);
+K.draw('#jet1', 3.3, .45); on('#plantB', 3.85); off('#plantA', 4.0);
+K.label('l1', 3.3, 4.8);
+off(['#jet1', '#b10-a0', '#plantB'], 4.85);
+// 2장면: 높은 창문 — 펌프 세 번
+on('#winA', 5.0);
+[5.5, 5.9, 6.3].forEach((t, i) => { pump('p10', t); on('#b10-a' + i, t + .2, .2); });
+K.label('l2', 6.0, 9.7);
+K.draw('#jet2', 6.9, .5); on('#winB', 7.5); off('#winA', 7.65);
+off(['#jet2', '#b10-a0', '#b10-a1', '#b10-a2', '#winB'], 9.75);
+// 3장면: 렌즈 — 물을 빼고 공기만
+on('#micA', 10.0);
+tl.to('#b10-w', {attr: {y: 0, height: 0}, duration: .55, ease: 'power1.in'}, 10.15);
+[10.8, 11.15].forEach((t, i) => { pump('p10', t); on('#b10-a' + i, t + .2, .2); });
+on('#puff', 11.45, .15); tl.fromTo('.puff', {strokeDashoffset: 0}, {strokeDashoffset: -180, duration: .8, ease: 'none'}, 11.45); off('#puff', 12.25);
+K.label('l3', 11.5);
+on('#micB', 11.9); off('#micA', 12.05);
+K.close(12.3, 12.7, 12.95);
 window.__timelines["main"] = tl;
 </script>
 </body>

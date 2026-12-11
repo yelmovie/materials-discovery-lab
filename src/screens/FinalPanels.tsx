@@ -1,11 +1,11 @@
-import {lazy,Suspense,useState,useEffect,useRef} from 'react';
+import {useState,useEffect,useRef} from 'react';
 import Certificate from './Certificate';
 import {useGame} from '../state/GameContext';
 import {Icon} from '../components/Icon';
 import {clickSound,setLevel,setMediaQuiet,voiceTurn} from '../services/audio';
-import {evidenceNames,parts,partNames,shortNames,canFinalize,voiceOff,type Phase} from '../domain/model';
-import {MaterialThumb} from './activity-kit';
-const ObjectViewport=lazy(()=>import('../game/ObjectViewport'));
+import {evidenceNames,canFinalize,voiceOff,type Phase} from '../domain/model';
+// 코어에 잇는 물대포의 세 가지(2026-12-11 공기 물대포): 고체·액체·기체.
+const CANNON_PARTS=[{state:'고체',name:'플라스틱 병',art:'/assets/generated/cannon/bottle.webp'},{state:'액체',name:'물',art:'/assets/generated/cards/raindrop.webp'},{state:'기체',name:'펌프로 넣은 공기',art:'/assets/generated/air-pump.webp'}];
 export default function FinalPanels({navigate}:{navigate:(phase:Phase)=>void}){
  const {save,demo,dispatch}=useGame();const phase=save.lastPhase;const [lever,setLever]=useState(0),[hold,setHold]=useState(false),[time,setTime]=useState(0);const activated=useRef(false);
  const valid=canFinalize(save);
@@ -27,31 +27,31 @@ export default function FinalPanels({navigate}:{navigate:(phase:Phase)=>void}){
   document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',stop);
   return()=>{document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',stop);stop();};
  },[endingLine,quietVoice]);
- if(!valid&&phase!=='certificate'&&!demo)return <div className="final-card"><h2>보관함을 먼저 시험해 줘</h2><p>재료를 바꿨다면 같은 조건으로 세 번 다시 확인해 봐.</p><button className="primary" onClick={()=>navigate('activity')}>시험으로 돌아가기</button></div>;
+ if(!valid&&phase!=='certificate'&&!demo)return <div className="final-card"><h2>물대포로 세 가지 일을 먼저 해 줘</h2><p>화분, 렌즈, 창문을 모두 고치면 코어를 켤 수 있어.</p><button className="primary" onClick={()=>navigate('activity')}>물대포로 돌아가기</button></div>;
  if(phase==='report')return <div className="final-card report">
   <div className="evidence-report">{save.evidence.map(e=>{
    const workshop=Number(e.id.slice(1));
    return <article key={e.id}>
     <img className="report-art" src={`/assets/generated/workshops/ws-${workshop}.webp`} alt=""/>
     <h3>{evidenceNames[workshop-1]}</h3>
-    <p>{e.id==='E01'?'천 · 금속 · 나무로 이루어진 우산':e.id==='E02'?`모형 실험 관찰 기록 ${save.observations.length}개`:e.id==='E03'?'나무토막 모양 · 옮긴 물의 양 · 모래알 관찰':e.id==='E04'?'같은 깊이에서 구멍을 닫고 열어 비교':'지금 설계로 세 시험 통과'}</p>
+    <p>{e.id==='E01'?'천 · 금속 · 나무로 이루어진 우산':e.id==='E02'?`모형 실험 관찰 기록 ${save.observations.length}개`:e.id==='E03'?'나무토막 모양 · 옮긴 물의 양 · 모래알 관찰':e.id==='E04'?'같은 깊이에서 컵을 곧게·기울여 비교':'공기 물대포로 세 가지 일 해결'}</p>
    </article>;
   })}</div>
   <button className="primary" onClick={()=>{dispatch({type:'report'});navigate('core');}}>연구 보고서 전달하기 →</button>
  </div>;
  if(phase==='core'){
-  const lit=parts.filter((_,i)=>lever>=(i+1)*33);
+  const lit=CANNON_PARTS.filter((_,i)=>lever>=(i+1)*33);
   return <div className="final-card core-panel">
    <div className="core-layout">
     <div className={`core-device painted-core ${lever>0?'charging':''}`} style={{'--charge':lever/100} as React.CSSProperties}>
      <img className="core-art" src="/assets/generated/material-core.webp" alt="공방 코어" draggable={false}/>
-     {parts.map((p,i)=><i key={p} className={`core-socket socket-${i} ${lit.includes(p)?'lit':''}`} aria-hidden="true"/>)}
+     {CANNON_PARTS.map((p,i)=><i key={p.name} className={`core-socket socket-${i} ${lit.includes(p)?'lit':''}`} aria-hidden="true"/>)}
      <span className="sr-only" role="status">{Math.round(lever)}%</span>
     </div>
     <div className="stack">
-     <ol className="core-links" aria-label="연결할 부품">{parts.map(p=><li key={p} className={lit.includes(p)?'lit':''}>
-      <MaterialThumb id={save.design.parts[p].sampleId}/>
-      <b>{partNames[p]} · {shortNames[save.design.parts[p].sampleId]}</b>
+     <ol className="core-links" aria-label="연결할 물대포의 세 가지">{CANNON_PARTS.map(p=><li key={p.name} className={lit.includes(p)?'lit':''}>
+      <img className="material-thumb" src={p.art} alt="" aria-hidden="true" draggable={false}/>
+      <b>{p.state} · {p.name}</b>
       <span className="sr-only">{lit.includes(p)?'연결됨':'연결 대기'}</span>
      </li>)}</ol>
      <button className="primary core-step" data-next-action="true" aria-describedby="core-gesture"
@@ -64,6 +64,6 @@ export default function FinalPanels({navigate}:{navigate:(phase:Phase)=>void}){
    </div>
   </div>;
  }
- if(phase==='ending')return <div className="ending-panel"><h1>{time<2500?'코어에 빛이 돌아왔어!':time<5000?'다섯 공방이 다시 움직여!':'관찰 기록이 발명에 쓰였어!'}</h1><div className="restored-buildings">{['재료 선반','시험 장치','물 배관','공기 펌프','제작 설비'].map((name,i)=><div className={time>i*650?'lit':''} key={name}><img className="workshop-art" src={`/assets/generated/workshops/ws-${i+1}.webp`} alt="" draggable={false}/>{name}</div>)}</div><Suspense fallback={null}><ObjectViewport kind="box" selected="" onSelect={()=>{}} design={save.design}/></Suspense><button className="secondary" onClick={()=>navigate('certificate')}>연출 건너뛰기 →</button></div>;
+ if(phase==='ending')return <div className="ending-panel"><h1>{time<2500?'코어에 빛이 돌아왔어!':time<5000?'다섯 공방이 다시 움직여!':'관찰 기록이 발명에 쓰였어!'}</h1><div className="restored-buildings">{['재료 선반','시험 장치','물 배관','공기 펌프','제작 설비'].map((name,i)=><div className={time>i*650?'lit':''} key={name}><img className="workshop-art" src={`/assets/generated/workshops/ws-${i+1}.webp`} alt="" draggable={false}/>{name}</div>)}</div><img className="ending-cannon" src="/assets/generated/cannon/water-cannon.webp" alt="완성한 공기 물대포" draggable={false}/><button className="secondary" onClick={()=>navigate('certificate')}>연출 건너뛰기 →</button></div>;
  return <Certificate/>;
 }

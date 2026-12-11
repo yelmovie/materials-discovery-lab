@@ -211,18 +211,18 @@
       "files": [
         {
           "name": "S09.mp4",
-          "bytes": 322212,
-          "sha256": "a8d64b4fef8bc7aaa00379c04580af26d0aa1dfb41a908a3c1dd4556620038e4"
+          "bytes": 336339,
+          "sha256": "5c813d72be862a106697918ddd4673b1446e8c941c88247838c8fbb464cf4354"
         },
         {
           "name": "S09.webm",
-          "bytes": 341262,
-          "sha256": "7923515efb55c20fcf1e146813d1c46ee5ec35b2dc3a1a92e174a4506a607dce"
+          "bytes": 341026,
+          "sha256": "62e12668f1f567f57e109a239f1510642b0a4efda51fcb4efd01c31f59890dc7"
         },
         {
           "name": "S09.webp",
-          "bytes": 38192,
-          "sha256": "3ad63b9e822a136f888eb66f1cd60dc7b36b5a78e6dd2d266c40f309bf8adaf2"
+          "bytes": 28148,
+          "sha256": "fd7c1e79943280cf68b1174d7e096c7d87d98432a1cbe63af0a979ff10636f29"
         }
       ]
     },
@@ -235,18 +235,18 @@
       "files": [
         {
           "name": "S10.mp4",
-          "bytes": 361908,
-          "sha256": "f0c5a0a7bb718328c96f0090a37704ea31884e8164efb4bdd7ca8bc883bc44c8"
+          "bytes": 363389,
+          "sha256": "353f64e2ffa065b9dafe530999d4270c4d2c4eb264821d0459a7900406546689"
         },
         {
           "name": "S10.webm",
-          "bytes": 369620,
-          "sha256": "0e4b21eeffd02efd5005aac6a296a51d670ae6cba401fe0bfaa9fc14e2bc7b2a"
+          "bytes": 368982,
+          "sha256": "878f83ebd0c665616c9bbf55339ca366e3ca53551c571159240ffb13712aef6c"
         },
         {
           "name": "S10.webp",
-          "bytes": 31946,
-          "sha256": "3305dd8895045f16f08dd889a3e9d5867f6c8af0a0d33356d2f79578617bdfe6"
+          "bytes": 28050,
+          "sha256": "b4943d50c8ad0cf922b5f295df535fef03a23c3be2d5257a01c2152301e1a379"
         }
       ]
     }

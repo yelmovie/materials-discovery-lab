@@ -54,6 +54,21 @@ const bagScene = `<g id="bag" transform="translate(170 290) scale(2)" opacity="0
    <path id="airflow" d="M179 156v-15q0-14 16-14h15m-7-7 8 7-8 7" fill="none" stroke="#397e6d" stroke-width="3" stroke-linecap="round" opacity="0"/>
   </g>`;
 
+// S09·S10 물대포: 게임(src/components/WaterCannon.tsx)과 같은 병. (x, y) = 병 바닥 왼쪽, 몸통 너비 80×s.
+const BOTTLE = 'M26 -166 V-150 Q26 -140 14 -134 Q0 -126 0 -110 V-12 Q0 0 12 0 H68 Q80 0 80 -12 V-110 Q80 -126 66 -134 Q54 -140 54 -150 V-166 Z';
+const AIR = [[[34, -136], [46, -129], [30, -122]], [[52, -120], [18, -114], [40, -112]], [[62, -106], [28, -103], [50, -101]]];
+const bottle = (k, x, y, s, full) => `<g transform="translate(${x} ${y}) scale(${s})"><defs><clipPath id="${k}-c"><path d="${BOTTLE}"/></clipPath></defs>
+   <path d="${BOTTLE}" fill="#eef9ff" opacity=".9"/>
+   <g clip-path="url(#${k}-c)"><rect id="${k}-w" x="-4" y="${full ? -96 : 0}" width="88" height="${full ? 100 : 0}" fill="#5CC4D6" fill-opacity=".85"/>
+   ${AIR.map((g, i) => `<g id="${k}-a${i}" opacity="0">${g.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="4.2" fill="#effcff" stroke="#3FA0B6" stroke-width="1.4"/>`).join('')}</g>`).join('')}</g>
+   <path d="${BOTTLE}" fill="none" stroke="#214D43" stroke-width="${(5 / s).toFixed(2)}" stroke-linejoin="round"/>
+   <path d="M10 -104 V-22" stroke="#fff" stroke-width="${(5 / s).toFixed(2)}" stroke-linecap="round" opacity=".75"/></g>`;
+// 손펌프: S08처럼 손잡이(그림 위 28%)만 내려간다. 호스 출구는 그림의 (0.85, 0.85).
+const pumpRig = (k, x, y, w, h) => `<defs><clipPath id="${k}-rc"><rect x="${x - 40}" y="${y - 60}" width="${w + 80}" height="${h * .29 + 60}"/></clipPath><clipPath id="${k}-bc"><rect x="${x - 40}" y="${y + h * .28}" width="${w + 80}" height="${h * .75}"/></clipPath></defs>
+   <g clip-path="url(#${k}-rc)"><image id="${k}-rod" href="assets/img/air-pump.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/></g>
+   <image href="assets/img/air-pump.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" clip-path="url(#${k}-bc)"/>`;
+const PUMP = `const pump = (k, t) => { tl.to('#' + k + '-rod', {y: 40, duration: .18, ease: 'power2.in'}, t); tl.to('#' + k + '-rod', {y: 0, duration: .26, ease: 'power2.out'}, t + .2); };`;
+
 export const films = {
  S01: {
   title: '한 물체, 여러 재료', npc: null,
@@ -380,73 +395,99 @@ K.show('#bag', 10.0, .3); K.show(['#np', '#nq'], 10.2);
 K.show('#airflow', 12.3, .25);
 K.close(12.0, 12.5, 12.9);`,
  },
+ // 2026-12-11 발명 제작소가 공기 물대포로 바뀜(docs/WATER-CANNON-20261211.md). 병·마개·관 모양은 src/components/WaterCannon.tsx 와 같다.
  S09: {
-  title: '증거를 조립하면 발명이 돼', npc: 'tori',
-  question: '세 부분에 같은 재료를 써도 될까?',
-  conclusion: {words: ['증거를', '모으면', '발명이', '돼'], key: [0]},
-  props: `${ring('rb', 763, 652, 72)}<rect id="rw" x="270" y="569" width="398" height="204" rx="18" fill="none" stroke="#214D43" stroke-width="5" stroke-dasharray="14 12" opacity="0"/>${ring('rc', 686, 830, 62)}`,
-  pics: pic('inv', 'invention', 200, 300, 640, 640),
+  title: '고체·액체·기체가 함께 일해', npc: 'tori',
+  question: '물대포는 어떻게 물을 쏠까?',
+  conclusion: {words: ['공기가', '물을', '밀어내'], key: [0]},
+  props: `${floor(140, 1250, 902)}${pumpRig('p9', 180, 520, 150, 380)}
+   ${bottle('b9', 520, 900, 3, false)}
+   <path id="tube9" d="M662 880 V330 Q662 306 688 306 H846" fill="none" stroke="#5f8a86" stroke-width="12" stroke-linecap="round"/>
+   <path id="hose9" d="M307 843 C470 840 430 280 618 356" fill="none" stroke="#3f6f6a" stroke-width="14" stroke-linecap="round"/>
+   <path id="stopper9" d="M584 350 H696 V372 H684 L678 418 H602 L596 372 H584 Z" fill="#E98981" stroke="#214D43" stroke-width="5" stroke-linejoin="round"/>
+   <path id="nozzle9" d="M842 294 L890 302 V318 L842 326 Z" fill="#d7b25c" stroke="#7a6230" stroke-width="4" stroke-linejoin="round"/>
+   <path id="jet9" d="M890 310 Q1070 150 1190 888" fill="none" stroke="#3f9dcc" stroke-width="16" stroke-linecap="round"/>
+   <ellipse id="splash9" cx="1190" cy="896" rx="70" ry="12" fill="#3f9dcc" fill-opacity=".55"/>
+   <g id="jug"><path id="pour" d="M700 300 Q650 330 642 430" fill="none" stroke="#3f9dcc" stroke-width="12" stroke-linecap="round"/>
+    <g transform="translate(700 232) scale(1.8)"><path d="M18 22 H76 Q86 22 86 32 V92 Q86 102 76 102 H28 Q18 102 18 92 Z" fill="#cfeefa" stroke="#214D43" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M20 52 H84 V92 Q84 100 76 100 H28 Q20 100 20 92 Z" fill="#3f9dcc" fill-opacity=".85"/>
+    <path d="M18 30 L0 38 L18 46" fill="#cfeefa" stroke="#214D43" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M86 38 Q108 42 106 64 Q104 80 86 82" fill="none" stroke="#214D43" stroke-width="4"/></g></g>`,
   labels: [
-   {id: 'l1', x: 1100, y: 420, main: '몸체', sub: '비를 막아', to: [763, 652]},
-   {id: 'l2', x: 1100, y: 640, main: '창', sub: '안이 보여', to: [580, 671]},
-   {id: 'l3', x: 1100, y: 860, main: '모서리', sub: '충격을 줄여', to: [700, 830]},
+   {id: 'l1', x: 1010, y: 730, tag: '고체', main: '병', to: [700, 760]},
+   {id: 'l2', x: 1010, y: 540, tag: '액체', main: '물', to: [800, 370]},
+   {id: 'l3', x: 255, y: 380, tag: '기체', main: '공기', to: [255, 545]},
+   {id: 'l4', x: 1010, y: 430, main: '고무 마개', sub: '눌려서 꼭 맞아', to: [690, 362], accent: true},
+   {id: 'l5', x: 300, y: 320, main: '공기가 모여', to: [600, 520]},
   ],
-  notes: [1, 2, 3].map(i => `<div class="lab accent" id="e${i}" style="left:1000px;top:${330 + (i - 1) * 220}px"><div class="card" style="padding:4px 16px 8px"><span class="sub" style="font-size:30px;color:#214D43">기록 ✓</span></div></div>`).join(''),
   anim: `
-K.open(.6, 3.4);
-K.ring('#rb', 2.0, 5.0); K.ring('#rw', 2.5, 5.0); K.ring('#rc', 3.0, 5.0);
-K.label('l1', 5.4); K.label('l2', 6.6); K.label('l3', 7.8);
-K.reveal('#e1 .card', 10.2); K.reveal('#e2 .card', 10.5); K.reveal('#e3 .card', 10.8);
-K.close(11.3, 11.8, 12.7);`,
+${PUMP}
+K.open(.6, 2.6);
+// 1장면: 병(고체)·물(액체)·펌프의 공기(기체)
+K.label('l1', 2.7, 4.8); K.label('l2', 3.2, 4.8); K.label('l3', 3.7, 4.8);
+// 2장면: 물을 붓고, 고무 마개로 막고, 관을 잇는다
+tl.to('#jug', {rotation: -28, svgOrigin: '700 300', duration: .4, ease: 'power2.inOut'}, 5.1);
+K.draw('#pour', 5.45, .25);
+tl.to('#b9-w', {attr: {y: -96, height: 100}, duration: 1.6, ease: 'power1.inOut'}, 5.6);
+K.out('#jug', 7.3);
+K.cam(7.4, 1.07, 640, 420);
+tl.fromTo('#stopper9', {y: -150, opacity: 0}, {y: 0, opacity: 1, duration: .45, ease: 'back.out(1.6)'}, 7.7);
+K.label('l4', 8.2, 9.8);
+K.draw('#tube9', 8.9, .5); K.draw('#hose9', 9.0, .5); K.show('#nozzle9', 9.35, .2);
+K.cam(9.6, 1, 640, 420, .6);
+// 3장면: 펌프를 누를수록 병 위쪽에 공기가 모이고, 물이 관 밖으로 밀려 나간다
+[10.15, 10.55, 10.95].forEach((t, i) => { pump('p9', t); K.show('#b9-a' + i, t + .2, .2); });
+K.label('l5', 10.5);
+tl.to('#b9-w', {attr: {y: -70, height: 74}, duration: .9, ease: 'power1.in'}, 11.35);
+K.draw('#jet9', 11.4, .5); K.show('#splash9', 11.85, .2);
+K.close(12.1, 12.6, 12.9);`,
  },
  S10: {
-  title: '시험하고, 고치고, 다시 시험해', npc: 'tori',
-  question: '세 시험을 모두 통과할까?',
-  conclusion: {words: ['고치고', '다시', '시험해'], key: [1, 2]},
-  stamp: ['발명', '완성!'],
-  props: `<g id="rain">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${300 + i * 60} 230 l-10 34" stroke="#3FA0B6" stroke-width="7" stroke-linecap="round"/>`).join('')}</g>
-   <g id="light">${lamp(990, 330)}<polygon id="beam" points="975,350 1005,360 652,768 292,700" fill="#F7D774" fill-opacity=".5"/></g>`,
-  pics: pic('inv', 'invention', 220, 330, 600, 600) + `<svg class="pic" id="cover" style="left:0;top:0;width:1920px;height:1080px;overflow:visible" viewBox="0 0 1920 1080"><rect x="290" y="586" width="364" height="184" rx="16" fill="url(#wood2)" stroke="#7A5530" stroke-width="6"/><defs><pattern id="wood2" patternUnits="userSpaceOnUse" width="300" height="105"><image href="assets/img/wood-sample.webp" width="300" height="105" preserveAspectRatio="none"/></pattern></defs></svg>`
-   + `<svg class="pic" id="glow" style="left:0;top:0;width:1920px;height:1080px" viewBox="0 0 1920 1080"><rect x="292" y="588" width="360" height="180" rx="16" fill="#F7D774" fill-opacity=".45"/></svg>`
-   + `<svg class="pic" id="press-rig" style="left:0;top:0;width:1920px;height:1080px;opacity:0" viewBox="0 0 1920 1080" aria-hidden="true">
-      <path d="M766 876 H856" fill="none" stroke="#214D43" stroke-width="8" stroke-linecap="round"/>
-      <rect id="press-pad" x="771" y="814" width="80" height="60" rx="15" fill="#E98981" stroke="#214D43" stroke-width="5"/>
-      <path d="M770 814 H854" fill="none" stroke="#214D43" stroke-width="4" stroke-dasharray="7 7" opacity=".55"/>
-      <g id="press-plate"><rect x="755" y="722" width="112" height="32" rx="9" fill="#8FA39B" stroke="#214D43" stroke-width="5"/><rect x="799" y="682" width="24" height="40" fill="#8FA39B" stroke="#214D43" stroke-width="5"/></g>
-    </svg>`,
-  notes: [['t1', '비 시험', 420], ['t2', '빛 시험', 600], ['t3', '모서리 누르기 시험', 780]].map(([id, n, y]) => `<div class="lab" id="${id}" style="left:1110px;top:${y}px"><div class="card" style="min-width:300px"><span class="sub" style="color:#214D43;font-size:40px">${n} <b class="ok" style="font-weight:400">✓</b><b class="no" style="font-weight:400;color:#C9503F"> ✗ 다시</b></span></div></div>`).join(''),
+  title: '쓰임에 맞게 쏘아 봐', npc: 'tori',
+  question: '어디에 얼마나 쏠까?',
+  conclusion: {words: ['쓰임에', '맞게', '쏴'], key: [0]},
+  stamp: ['물대포', '완성!'],
+  props: `${floor(60, 1250, 902)}${pumpRig('p10', 110, 600, 116, 300)}
+   ${bottle('b10', 300, 900, 2.2, true)}
+   <path d="M405 880 V490 Q405 468 428 468 H516" fill="none" stroke="#5f8a86" stroke-width="10" stroke-linecap="round"/>
+   <path d="M209 855 C330 852 300 470 374 510" fill="none" stroke="#3f6f6a" stroke-width="12" stroke-linecap="round"/>
+   <path d="M348 507 H428 V523 H420 L414 560 H362 L356 523 H348 Z" fill="#E98981" stroke="#214D43" stroke-width="5" stroke-linejoin="round"/>
+   <path d="M512 456 L552 462 V474 L512 480 Z" fill="#d7b25c" stroke="#7a6230" stroke-width="4" stroke-linejoin="round"/>
+   <path id="jet1" d="M552 468 Q770 380 960 690" fill="none" stroke="#3f9dcc" stroke-width="14" stroke-linecap="round"/>
+   <path id="jet2" d="M552 468 Q660 50 940 300" fill="none" stroke="#3f9dcc" stroke-width="14" stroke-linecap="round"/>
+   <g id="puff">${[-18, 0, 18].map(o => `<path class="puff" d="M552 ${468 + o} Q750 ${430 + o} 945 ${590 + o}" fill="none" stroke="#6fb7cf" stroke-width="7" stroke-linecap="round" stroke-dasharray="20 16"/>`).join('')}</g>`,
+  pics: pic('plantA', 'plant-dry', 850, 557, 250, 345) + pic('plantB', 'plant-fresh', 850, 557, 250, 345)
+   + pic('winA', 'window-dusty', 800, 130, 340, 350) + pic('winB', 'window-clean', 800, 130, 340, 350)
+   + pic('micA', 'microscope-dusty', 850, 530, 250, 372) + pic('micB', 'microscope-clean', 850, 530, 250, 372),
   labels: [
-   {id: 'l1', x: 560, y: 250, main: '창: 투명한 재료로', sub: '근거: 빛 시험 기록', to: [472, 640], accent: true},
+   {id: 'l1', x: 1330, y: 560, tag: '화분', main: '펌프 1번', sub: '가까이', to: [975, 660]},
+   {id: 'l2', x: 1330, y: 420, tag: '창문', main: '펌프 3번', sub: '더 높이', to: [985, 320], accent: true},
+   {id: 'l3', x: 1330, y: 560, tag: '렌즈', main: '공기만', sub: '젖지 않게', to: [990, 580], accent: true},
   ],
   anim: `
-K.open(.6, 2.3);
-['#t1','#t2','#t3'].forEach(s => { tl.set(s + ' .ok', {opacity: 0}, 0); tl.set(s + ' .no', {opacity: 0}, 0); });
-tl.fromTo('#rain', {y: -60, opacity: 0}, {y: 70, opacity: 1, duration: .6, ease: 'power1.in'}, 2.4); K.out('#rain', 3.0);
-K.reveal('#t1 .card', 3.1); tl.to('#t1 .ok', {opacity: 1, duration: .2}, 3.2);
-K.show('#light', 3.3); K.reveal('#t2 .card', 3.9); tl.to('#t2 .no', {opacity: 1, duration: .2}, 4.0); K.out('#light', 4.2);
-const press = t => {
- tl.to('#press-rig', {opacity: 1, duration: .14}, t);
- tl.to('#press-plate', {y: 60, duration: .22, ease: 'power2.in'}, t + .14);
- tl.to('#press-plate', {y: 85, duration: .16, ease: 'power1.out'}, t + .36);
- tl.to('#press-pad', {scaleY: .58, transformOrigin: '50% 100%', duration: .16, ease: 'power1.out'}, t + .36);
- tl.to('#press-plate', {y: 0, duration: .28, ease: 'power2.out'}, t + .65);
- tl.to('#press-pad', {scaleY: 1, duration: .28, ease: 'power2.out'}, t + .65);
- tl.to('#press-rig', {opacity: 0, duration: .2}, t + 1.14);
-};
-press(4.1);
-K.reveal('#t3 .card', 5.05); tl.to('#t3 .ok', {opacity: 1, duration: .2}, 5.18);
-tl.to('#cover', {y: 60, opacity: 0, duration: .6, ease: 'power3.in'}, 5.6);
-K.label('l1', 6.3);
-tl.to('#t2 .no', {opacity: 0, duration: .2}, 7.4);
-K.out(['#l1 .card', '#l1-ln', '#l1-dot'], 9.3);
-tl.set('#t1 .ok', {opacity: 0}, 9.55); tl.set('#t3 .ok', {opacity: 0}, 9.55);
-tl.fromTo('#rain', {y: -60, opacity: 0}, {y: 70, opacity: 1, duration: .6, ease: 'power1.in', immediateRender: false}, 9.6); K.out('#rain', 10.2);
-tl.to('#t1 .ok', {opacity: 1, duration: .2}, 10.22);
-tl.fromTo('#light', {opacity: 0}, {opacity: 1, duration: .3, immediateRender: false}, 10.3);
-tl.fromTo('#glow', {opacity: 0}, {opacity: 1, duration: .3}, 10.55);
-tl.to('#t2 .ok', {opacity: 1, duration: .2}, 10.86); K.out('#light', 11.03);
-press(10.86);
-tl.to('#t3 .ok', {opacity: 1, duration: .2}, 11.94);
-K.close(12.15, 12.45, 12.8);`,
+${PUMP}
+['#plantB', '#winA', '#winB', '#micA', '#micB', '#puff', '#b10-a0', '#b10-a1', '#b10-a2'].forEach(s => tl.set(s, {opacity: 0}, 0));
+const on = (s, t, d = .25) => tl.fromTo(s, {opacity: 0}, {opacity: 1, duration: d, immediateRender: false}, t);
+const off = (s, t) => tl.fromTo(s, {opacity: 1}, {opacity: 0, duration: .15, immediateRender: false}, t);
+K.open(.6, 2.4);
+// 1장면: 낮은 화분 — 펌프 한 번
+pump('p10', 2.8); on('#b10-a0', 3.0, .2);
+K.draw('#jet1', 3.3, .45); on('#plantB', 3.85); off('#plantA', 4.0);
+K.label('l1', 3.3, 4.8);
+off(['#jet1', '#b10-a0', '#plantB'], 4.85);
+// 2장면: 높은 창문 — 펌프 세 번
+on('#winA', 5.0);
+[5.5, 5.9, 6.3].forEach((t, i) => { pump('p10', t); on('#b10-a' + i, t + .2, .2); });
+K.label('l2', 6.0, 9.7);
+K.draw('#jet2', 6.9, .5); on('#winB', 7.5); off('#winA', 7.65);
+off(['#jet2', '#b10-a0', '#b10-a1', '#b10-a2', '#winB'], 9.75);
+// 3장면: 렌즈 — 물을 빼고 공기만
+on('#micA', 10.0);
+tl.to('#b10-w', {attr: {y: 0, height: 0}, duration: .55, ease: 'power1.in'}, 10.15);
+[10.8, 11.15].forEach((t, i) => { pump('p10', t); on('#b10-a' + i, t + .2, .2); });
+on('#puff', 11.45, .15); tl.fromTo('.puff', {strokeDashoffset: 0}, {strokeDashoffset: -180, duration: .8, ease: 'none'}, 11.45); off('#puff', 12.25);
+K.label('l3', 11.5);
+on('#micB', 11.9); off('#micA', 12.05);
+K.close(12.3, 12.7, 12.95);`,
  },
 };

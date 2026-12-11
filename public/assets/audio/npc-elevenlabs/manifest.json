@@ -161,27 +161,27 @@
     },
     {
       "key": "tori-mission-1",
-      "text": "보관함의 몸체, 창, 모서리에 쓸 재료를 골라요. 물과 빛을 써 보고 모서리를 눌러 확인해요.",
+      "text": "병, 마개, 물로 공기 물대포를 만들어요. 펌프로 공기를 넣어 물을 쏘아 봐요.",
       "speaker": "토리",
       "voice": "O2KReOFLpoR65nz6C9Se",
-      "node_id": "GqgZ5tWOQAPnJcPKN5Pn",
-      "generation_id": "TYvOOW8w2zcgDZWz3761",
-      "duration": 8.255,
+      "generation_id": "VlBZlgJeuJClmhWcDDAg",
+      "duration": 6.766,
       "voice_name": "Aria – Bright & Youthful Korean",
-      "flow": "jO9I2jaTn7vjKJh3HdlL",
-      "sha256": "c8f251f709642ec653186c092377683f51465b31885be3995b6390698728595a"
+      "flow": "Yf2ofwTWT53HojUaLcsm",
+      "sha256": "da886a1e1d23cabb524d7dcc2a0d7c8393787ac587229e0ee154bfba25b784fb",
+      "regenerated": "2026-12-11 공기 물대포"
     },
     {
       "key": "tori-mission-2",
-      "text": "설계도와 시험 기록을 모으면 제작소와 중앙 코어를 다시 쓸 수 있어요.",
+      "text": "물대포로 세 가지 일을 해결하면 제작소와 중앙 코어를 다시 쓸 수 있어요.",
       "speaker": "토리",
       "voice": "O2KReOFLpoR65nz6C9Se",
-      "node_id": "FVaazmhKdmLA3Kyq2ZKf",
-      "generation_id": "g3rsB4YEdgKESNoXRJWr",
-      "duration": 5.381,
+      "generation_id": "hjTGgdKBC4hbmkgsV5po",
+      "duration": 5.329,
       "voice_name": "Aria – Bright & Youthful Korean",
-      "flow": "jO9I2jaTn7vjKJh3HdlL",
-      "sha256": "84e3138ebabebebc8a0f808f844a72c95f7a194ce241e34b86386ac5e47e19e7"
+      "flow": "Yf2ofwTWT53HojUaLcsm",
+      "sha256": "f2d4a75bb1f4b9333e8d5131954e0ad882fb7fa45b38bc3651b7c5ae5c65212a",
+      "regenerated": "2026-12-11 공기 물대포"
     },
     {
       "key": "tori-reward",

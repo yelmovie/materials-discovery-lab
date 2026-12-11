@@ -1,5 +1,5 @@
 import {keyConcepts} from './concepts';
-import {canComplete,canCompleteInvestigation,experiments,requiredComparisons,observationId,experimentNames,parts,partNames,linkedCorrectly,currentResults,testNames,type Save,type Screen,type UmbrellaPart} from './model';
+import {canComplete,canCompleteInvestigation,experiments,requiredComparisons,observationId,experimentNames,partNames,cannonJobs,type Save,type Screen,type UmbrellaPart} from './model';
 
 /** Hints point to evidence. The explanation is available after the learner's decisions. */
 export function guidance(s:Save,id:Screen):[string,string,string]{
@@ -30,12 +30,12 @@ export function guidance(s:Save,id:Screen):[string,string,string]{
   case 'S07':return ['마른 휴지를 확인하고 컵을 물속에 넣어요.','컵 안쪽 위의 휴지와 물이 올라온 높이를 견주어 봐요.',concept.observe];
   case 'S08':return [!s.checkpoints.open?'구멍을 열고 컵 안을 살펴봐요.':!s.checkpoints.airCompared?'닫힌 컵과 열린 컵에서 달라진 것을 비교해요.':'펌프를 세 번 눌러 주머니를 관찰해요.','같은 컵을 같은 깊이로 넣었어요. 이번에는 구멍만 열었어요.',concept.observe];
   case 'S09':{
-   const part=parts.find(p=>!linkedCorrectly(s,p));
-   return ['보관함의 세 부분은 맡은 일이 달라요.',part?`${partNames[part]}에 고른 재료의 관찰 기록을 찾아요.`:'관찰 기록을 모두 연결했어요. 부품의 쓰임도 확인해요.',concept.observe];
+   const step=s.checkpoints.cannonStep;
+   return [step===0?'통 후보를 받침대에 올리고 물을 부어 봐요.':step===1?'마개 후보로 병을 막고 펌프를 한 번 눌러 봐요.':step===2?'펌프를 세 번 눌러 물을 쏴 봐요.':concept.takeaway,'틀린 후보도 써 보면 왜 안 되는지 보여요.',concept.observe];
   }
   case 'S10':{
-   const results=currentResults(s),failed=results.find(r=>!r.pass),next=Object.keys(testNames).find(t=>!results.some(r=>r.testId===t)) as keyof typeof testNames|undefined;
-   return [failed?`「${testNames[failed.testId]}」의 결과를 열어 고칠 곳을 찾아요.`:next?`「${testNames[next]}」에서 어떤 변화가 보이는지 살펴봐요.`:concept.goal,'설계를 고치면 고친 설계로 다시 시험해요.',concept.observe];
+   const left=cannonJobs.filter(j=>!s.checkpoints.cannonJobs.includes(j)).length;
+   return [left?`남은 일 ${left}개. 겨누고, 펌프를 누르고, 쏴 봐요.`:concept.takeaway,'높이 보내려면 공기를 더 넣어요. 젖으면 안 되는 곳은 물을 빼요.',concept.observe];
   }
  }
 }

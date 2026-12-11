@@ -1,7 +1,7 @@
 import {normalizeMapHits} from '../map-encounters.js';
 import {mapEncounterIds} from '../domain/model';
 import {validDelivery,cleanDraft} from '../domain/maker';
-import {activityToResume, canAccess, canFinalize, freshSave, materials, experiments, screens, parts, tests, resultFor, observationId, LEGACY_RESULTS, type Save, type Design, type Observation, type TestResult} from '../domain/model';
+import {activityToResume, canAccess, canFinalize, cannonJobs, freshSave, materials, experiments, screens, parts, tests, resultFor, observationId, LEGACY_RESULTS, type Save, type Design, type Observation, type TestResult} from '../domain/model';
 import {challenges,correctChallenge,retiredChallengeIds} from '../domain/challenges';
 import {cleanAchievement} from '../domain/achievement';
 export const SAVE_KEY='material-workshop-mission.student.v1';
@@ -38,6 +38,9 @@ export function decodeSave(raw:string):Save {
  assert(array(s.observations)&&unique(s.observations.map(o=>o?.id))&&s.observations.every(o=>object(o)&&o.origin==='student'&&experiments.includes(o.experiment)&&materials.some(m=>m.id===o.sampleId)&&o.conditionId==='standard'&&o.id===observationId(o.experiment,o.sampleId)&&o.result===resultFor(o.experiment,o.sampleId)));
  assert(array(s.evidence)&&unique(s.evidence.map(e=>e?.id))&&s.evidence.every(e=>object(e)&&/^E0[1-5]$/.test(e.id)&&e.origin==='student'&&s.completedScreens.includes(`S${String(Number(e.id.slice(1))*2).padStart(2,'0')}` as never)&&array(e.observationIds)&&e.observationIds.every(id=>s.observations.some(o=>o.id===id))));
  const c=s.checkpoints;assert(object(c));
+ // 공기 물대포(2026-12-11) 전 기록: S09를 마쳤으면 조립을, S10까지 마쳤으면 세 가지 일도 마친 것으로 읽는다.
+ if(c.cannonStep===undefined&&c.cannonJobs===undefined){c.cannonStep=s.completedScreens.includes('S09')?3:0;c.cannonJobs=s.completedScreens.includes('S10')?[...cannonJobs]:[];}
+ assert([0,1,2,3].includes(c.cannonStep)&&array(c.cannonJobs)&&unique(c.cannonJobs)&&c.cannonJobs.every(j=>cannonJobs.includes(j))&&(c.cannonJobs.length===0||c.cannonStep===3));
  if(c.assignmentMaterials!==undefined)c.assignmentMaterials=Object.fromEntries(Object.entries(object(c.assignmentMaterials)?c.assignmentMaterials:{}).filter(([part,id])=>typeof id==='string'&&c.assignments?.includes(part)&&materials.some(m=>m.id===id&&(part==='window'?m.transparent:part==='bumper'&&m.cushioning))&&s.observations.some(o=>o.sampleId===id&&o.experiment===(part==='window'?'light_transmission':'compression_recovery'))));
  for(const k of ['inspected','matched'] as const)assert(array(c[k])&&unique(c[k])&&c[k].every(p=>['canopy','frame','handle'].includes(p)));
  assert(array(c.assignments)&&unique(c.assignments)&&c.assignments.every(x=>['window','bumper'].includes(x))&&array(c.solid)&&unique(c.solid)&&c.solid.every(x=>[0,1,2].includes(x))&&[0,1,2,3].includes(c.liquidStep));

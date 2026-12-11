@@ -40,6 +40,7 @@ function PencilHero(){
 const CARD_ART:Record<string,Record<string,string>>={
  'S02-a':{umbrella:'/assets/generated/umbrella.webp',wood:'/assets/generated/cards/material-wood.webp',cup:'/assets/generated/cards/cup.webp',metal:'/assets/generated/cards/material-metal.webp'},
  'S05-c':{stone:'/assets/generated/cards/stone.webp',milk:'/assets/generated/cards/milk.webp',block:'/assets/generated/cards/material-wood.webp',juice:'/assets/generated/cards/juice.webp'},
+ 'S09-d':{bottle:'/assets/generated/cannon/bottle.webp',water:'/assets/generated/cards/raindrop.webp',air:'/assets/generated/air-pump.webp'},
 };
 // 고르기 문제의 보기에도 그림을 함께(글 + 그림). 보기 글은 그대로.
 const CHOICE_ART:Record<string,Record<string,string>>={
@@ -50,20 +51,26 @@ const CHOICE_ART:Record<string,Record<string,string>>={
 // 문제 옆 큰 그림(고르기 문제). 없으면 공방 의뢰 그림을 크게 쓴다. 분류 문제는 카드 자체가 그림이라 옆 그림을 두지 않는다.
 // 2026-12-01: 공방 공통 그림 대신 그 문제의 대상 그림(같은 재료 두 방울, 넓은 그릇과 길쭉한 컵, 모래 더미, 물속의 거꾸로 선 컵, 비옷).
 const HERO_ART:Record<string,string>={'S01-d':'/assets/generated/cards/squeegee.webp','S01-e':'/assets/generated/cards/squeegee.webp','S04-c':'/assets/generated/cards/boots.webp',
- 'S03-a':'/assets/generated/cards/fair-drop.webp','S06-a':'/assets/generated/cards/water-height.webp','S06-b':'/assets/generated/sand-observation.webp','S07-a':'/assets/generated/cards/cup-tissue.webp','S07-c':'/assets/generated/cards/cup-tissue.webp','S08-a':'/assets/generated/cards/cup-tissue.webp','S09-c':'/assets/generated/cards/raincoat.webp'};
+ 'S03-a':'/assets/generated/cards/fair-drop.webp','S06-a':'/assets/generated/cards/water-height.webp','S06-b':'/assets/generated/sand-observation.webp','S07-a':'/assets/generated/cards/cup-tissue.webp','S07-c':'/assets/generated/cards/cup-tissue.webp','S08-a':'/assets/generated/cards/cup-tissue.webp','S09-e':'/assets/generated/cannon/water-cannon.webp','S10-d':'/assets/generated/cards/bicycle.webp'};
 // 2026-12-09 차례로 놓기 카드 그림(S08-a): 물통 속 거꾸로 든 컵의 세 장면. 새 그림 파일 없이 SVG로 그린다(level = 컵 속 물 높이 y, 36이 가득).
 // 보기 id에 그림이 없으면 글만 있는 카드가 된다.
 const cupScene=(level:number,wet:boolean,extra:string)=>{const dx=(level-36)*14/61;return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><rect width="160" height="100" rx="10" fill="#93d4ed"/><path d="M0 10a10 10 0 0 1 10-10h140a10 10 0 0 1 10 10v-3H0z" fill="#eef9fd"/><path d="M0 8q20-3 40 0t40 0 40 0 40 0" fill="none" stroke="#fff" stroke-width="2.5"/>
 <path d="M50 36h60l14 61H36z" fill="#fafdff"/><path d="M${50-dx} ${level}h${60+2*dx}L124 97H36z" fill="#3f9dcc"/>
 <path d="M63 54q0-11 10-8 6-8 13-1 10-3 10 7 6 7-5 10-5 ${wet?13:5}-13 ${wet?6:1}-9 ${wet?9:4}-13-4-7-5-2-9z" fill="${wet?'#a9d3e8':'#fff'}" stroke="${wet?'#1f6f99':'#8fa3ae'}" stroke-width="2" stroke-linejoin="round"/>
 <path d="M50 36H73M87 36h23l14 61H36L50 36" fill="none" stroke="#2a566f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 45l-9 40" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>${extra}</svg>`);};
+// 2026-12-11 차례로 놓기 카드 그림(S10-e): 마개를 막은 병, 펌프 공기, 관으로 나가는 물. level = 병 속 물 높이 y.
+const bottleScene=(level:number,extra:string)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><rect width="160" height="100" rx="10" fill="#f3e6cf"/><path d="M58 30h44v62H58z" fill="#f7fcff"/><path d="M58 ${level}h44v${92-level}H58z" fill="#3f9dcc"/><path d="M71 16h18v14H71z" fill="#c9433a" stroke="#6e2420" stroke-width="2.5"/><path d="M84 16V10h44v14" fill="none" stroke="#5f8a86" stroke-width="4" stroke-linecap="round"/><path d="M76 16V8H30v40" fill="none" stroke="#5f8a86" stroke-width="4" stroke-linecap="round"/><path d="M84 30v58" stroke="#5f8a86" stroke-width="3"/><path d="M58 30h44v62H58z" fill="none" stroke="#2a566f" stroke-width="3.5" stroke-linejoin="round"/><rect x="18" y="48" width="24" height="44" rx="5" fill="#4c9b93" stroke="#2a566f" stroke-width="2.5"/>${extra}</svg>`);
 const SEQUENCE_ART:Record<string,Record<string,string>>={'S08-a':{
  open:cupScene(88,false,'<rect x="71" y="13" width="18" height="15" rx="4" fill="#d58d45" stroke="#754516" stroke-width="2.5"/><path d="M80 33v-3M104 30V10m-8 9 8-10 8 10" fill="none" stroke="#e2572b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'),
  air:cupScene(72,false,'<g fill="#fff" stroke="#1f6f99" stroke-width="2"><circle cx="80" cy="33" r="6"/><circle cx="89" cy="21" r="5"/><circle cx="75" cy="17" r="4"/><circle cx="84" cy="8" r="3.5"/><circle cx="68" cy="28" r="3"/><circle cx="80" cy="45" r="3"/></g>'),
  water:cupScene(36,true,'<path d="M80 92V74m-8 9 8-10 8 10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 72q-4 6 0 8 4-2 0-8zM93 71q-4 6 0 8 4-2 0-8z" fill="#fff"/>'),
+},'S10-e':{
+ pump:bottleScene(44,'<path d="M30 40V26m-7 8 7-8 7 8" fill="none" stroke="#e2572b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g fill="#fff" stroke="#1f6f99" stroke-width="2"><circle cx="52" cy="8" r="4"/><circle cx="64" cy="8" r="3.5"/></g>'),
+ top:bottleScene(58,'<g fill="#fff" stroke="#1f6f99" stroke-width="2"><circle cx="66" cy="40" r="5"/><circle cx="78" cy="36" r="4"/><circle cx="93" cy="42" r="5"/><circle cx="70" cy="51" r="3.5"/><circle cx="96" cy="52" r="3"/></g>'),
+ out:bottleScene(72,'<g fill="#fff" stroke="#1f6f99" stroke-width="2"><circle cx="66" cy="42" r="5"/><circle cx="80" cy="56" r="5"/><circle cx="93" cy="44" r="5"/><circle cx="72" cy="62" r="3.5"/></g><path d="M130 24q14 6 22 26" fill="none" stroke="#3f9dcc" stroke-width="7" stroke-linecap="round"/><path d="M146 60q-4 6 0 8 4-2 0-8zM154 52q-4 6 0 8 4-2 0-8z" fill="#3f9dcc"/>'),
 }};
 // 나누기 문제의 제목 옆 그림(없으면 공방 의뢰 그림).
-const TITLE_ART:Record<string,string>={'S10-c':'/assets/generated/cards/bicycle.webp'};
+const TITLE_ART:Record<string,string>={'S09-d':'/assets/generated/cannon/water-cannon.webp'};
 export interface ChallengeControls {label:string;enabled:boolean;action:()=>void;cue?:string;awaitingWrapUp:boolean;replaying?:boolean}
 export function ChallengePanel({screen,onControlsChange}:{screen:Screen;onControlsChange?:(controls:ChallengeControls)=>void}){
  const {save,dispatch}=useGame();const list=challengesFor(screen),done=list.filter(c=>save.challengeResults.some(r=>r.id===c.id));

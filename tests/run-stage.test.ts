@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest';
-import {freshSave,reduceSave,canComplete,canCompleteInvestigation,requiredComparisons,experiments,materials,observationId,resultFor,linkedCorrectly,type Action,type Save,type Screen} from '../src/domain/model';
+import {freshSave,reduceSave,canComplete,canCompleteInvestigation,requiredComparisons,experiments,materials,observationId,resultFor,type Action,type Save,type Screen} from '../src/domain/model';
 import {challengesFor} from '../src/domain/challenges';
 import {decodeSave} from '../src/services/storage';
 import {runStations,runZones,runCourse,stationOptions,stationAnswer,showsChange,zoneProgress,nextStation,checkpointFor} from '../src/domain/runStage';
@@ -73,7 +73,7 @@ it('records course answers through the student reducer and finishes S03 with unc
  expect(decodeSave(JSON.stringify(game.save))?.observations).toEqual(game.save.observations);
 });
 
-it('keeps S04 and S09 working from the records the course leaves',()=>{
+it('keeps S04 working from the records the course leaves',()=>{
  const game=studentAtS03();
  for(const s of runStations)game.send({type:'observe',experiment:s.experiment,sampleId:s.sampleId,answer:stationAnswer(s)});
  game.finish('S03');
@@ -83,14 +83,6 @@ it('keeps S04 and S09 working from the records the course leaves',()=>{
  game.send({type:'assignment',part:'bumper',sampleId:'rubber_soft',property:'cushioning',observationId:id('compression_recovery','rubber_soft')});
  expect(game.save.checkpoints.assignments).toEqual(['window','bumper']);
  expect(canCompleteInvestigation(game.save,'S04')).toBe(true);
- // S09 reads the same ids through requiredLinks.
- let s=game.save;
- for(const a of [
-  {type:'need',part:'window',enabled:true},{type:'material',part:'window',sampleId:'glass_clear'},{type:'link',part:'window',id:id('light_transmission','glass_clear'),enabled:true},
-  {type:'need',part:'bumper',enabled:true},{type:'link',part:'bumper',id:id('elastic_return','rubber_soft'),enabled:true},{type:'link',part:'bumper',id:id('compression_recovery','rubber_soft'),enabled:true},
- ] as Action[])s=reduceSave(s,a);
- expect(linkedCorrectly(s,'window')).toBe(true);
- expect(linkedCorrectly(s,'bumper')).toBe(true);
 });
 
 it('returns to the entrance of the zone the researcher last passed',()=>{

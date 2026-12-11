@@ -1,3 +1,14 @@
+# 인계 · 2026-12-11 (발명 제작소 → 공기 물대포)
+사용자 요청 「발명 제작소가 앞 활동과 겹쳐 지루하다, 완전히 새 것으로」, 사용자 선택 「공기 물대포」. 설계·판정 기록 `docs/WATER-CANNON-20261211.md`.
+- S09 `CannonBuild`(`src/components/WaterCannon.tsx`): 통(종이 상자·그물 주머니·플라스틱 병) → 마개(나무·휴지 뭉치·고무) 후보를 받침대·병 입구에 끌어 놓고 써 본 뒤, 펌프 세 번 + 집게 풀기로 쏜다. 틀린 후보도 써 보며 감점 없음. S10 `CannonUse`: 노즐 겨누기(끌기·누르기)·펌프 횟수·물 빼기로 화분(낮게)·창문(높게)·렌즈(공기만) 세 가지 일.
+- 도메인: `checkpoints.cannonStep`(0~3)·`cannonJobs`, 액션 `cannon`·`cannonShot`, `shotOutcome`·`cannonDone`. 옛 보관함 설계·시험 함수·액션과 S03 곁길(QuickRecord·「설계로 돌아가기」)은 지움. 옛 기록은 storage가 S09 완료→조립 끝, S10 완료→세 가지 일 끝으로 읽는다. `design`·`testResults`는 옛 기록 호환과 E05 묶음용으로만 남김.
+- 문제: S09-d(고체·액체·기체 나누기)·S09-e(공기가 새는 마개)·S10-d(자전거 바퀴)·S10-e(물이 나가는 차례) 새로 넣고 S09-a·c·S10-a·c 퇴역. 예상·개념 문장·힌트·E05 이름 「물대포 제작 기록」·인증서·엔딩 그림·방울이 인트로·토리 의뢰 문구 교체.
+- 그림: `public/assets/generated/cannon/` 13장 + `quest-5`·`card-5-invention`(gpt-imagegen, 원본 `references/generated/cannon-20261211/`은 Git 제외).
+- 음성 24줄 새 녹음(ElevenLabs eleven_v4, flow `Yf2ofwTWT53HojUaLcsm`, 모루 Klamon·토리 Aria·방울이 Jisun, -17 LUFS 근처). 받아쓰기 대조로 2줄 다시 생성: `moru-hint-75`는 두 번 다 「막의 옆으로」로 받아써져 두 번째 것을 씀, `tori-mission-1`은 「쏴 봐요」가 계속 「써 봐요」로 들려 글을 「쏘아 봐요」로 바꿔 세 번째에 맞음. 옛 `moru-concept-S09-3b.mp3`는 지우지 않고 `docs/VOICE-FILL-20261118.json` unusedOldFiles에 적음.
+- 개념 영상 S09·S10을 물대포 장면으로 새로 만듦(`films/concept-clips/films.mjs`, 게임 그림 6장 복사) → 자막 다시 입힘(셋째 자막은 `x: 24`로 옮겨 토리가 보이게). 자막 없는 원본 `_scratch/caption-motion-20261118/concepts/09/src/S09·S10.*`(전 것 `.before-20261211`).
+- 확인: 커밋만 꺼낸 복사본에서 타입 검사·테스트 155개·빌드 통과. 소리 끈 헤드리스 크롬 `tools/check-water-cannon.mjs` 1280×800·1024×768 터치·915×412 터치·동작 줄이기 모두 PASS(작은 조작 0, 오류 0).
+남은 것: 과학 문장 「공기가 자리를 차지해 물을 밀어내요」 수준은 교사 확인 필요. `tools/check-final-review.mjs`의 S09·S10 흐름과 newDesign 회귀 부분, 옛 python 점검 도구(`check-student-flow.py` 등)는 옛 보관함 화면 기준이라 낡음(다른 세션이 그 파일을 고치는 중이라 손대지 않음). `Activity`의 `back` prop은 이제 쓰는 곳이 없다. `docs/PRD.md` 65번 줄 「배출구」, S04·단단이 의뢰의 「보관함」 문구, 악당 invention 대사는 범위 밖이라 둠.
+
 # 인계 · 2026-12-11 (개념 영상 S01~S08 운영 흐름 맞춤)
 공통 지침 `_shared/CONCEPT-FILM-STAGE-FIT-20261211.md`. 판정 표·바꾼 장면·확인 결과는 `docs/reviews/CONCEPT-FIT-20261211.md`. S01(부품 이름 덮개·우산살·손잡이와 번호)·S02(점선 우산 + 재료 카드 끼우기)·S03(셋째 장면 빛·물 시험 재료)·S06(넓은/길쭉한 용기 + 모래 고체 장면)·S08(손펌프·공기주머니 장면)을 고쳤고, S04·S05·S07은 맞아서 그대로, S09·S10은 다른 세션 범위라 손대지 않았다.
 - 바뀐 대사 5줄은 모루(Klamon, eleven_v4)로 새로 녹음(`moru-concept-S01-1b·S01-2b·S02-1b·S06-sand·S08-pouch`), 빠진 옛 파일 5개는 지우지 않고 `docs/VOICE-FILL-20261118.json` unusedOldFiles에 적음. 자막은 `docs/concept-captions-20261118/S0x.json` → `burn.py`로 다시 입힘(자막 없는 원본 `_scratch/caption-motion-20261118/concepts/09/src/`, 옛 원본은 `*.before-20261211.*`).

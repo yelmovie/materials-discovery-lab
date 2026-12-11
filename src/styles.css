@@ -409,6 +409,7 @@ html[data-reduced=true] .map-label.current::before { animation: none; }
 .ending-panel .object-area { width: 500px; min-height: 280px; flex: none; }
 .ending-panel .canvas-label, .ending-panel .view-controls, .ending-panel .part-pills { display: none; }
 .ending-panel .object-canvas { height: 280px; }
+.ending-panel .ending-cannon { width: min(360px, 70%); height: auto; max-height: 280px; object-fit: contain; margin: 10px auto; }
 .restored-buildings { display: flex; gap: 15px; margin-top: 10px; }
 .restored-buildings>div { display: flex; flex-direction: column; font-size: 18px; padding: 10px 20px; color: #4d694b; opacity: .4; transition: opacity .5s; }
 .restored-buildings>div.lit { color: #2b653e; opacity: 1; }

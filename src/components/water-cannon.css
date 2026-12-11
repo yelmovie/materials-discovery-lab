@@ -1,0 +1,83 @@
+/* 발명 제작소 공기 물대포(S09·S10, 2026-12-11). 장치 그림은 WaterCannon.tsx의 SVG. */
+.cannon-stage .wc-workspace { display:flex; flex-direction:column; min-height:0; }
+.cannon-stage .wc-workspace>.drag-board { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; gap:6px; }
+.cannon-stage .wc-rig { display:block; width:100%; flex:1 1 auto; min-height:220px; max-height:100%; touch-action:none; user-select:none; -webkit-user-select:none; }
+.cannon-stage .wc-workspace>.wc-rig { height:100%; }
+.cannon-stage .drag-tokens { justify-content:center; }
+.wc-grab { cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent; }
+.wc-grab[aria-disabled=true] { cursor:default; }
+.wc-grab:focus-visible { filter:drop-shadow(0 0 4px #1c75b5); }
+.wc-hit { fill:transparent; pointer-events:all; }
+.wc-grab.is-hint { animation:wc-hint 1.4s ease-in-out infinite; }
+@keyframes wc-hint { 0%,100% { filter:none; } 50% { filter:drop-shadow(0 0 7px #ffc94d) drop-shadow(0 0 2px #d89a2b); } }
+.wc-water { fill:#3f9dcc; opacity:.85; transition:transform 1.1s ease-in-out; }
+.wc-air-dot { fill:#fff; stroke:#1f6f99; stroke-width:2; animation:wc-dot-in .35s ease-out both; }
+@keyframes wc-dot-in { from { opacity:0; transform:translateY(10px); } }
+.wc-pumped image { animation:wc-press .45s ease-in-out; transform-box:fill-box; transform-origin:50% 100%; }
+@keyframes wc-press { 40% { transform:scaleY(.86); } }
+.wc-jug { transform-box:fill-box; transform-origin:0% 30%; transition:transform .4s ease; }
+.wc-jug.is-pouring { transform:rotate(-34deg); }
+.wc-pour, .wc-drain { animation:wc-flow .5s linear infinite; stroke-dasharray:14 8; }
+@keyframes wc-flow { to { stroke-dashoffset:-22; } }
+.wc-puddle, .wc-drip { animation:wc-fade-in 1s ease-out both; }
+@keyframes wc-fade-in { from { opacity:0; } }
+.wc-vessel { transform-box:fill-box; transform-origin:50% 100%; transition:filter .8s ease, transform .8s ease; }
+.wc-vessel.is-paper-box { filter:brightness(.78) saturate(.75) sepia(.35); transform:scaleY(.9) skewX(-4deg); }
+.wc-stopper.is-soggy { filter:brightness(.8) saturate(.6) hue-rotate(170deg); }
+.wc-hiss { animation:wc-flow .45s linear infinite; }
+.wc-hiss text { animation:none; }
+.wc-jet { stroke-dasharray:1; stroke-dashoffset:1; animation:wc-jet .9s ease-out forwards; }
+.wc-puff { stroke-dasharray:.06 .05; stroke-dashoffset:0; animation:wc-puff .9s ease-out both; }
+@keyframes wc-jet { to { stroke-dashoffset:0; } }
+@keyframes wc-puff { from { opacity:0; stroke-dashoffset:.5; } 30% { opacity:1; } to { opacity:.9; stroke-dashoffset:0; } }
+.wc-splash { animation:wc-fade-in .4s ease-out .8s both; }
+.wc-clip-open { transform-box:fill-box; transform-origin:50% 100%; transform:rotate(55deg); transition:transform .25s ease; }
+.wc-drop rect { fill:transparent; stroke:transparent; stroke-width:3; stroke-dasharray:9 7; }
+.wc-drop.is-empty rect, .wc-drop.is-awaiting rect { fill:#ffffff40; stroke:#5f8a86; }
+.wc-drop.is-awaiting rect, .drag-board .wc-drop.drop-target rect { fill:#fff1bf99; stroke:#d89a2b; stroke-width:4; }
+.wc-nozzle { cursor:grab; transition:transform .28s cubic-bezier(.3,1.35,.5,1); }
+.wc-nozzle.is-dragging { cursor:grabbing; transition:none; }
+.wc-target image { transition:opacity .4s ease; }
+.wc-target.is-done image { animation:wc-pop .6s ease-out; transform-box:fill-box; transform-origin:50% 100%; }
+@keyframes wc-pop { 40% { transform:scale(1.08); } }
+.wc-steps { display:flex; gap:6px; margin:0 0 8px; padding:0; list-style:none; font-size:14px; font-weight:700; color:#5a6b6d; }
+.wc-steps li { flex:1; padding:4px 6px; border-radius:8px; background:#eef3ef; text-align:center; }
+.wc-steps li.current { background:#fff1bf; color:#6b4a10; }
+.wc-steps li.done { background:#dff3e4; color:#1f6b3a; }
+.wc-records, .wc-jobs { display:grid; gap:6px; margin:0 0 8px; padding:0; list-style:none; }
+.wc-records li, .wc-jobs li { display:flex; align-items:center; gap:8px; padding:5px 8px; border-radius:10px; background:#fff8ec; font-size:15px; line-height:1.35; }
+.wc-records li.no { background:#fff0ea; }
+.wc-records li.ok, .wc-jobs li.done { background:#e5f6ea; }
+.wc-records img, .wc-jobs img { flex:none; width:42px; height:42px; object-fit:contain; }
+.wc-records b { display:block; }
+.wc-jobs li span { flex:1; font-weight:700; }
+.wc-jobs li b { color:#1f6b3a; font-size:18px; }
+.wc-controls { display:flex; gap:6px; margin-bottom:6px; }
+.wc-controls>.choice { flex:1; min-height:44px; justify-content:center; }
+@media (prefers-reduced-motion:reduce) { .wc-rig *, .wc-rig { animation:none!important; transition:none!important; } .wc-jet { stroke-dashoffset:0; } }
+/* 폰 가로처럼 낮은 화면: 후보 카드를 그림 오른쪽에 세로로 두어 장치 그림과 함께 보이게 한다. */
+@media (max-height:520px) {
+ .cannon-stage .wc-workspace>.drag-board { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:minmax(0,1fr); gap:6px; }
+ .cannon-stage .wc-workspace>.drag-board>.manipulation-instruction { display:none; }
+ .cannon-stage .wc-rig { min-height:0; height:100%; }
+ .cannon-stage .drag-board.cards-board .drag-tokens { flex-direction:column; flex-wrap:nowrap; justify-content:center; gap:5px; }
+ .app .live-activity .cannon-stage .drag-board.cards-board .drag-token { flex-direction:row; width:auto; min-height:44px; padding:3px 8px; gap:6px; }
+ .app .live-activity .cannon-stage .drag-board.cards-board .drag-part-art { width:38px; height:36px; }
+}
+.cannon-stage .wc-workspace>.wc-build { background:#fff9e8e6; border-radius:18px; }
+/* 선택된 단추는 색으로 보이고, ✓ 칸을 없애 짧은 단추에서도 글자가 한 줄에 들어가게 한다. */
+#root .app .live-activity .wc-controls>.choice { white-space:nowrap; padding-inline:8px; grid-template-columns:minmax(0,1fr); justify-items:center; }
+#root .app .live-activity .wc-controls .activity-choice-check { display:none; }
+.wc-steps + .full, .wc-steps + .evidence-card, .wc-steps + .pump-meter { margin-bottom:8px; }
+/* 낮은 화면: 제목·패널 속 결과 글(아래 안내에도 나온다)·공기 막대를 줄이고, 기록은 최근 것 하나만. */
+@media (max-height:520px) {
+ .cannon-stage .tools .tool-panel>h3, .cannon-stage .tools .sample-feedback, .cannon-stage .tools .pump-meter { display:none; }
+ .wc-records li:nth-child(n+2) { display:none; }
+ .wc-records li, .wc-jobs li { font-size:14px; padding:3px 6px; }
+ .wc-records img { width:32px; height:32px; }
+ .wc-jobs { grid-template-columns:repeat(3,1fr); }
+ .wc-jobs li { justify-content:center; }
+ .wc-jobs li span { display:none; }
+ .wc-jobs img { width:34px; height:34px; }
+ .wc-steps { margin-bottom:6px; font-size:13px; }
+}
