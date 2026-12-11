@@ -96,6 +96,8 @@ export default function SampleRunStage({onGuide,onClassic}:Props){
  useEffect(()=>{const target=runStations.find(s=>s.id===walkTo);if(!target){setTowards(null);return;}
   const tick=()=>{const x=stage.current?.debug().x;setTowards(x===undefined?null:target.x>x+.4?'right':target.x<x-.4?'left':null);};
   tick();const timer=setInterval(tick,300);return()=>clearInterval(timer);},[walkTo]);
+ // Standing on a pad, stepping off (any side) is the next move; a stomp station waits for 점프.
+ const arrow=run.onPad?'right':towards,stomp=!run.onPad&&nearStation?.action==='stomp'&&!isRecorded(save,nearStation);
  const actionLabel=nearZone&&nearStation?.action!=='stomp'?nearZone.actionLabel:'시험하기';
  return <div ref={root} className="run-stage" data-run-ready={ready} data-near={run.near??''} data-can-act={run.canAct} data-on-pad={run.onPad} data-busy={run.busy} data-prompt={prompt?.id??''}>
   <div ref={host} className="run-canvas-host"/>
@@ -112,10 +114,10 @@ export default function SampleRunStage({onGuide,onClassic}:Props){
   {ready&&!moved&&!prompt&&<p className="run-tip">방향 버튼으로 걷고 <b>점프</b>로 발판에 올라가요<small>키보드: 방향키·WASD 걷기 · Space 점프 · E 시험</small></p>}
   {hint&&!prompt&&<p className="run-hint" role="status">{hint}</p>}
   <div className="run-controls" hidden={!ready||!!prompt}>
-   <div className="run-pad" aria-label="연구원 이동">{directions.map(([direction,name])=><button key={direction} type="button" data-run-direction={direction} data-next-action={towards===direction||undefined} className={`direction-${direction}`} aria-label={name}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg></button>)}</div>
+   <div className="run-pad" aria-label="연구원 이동">{directions.map(([direction,name])=><button key={direction} type="button" data-run-direction={direction} data-next-action={arrow===direction||undefined} className={`direction-${direction}`} aria-label={name}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg></button>)}</div>
    <div className="run-buttons">
     <button type="button" className="run-action" disabled={!run.canAct} data-next-action={run.canAct&&!!nearStation&&!isRecorded(save,nearStation)||undefined} aria-label={nearStation?.action==='pull'?`${actionLabel} (꾹 누르기)`:actionLabel}>{actionLabel}{nearStation?.action==='pull'&&run.canAct&&<small>꾹 누르기</small>}</button>
-    <button type="button" className="run-jump" aria-label="점프">점프</button>
+    <button type="button" className="run-jump" aria-label="점프" data-next-action={stomp||undefined}>점프</button>
    </div>
   </div>
   {prompt&&asked&&<section className="run-prompt tool-panel" aria-live="polite">

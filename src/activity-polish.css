@@ -61,3 +61,8 @@ html[data-reduced=true] .is-testing :is(.maker-rain, .maker-soak, .maker-soak-al
  outline: 2px solid var(--workshop-focus);
  outline-offset: 3px;
 }
+
+/* While a concept film is open, its own title names the step; the stage title behind the window would say it twice. */
+:root:has(.concept-dialog) .activity-heading h1 {
+ visibility: hidden;
+}
