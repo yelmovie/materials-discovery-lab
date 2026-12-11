@@ -102,6 +102,13 @@ async function finish(p,id,dir,run){
  if(Number(id.slice(1))%2===0)await tap(role(p,/불이 켜진 공방/));
  run.steps.push(id+' complete with requests, concept, reward'+(order?', maker':''));
 }
+// 물대포 조작 대신 저장값으로 S09 조립(cannonStep 3)·S10 세 가지 일(cannonJobs)을 끝낸 상태로 다시 연다.
+async function cannonDone(p,id){
+ await p.evaluate(([k,id,jobs])=>{const s=JSON.parse(localStorage.getItem(k));if(id==='S09')s.checkpoints.cannonStep=3;else s.checkpoints.cannonJobs=jobs;localStorage.setItem(k,JSON.stringify(s));},[KEY,id,m.cannonJobs]);
+ await p.reload();const guess=p.locator('.pre-guess .choice').first();
+ if(await guess.waitFor({timeout:4000}).then(()=>true,()=>false))await tap(guess);
+ await p.waitForFunction(()=>{const b=document.querySelector('.activity-footer>button');return b&&!b.disabled;},null,{timeout:15000});
+}
 async function place(p,material,slot){
  await tap(p.locator('.drag-token').filter({hasText:new RegExp('^'+material)}));
  await tap(p.locator('.drag-board [data-drop-slot="'+slot+'"]'));
@@ -182,18 +189,11 @@ async function fullFlow(view){
  await tap(role(p,'공기가 빠져나간 자리에 물이 들어왔어요'));
  for(let i=0;i<3;i++)await tap(role(p,/펌프를 세 번/));
  await snapshot('S08');await finish(p,'S08',dir,run);await next(p,'S09');
- where=view+' S09 evidence return';console.log(where);
- for(const [mat,slot] of [['금속','body'],['투명 플라스틱','window'],['부드러운 고무','bumper']])await place(p,mat,slot);
- const before=await saved(p);check(!m.linkedCorrectly(before,'body'),'missing metal water record was unexpectedly present');
- await tap(role(p,'몸체 살펴보기'));await tap(role(p,'여기서 바로 시험하기'));await p.locator('.quick-record-stage').waitFor();await tap(p.locator('.sample-simple-run'));
- await p.locator('.sample-answer-options').waitFor();await tap(p.locator('.sample-answer-options .choice').filter({hasText:m.resultFor('water_absorption','metal_plate')}));
- await p.locator('.invention-stage').waitFor();check((await saved(p)).lastRoute==='S09','record test left the design screen');
- const after=await saved(p);check(m.designReady(after),'evidence did not refresh without replacing part');
- for(const part of m.parts)check(before.design.parts[part].sampleId===after.design.parts[part].sampleId,'material changed on return');
- check(JSON.stringify(before.design.parts.window)===JSON.stringify(after.design.parts.window)&&JSON.stringify(before.design.parts.bumper)===JSON.stringify(after.design.parts.bumper),'unrelated design changed');
- await snapshot('S09');await finish(p,'S09',dir,run);await next(p,'S10');
- where=view+' S10';console.log(where);
- await tap(p.locator('.test-simple-run'));await p.waitForFunction(k=>{const s=JSON.parse(localStorage.getItem(k));return s.testResults.filter(t=>t.designRevision===s.design.revision&&t.attemptId===s.design.attemptId).length===3;},KEY);await p.locator('.test-simple-run:not([disabled])').waitFor();
+ // 2026-12-11 S09·S10은 공기 물대포. 조작 검사는 tools/check-water-cannon.mjs가 맡고, 여기서는 끝낸 상태로 넣어 새 의뢰·보고서·인증서 흐름을 잇는다.
+ where=view+' S09 (cannon built by save)';console.log(where);
+ await cannonDone(p,'S09');await snapshot('S09');await finish(p,'S09',dir,run);await next(p,'S10');
+ where=view+' S10 (cannon jobs by save)';console.log(where);
+ await cannonDone(p,'S10');
  await snapshot('S10');await finish(p,'S10',dir,run);await card(p);await tap(p.locator('.map-next-action'));
  where=view+' core';console.log(where);
  await tap(role(p,'연구 보고서 전달하기 →'));await p.locator('.core-step').waitFor();await collectLayout(p,'core',run);await screenshot(p,dir,'core');
@@ -228,18 +228,6 @@ async function regressions(data){
  await tap(role(ready.p,'3D 시험 길로 하기'));await ready.p.waitForFunction(()=>document.querySelector('.run-stage')?.dataset.runReady==='true',null,{timeout:30000});
  await tap(role(ready.p,'기존 방식으로 하기'));await ready.p.locator('.sample-simple-run').waitFor();
  report.regressions.push({readyControls:layout.layouts,threeDFallback:'visible mode buttons returned to 2D'});await ready.ctx.close();
- where='failed window preserves design';console.log(where);
- const s=m.reduceSave(data.final,{type:'newDesign'});s.lastRoute='S09';
- let {ctx,p}=await seeded(s,'S09');await place(p,m.shortNames.wood_raw,'window');const before=await saved(p);
- await p.goto(BASE+'/#S10');await tap(p.locator('.test-simple-run'));
- await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).testResults.some(t=>t.testId==='light'&&!t.pass),KEY);
- await p.locator('.course-fix').waitFor();check((await p.locator('.object-marker.flagged').getAttribute('aria-label')).includes('관찰창'),'failed window not flagged');
- check((await p.locator('.course-fix .sample-feedback.retry').textContent()).includes('안쪽 표시'),'failure does not identify relevant issue');
- const after=await saved(p);check(after.lastRoute==='S10'&&JSON.stringify(before.design.parts)===JSON.stringify(after.design.parts),'failure erased design or left the test screen');
- await screenshot(p,OUT,'failed-window');await tap(role(p,'관찰창에 투명 유리 끼우기'));
- check(m.designReady(await saved(p)),'alternate glass window not accepted');
- const repaired=await saved(p);check(JSON.stringify(before.design.parts.body)===JSON.stringify(repaired.design.parts.body)&&JSON.stringify(before.design.parts.bumper)===JSON.stringify(repaired.design.parts.bumper),'repair changed other parts');
- report.regressions.push('failed window flagged on the test screen; only window repaired in place; clear glass accepted');await ctx.close();
  where='keyboard core';console.log(where);
  const core=structuredClone(data.final);core.coreComplete=false;core.completionArchive=[];core.lastPhase='core';
  ({ctx,p}=await seeded(core,'S10/core'));await p.locator('.core-step').waitFor();await p.locator('.core-step').focus();
