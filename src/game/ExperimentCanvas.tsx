@@ -148,7 +148,7 @@ function LiquidExperiment({volumes,reduced,pour,moving,onHold}:{volumes:number[]
  },[moving,reduced]);
  const e=lift.current*lift.current*(3-2*lift.current),from=e>0?active.current?.[0]:undefined,to=active.current?.[1]??0;
  return <figure className={`experiment-canvas experiment-stage liquid-simulation ${reduced?'motion-reduced':''}`}>
-  <figcaption className="experiment-stage-heading"><span className="experiment-eyebrow">물(액체)을 옮겨 비교하기</span><strong>물높이와 용기에 담긴 모양을 살펴봐요.</strong></figcaption>
+  <figcaption className="experiment-stage-heading"><span className="experiment-eyebrow">물을 옮겨 비교하기</span><strong>물높이와 용기에 담긴 모양을 살펴봐요.</strong></figcaption>
   <div ref={root} className="liquid-vessels" role="img" aria-label={`처음 물의 양을 100으로 볼 때, 처음 컵 ${volumes[0]/10}, 넓은 용기 ${volumes[1]/10}, 길쭉한 용기 ${volumes[2]/10}만큼 담겨 있어요. 옮기는 동안 물을 흘리지 않았어요.`}>
    {['처음 컵','넓은 용기','길쭉한 용기'].map((name,i)=>{
     const w=widths[i],h=heights[i],left=80-w/2,top=180-h,fill=Math.max(0,Math.min(volumes[i]??0,capacities[i]))/capacities[i],waterH=fill*h,waterY=180-waterH,baseline=180-1000/capacities[0]*heights[0];

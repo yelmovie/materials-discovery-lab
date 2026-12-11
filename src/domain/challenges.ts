@@ -7,7 +7,7 @@ export interface Challenge {
 }
 export const challenges:Challenge[]=[
  {id:'S01-a',screen:'S01',title:'연필도 부분별로',prompt:'이 예시 연필은 무엇으로 만들었을까요? 어떻게 나누어 살펴볼까요?',mode:'choice',options:[{id:'parts',label:'부분으로 나누고, 부분마다 성질을 살펴봐요'},{id:'color',label:'색으로 나누고, 색이 같은 곳은 같은 재료라고 해요'},{id:'name',label:'연필이라는 이름만 적어요'}],answer:['parts'],hint:'우산을 살펴볼 때 색보다 천이 접히는지, 살이 단단한지를 부분마다 살펴봤어요. 이 예시 연필에서도 서로 다른 부분을 찾아봐요.',hint2:'우산 천과 살은 색이 달라도, 같아도 재료를 색으로 정하지 않았어요. 접히는지, 단단한지처럼 부분마다 살펴본 것을 떠올려요.',success:'우산도 부분마다 접히는지, 단단한지가 달랐지요. 이 예시 연필도 부분으로 나누어 살펴보면 여러 재료를 찾을 수 있어요.'},
- {id:'S01-c',screen:'S01',title:'연필의 재료 찾기',prompt:'이 예시 연필의 각 부분을 알맞은 재료 칸에 놓아요. 글씨가 써지는 까만 심에는 ‘흑연’이 들어 있어요.',mode:'classify',options:[{id:'lead',label:'연필심'},{id:'body',label:'연필 몸통'},{id:'eraser',label:'끝의 지우개'},{id:'band',label:'지우개를 감싼 띠'}],groups:[{id:'wood',label:'나무'},{id:'rubber',label:'고무'},{id:'graphite',label:'흑연'},{id:'metal',label:'금속'}],answer:['lead:graphite','body:wood','eraser:rubber','band:metal'],hint:'우산 손잡이의 나뭇결, 살의 반짝임을 떠올려요. 연필에서 그런 모습이 보이는 곳은 어디일까요?',hint2:'말랑해서 글씨를 지우는 곳, 반짝이며 단단하게 감싼 곳, 나뭇결이 보이는 곳을 하나씩 찾아봐요.',success:'이 예시 연필에서 나무·고무·금속을 관찰했어요. 연필심에는 흑연이 들어 있어요.'},
+ {id:'S01-c',screen:'S01',title:'연필의 재료 찾기',prompt:'이 예시 연필의 각 부분을 알맞은 재료 칸에 놓아요.',mode:'classify',options:[{id:'lead',label:'연필심'},{id:'body',label:'연필 몸통'},{id:'eraser',label:'끝의 지우개'},{id:'band',label:'지우개를 감싼 띠'}],groups:[{id:'wood',label:'나무'},{id:'rubber',label:'고무'},{id:'graphite',label:'흑연'},{id:'metal',label:'금속'}],answer:['lead:graphite','body:wood','eraser:rubber','band:metal'],hint:'우산 손잡이의 나뭇결, 살의 반짝임을 떠올려요. 연필에서 그런 모습이 보이는 곳은 어디일까요?',hint2:'말랑해서 글씨를 지우는 곳, 반짝이며 단단하게 감싼 곳, 나뭇결이 보이는 곳을 하나씩 찾아봐요.',success:'이 예시 연필에서 나무·고무·금속을 관찰했어요. 연필심에는 흑연이 들어 있어요.'},
  // 2026-11-30 새 적용 문항: 처음 보는 생활용품. 부품 이름에 재료명을 넣지 않고 관찰한 성질만 준다. S01-d에서 고른 부품이 S01-e의 근거 고르기로 이어진다.
  {id:'S01-d',screen:'S01',title:'처음 보는 도구의 부품 고르기',prompt:'처음 보는 ‘유리창 물기 밀대’예요. 유리에 빈틈없이 닿아 물기를 밀어낼 부품은 어느 쪽일까요?',mode:'choice',options:[{id:'blade',label:'끝의 얇은 날: 누르면 부드럽게 휘어요'},{id:'bar',label:'긴 막대: 눌러도 휘지 않아요'}],answer:['blade'],hint:'우산 천은 접히고 살은 단단했어요. 부품마다 맡은 일이 달랐죠. 유리에 빈틈없이 닿으려면 어떤 부품이 알맞을까요?',hint2:'두 부품의 설명을 견주어 봐요. 휘는 쪽과 안 휘는 쪽 가운데, 울퉁불퉁한 곳에도 꼭 붙는 것은 어느 쪽일까요?',success:'‘누르면 부드럽게 휜다’는 설명이 유리에 빈틈없이 닿는 단서였어요. 다음 의뢰에서 그 근거를 말해 봐요.'},
  {id:'S01-e',screen:'S01',title:'고른 근거 말하기',prompt:'방금 고른 ‘끝의 얇은 날’로 유리창의 물기를 밀어내려고 해요. 어떤 성질을 근거로 골랐나요?',mode:'choice',options:[{id:'bend',label:'부드럽게 휘어서 유리에 빈틈없이 닿아요'},{id:'color',label:'색이 진해서 눈에 잘 띄어요'},{id:'hard',label:'단단해서 모양이 변하지 않아요'}],answer:['bend'],hint:'우산 부품을 살펴볼 때 색보다 접히는지, 단단한지를 봤어요. 물기를 밀어내는 일에 필요한 성질을 골라요.',hint2:'색은 물기를 밀어내는 일과 상관이 없어요. 단단해서 안 휘면 유리와의 사이에 틈이 생겨요.',success:'날이 부드럽게 휘어서 유리와 틈 없이 닿지요. 이렇게 쓰임에 맞는 성질이 부품을 고르는 근거예요.'},
@@ -60,15 +60,10 @@ function missLead(c:Challenge,picked:string[]){
 export function helpFor(c:Challenge,misses:number,tried:string[]=[],picked:string[]=[]):{text:string;struck:string[];given:string[]}{
  if(misses<=1)return {text:missLead(c,picked)+c.hint,struck:[],given:[]};
  if(misses===2)return {text:c.hint2,struck:[],given:[]};
- if(c.mode==='choice'){
-  const wrong=c.options.map(o=>o.id).filter(id=>!c.answer.includes(id)),keep=wrong.length-Math.ceil(wrong.length/2);
-  // Cross out the ones already tried first, and always leave the answer among at least two choices when there are three or more.
-  const order=[...wrong.filter(id=>tried.includes(id)),...wrong.filter(id=>!tried.includes(id))];
-  return {text:'함께 풀어 봐요. 아닌 보기를 지웠어요. 남은 보기에서 골라요.',struck:order.slice(0,wrong.length-keep),given:[]};
- }
- if(c.mode==='multi')return {text:'함께 풀어 봐요. 하나는 골라 두었어요. 나머지를 찾아요.',struck:[],given:c.answer.slice(0,1)};
- if(c.mode==='sequence')return {text:'함께 풀어 봐요. 첫 번째는 놓아 두었어요. 다음 차례를 이어요.',struck:[],given:c.answer.slice(0,1)};
- return {text:'함께 풀어 봐요. 절반은 놓아 두었어요. 남은 카드를 놓아요.',struck:[],given:c.answer.slice(0,Math.ceil(c.answer.length/2))};
+ // 2026-12-11 Q1: from the third miss nothing new is revealed. Only the choices the learner already tried are crossed out,
+ // and ChallengePanel keeps what they placed right; the rest they find themselves.
+ if(c.mode==='choice')return {text:'함께 풀어 봐요. 골라 본 보기는 지웠어요. 남은 보기에서 골라요.',struck:c.options.map(o=>o.id).filter(id=>!c.answer.includes(id)&&tried.includes(id)),given:[]};
+ return {text:'함께 풀어 봐요. 맞힌 것은 그대로 두었어요. 남은 것만 다시 생각해요.',struck:[],given:[]};
 }
 export function correctChallenge(c:Challenge,answer:string[]){
  if(answer.length!==c.answer.length||new Set(answer).size!==answer.length)return false;

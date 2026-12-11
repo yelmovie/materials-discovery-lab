@@ -105,7 +105,7 @@ export function ChallengePanel({screen,onControlsChange}:{screen:Screen;onContro
   setMisses(n);setWrong(true);setFeedback(help.text);missAt.current=Date.now();playSound(n>=3?'hint':'retry');
   if(current.mode==='choice'){setStruck(help.struck);return;}
   // From the second miss the wrong picks are taken back (cards return to the tray) and the right ones stay.
-  // From the third, what helpFor gives is put in place too; a right pick already counts as that help.
+  // From the second, right picks stay and wrong ones return; nothing the learner has not placed is put in for them.
   let next=a,locked:string[]=[];
   // 차례 카드: 제자리에 놓인 카드는 칸에 남고 나머지는 카드 모음으로 돌아간다(빈 칸은 '').
   if(current.mode==='sequence'){locked=help.given;next=current.answer.map((id,i)=>a[i]===id||locked[i]===id?id:'');}

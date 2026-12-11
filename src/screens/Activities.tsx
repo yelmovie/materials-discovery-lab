@@ -102,7 +102,7 @@ function SampleRun({onClassic}:{onClassic:(failed?:boolean)=>void}){
 function PreGuess({screen}:{screen:Screen}){
  const {dispatch}=useGame();const q=prePredictions[screen]!;
  useActivityGuide('해 보기 전에 내 예상을 먼저 골라요.','내 예상');
- return <div className="activity-grid pre-guess-stage"><section className="tool-panel prediction-inline pre-guess" data-next-action="true" aria-labelledby="pre-guess-title"><p className="pre-guess-kicker">해 보기 전에 예상해 봐요</p><h3 id="pre-guess-title">{q.question}</h3><div className="stack">{q.options.map(([value,label])=><Choice key={value} selected={false} onClick={()=>dispatch({type:'prediction',key:preKey(screen),value})}>{label}</Choice>)}</div><p className="pre-guess-note">맞히지 않아도 괜찮아요. 직접 해 보고 견주어 봐요.</p></section></div>;
+ return <div className="activity-grid pre-guess-stage"><section className="tool-panel prediction-inline pre-guess" data-next-action="true" aria-labelledby="pre-guess-title"><h3 id="pre-guess-title">{q.question}</h3><div className="stack">{q.options.map(([value,label])=><Choice key={value} selected={false} onClick={()=>dispatch({type:'prediction',key:preKey(screen),value})}>{label}</Choice>)}</div><p className="pre-guess-note">맞히지 않아도 괜찮아요.</p></section></div>;
 }
 const predictionText={S05:{question:'다른 용기에 넣으면 나무토막의 모양은?',options:[['same','모양과 크기가 그대로일 것 같아'],['change','용기에 맞춰 달라질 것 같아']]},S06:{question:'다른 용기로 옮기면 물의 모양과 양은?',options:[['same','모양은 달라지고 양은 같을 것 같아'],['change','모양과 양이 모두 달라질 것 같아']]}} as const;
 function Prediction({id}:{id:'S05'|'S06'}){
