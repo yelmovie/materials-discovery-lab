@@ -75,10 +75,12 @@ export function Assignments({onMessage}:{onMessage:(s:string)=>void}){
   }
  }
  const props=[['transparent','빛이 통과한다'],['cushioning','눌렸다가 돌아온다'],['rigid','모양을 단단히 유지한다']];
+ // The slot only takes a card, so it glows once a card is picked; before that the card row does (activity-polish.css).
+ const needCard=!done.includes(part)&&(!sample||retryMaterial||!evidence);
  const targets=(['window','bumper'] as const).map(p=>({id:p,label:partNames[p],filled:placed[p]?shortNames[placed[p]]:undefined,done:done.includes(p)}));
- return <div className="activity-grid assignment-stage material-placement-stage"><div className="workspace request-workspace">
+ return <div className={`activity-grid assignment-stage material-placement-stage${needCard?' needs-card':''}`}><div className="workspace request-workspace">
  <DragBoard variant="cards" label="재료를 고른 뒤 그림의 관찰창이나 모서리 보호대에 붙여요." tokens={materials.map(m=>({id:m.id,label:shortNames[m.id],color:sampleColors[m.id],image:'/assets/generated/materials/'+m.id+'.webp'}))} slots={targets.map(t=>({...t,disabled:t.done}))} onPlace={place} renderTargets={({picked,place:attach})=><>
-  <div className="assignment-visual"><div className="assignment-model"><ObjectViewport kind="box" design={previewDesign} selected={part} reduced={save.settings.reducedMotion} next={!done.includes(part)&&(!sample||retryMaterial||!evidence)?part:undefined} placement={{targets,picked:picked?shortNames[picked]:null}} onSelect={p=>{if(p!=='window'&&p!=='bumper')return;if(picked)attach(p);else choosePart(p);}}/></div></div>
+  <div className="assignment-visual"><div className="assignment-model"><ObjectViewport kind="box" design={previewDesign} selected={part} reduced={save.settings.reducedMotion} next={needCard&&picked?part:undefined} placement={{targets,picked:picked?shortNames[picked]:null}} onSelect={p=>{if(p!=='window'&&p!=='bumper')return;if(picked)attach(p);else choosePart(p);}}/></div></div>
  </>}/></div><div className="tools">{sample&&<Panel title={done.includes(part)?partNames[part]+' 결정 완료':partNames[part]+'에 필요한 성질은?'}>
  <div className="selected-material"><MaterialThumb id={sample}/><b>{shortNames[sample]}</b></div>
  {evidence?<div className="evidence-card"><small>내가 남긴 관찰 기록</small><p>{evidence.result}</p></div>:<p className="evidence-card missing">이 재료의 {part==='window'?'빛 비추기':'누르고 놓기'} 기록이 없어요. 기록이 있는 다른 재료를 붙여요.</p>}

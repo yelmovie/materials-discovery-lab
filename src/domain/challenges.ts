@@ -58,7 +58,8 @@ function missLead(c:Challenge,picked:string[]){
  * `struck` = wrong choices to cross out, `given` = answers put in place for the learner.
  * `picked` = this try's answer: the 1st miss speaks to the wrong pick itself (L3), still without naming the answer. */
 export function helpFor(c:Challenge,misses:number,tried:string[]=[],picked:string[]=[]):{text:string;struck:string[];given:string[]}{
- if(misses<=1)return {text:missLead(c,picked)+c.hint,struck:[],given:[]};
+ // A choice's own reason already says where to look, so it comes alone: one clue at a time, fewer words on screen.
+ if(misses<=1){const lead=missLead(c,picked);return {text:c.mode==='choice'&&lead?lead.trim():lead+c.hint,struck:[],given:[]};}
  if(misses===2)return {text:c.hint2,struck:[],given:[]};
  // 2026-12-11 Q1: from the third miss nothing new is revealed. Only the choices the learner already tried are crossed out,
  // and ChallengePanel keeps what they placed right; the rest they find themselves.

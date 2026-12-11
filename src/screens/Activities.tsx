@@ -2,10 +2,10 @@ import {MakerMission} from '../components/MakerMission';
 import {CarryMission} from '../components/CarryMission';
 import {CannonBuild,CannonUse} from '../components/WaterCannon';
 import {makerOrders} from '../domain/maker';
-import {CONCEPT_SECONDS,keyConcepts} from '../domain/concepts';
+import {CONCEPT_SECONDS} from '../domain/concepts';
 import {useCallback,Suspense,useId,useState,useEffect,useRef} from 'react';
 import {useGame} from '../state/GameContext';
-import {missions,parts,partNames,shortNames,materials,experimentNames,canComplete,canCompleteInvestigation,comparableAir,sampleColors,type Part,type Screen,type UmbrellaPart} from '../domain/model';
+import {partNames,canComplete,canCompleteInvestigation,comparableAir,type Screen,type UmbrellaPart} from '../domain/model';
 import {ChallengePanel,type ChallengeControls} from '../components/ChallengePanel';
 import {challengesFor} from '../domain/challenges';
 import {prePredictions,preKey} from '../domain/prePredictions';
@@ -16,7 +16,7 @@ import {Modal} from '../components/Modal';
 import {ExperimentPlaybackProvider,PlaybackButton,useExperimentPlayback} from '../components/ExperimentPlayback';
 import {guidance} from '../domain/guidance';
 import {playSound} from '../services/audio';
-import {needText,Panel,Choice,Info,type ActivityCue,GuideContext,useActivityGuide,GuideText,MaterialThumb,ExperimentCanvas} from './activity-kit';
+import {Panel,Choice,Info,type ActivityCue,GuideContext,useActivityGuide,GuideText,ExperimentCanvas} from './activity-kit';
 import {Samples,Assignments} from './PropertyActivities';
 import {UmbrellaBlueprint} from './UmbrellaBlueprint';
 import {Liquid} from './LiquidActivities';
@@ -65,7 +65,7 @@ function ActivityInner({screen,onFinish,onConcept,onMessage,back}:ActivityProps)
   ?(makerCue.text?makerCue:{text:'재료를 고르고 그림 아래 자리에 끼워 봐.',focus:'재료'})
   :view==='challenge'&&!canFinish&&!challengeControls?.enabled
    ?{text:challengeControls?.cue||'의뢰를 읽고 네 생각을 골라요.'}
-   :returning&&instruction.text?instruction:baseReady?(view==='lab'&&!recap&&offersMaker?{text:`이제 알아낸 것으로 ${makerOrders.find(o=>o.screen===screen)!.name}의 부탁을 들어줄 차례야.`,focus:'부탁'}:{text:view==='lab'?recap:view==='challenge'&&canFinish?missions[Math.ceil(Number(screen.slice(1))/2)-1][2]:''}):instruction.text?instruction:{text:guidance(save,screen)[0]};
+   :returning&&instruction.text?instruction:baseReady?(view==='lab'&&!recap&&offersMaker?{text:`이제 알아낸 것으로 ${makerOrders.find(o=>o.screen===screen)!.name}의 부탁을 들어줄 차례야.`,focus:'부탁'}:{text:view==='lab'?recap:''}):instruction.text?instruction:{text:guidance(save,screen)[0]};
  function continueActivity(){if(returning){back.go();return;}if(view==='build')setView('challenge');else if(canFinish)onFinish();else if(offersMaker)setView('build');else if(view==='challenge')challengeControls?.action();else setView('challenge');}
  return <GuideContext.Provider value={setInstruction}>
   <div className="activity-toolbar"><nav className="learning-rail" aria-label="활동 순서"><button aria-label="1 직접 탐구" aria-current={view==='lab'?'step':undefined} onClick={()=>setView('lab')}><b>1</b><span className="rail-label">탐구 {baseReady?'✓':''}</span></button>{hasMaker&&<><span aria-hidden="true">→</span><button aria-label={`2 주문 제작${makerDone?' 완료':''}`} disabled={!baseReady} aria-current={view==='build'?'step':undefined} onClick={()=>setView('build')}><b>2</b><span className="rail-label">주문 제작 {makerDone?'✓':''}</span></button></>}<span aria-hidden="true">→</span><button aria-label={`${hasMaker?3:2} 새 의뢰 ${done}/${total}`} disabled={!baseReady} aria-current={view==='challenge'?'step':undefined} onClick={()=>setView('challenge')}><b>{hasMaker?3:2}</b><span className="rail-label">새 의뢰 {done===total?'✓':''}</span></button><span aria-hidden="true">→</span><button aria-label={`${hasMaker?4:3} ${CONCEPT_SECONDS}초 개념 보기`} disabled={demo?!baseReady:!ready} onClick={onConcept}><b>{hasMaker?4:3}</b><span className="rail-label">개념 보기</span></button></nav>{screen==='S03'&&view==='lab'&&!runStage&&!runFailed&&canDraw3d()&&<button type="button" className="run-view-switch" onClick={()=>chooseSampleView('3d')}>3D 시험 길로 하기</button>}{demo&&view==='lab'&&!runStage&&<PlaybackButton/>}</div>
@@ -77,7 +77,7 @@ function ActivityInner({screen,onFinish,onConcept,onMessage,back}:ActivityProps)
 }
 // 2026-11-21 그림 카드: 우산 재료 잇기의 천·금속·나무 카드 그림(scripts/prepare-picture-cards.mjs)
 const materialCard:Record<string,string>={천:'/assets/generated/cards/material-cloth.webp',금속:'/assets/generated/cards/material-metal.webp',나무:'/assets/generated/cards/material-wood.webp'};
-const observations={canopy:'얇고 부드러운 것이 넓게 펼쳐져 있어. 접히며 비를 가려 주는 부분이야.',frame:'가늘고 단단한 살이 천 아래를 받치고 있어. 중심 봉과 연결돼 있어.',handle:'나뭇결이 보이고 손으로 잡기 편하게 구부러져 있어.'};
+const observations={canopy:'얇고 부드러워. 접히며 비를 가려.',frame:'가늘고 단단해. 천을 아래에서 받쳐.',handle:'나뭇결이 보이고 잡기 좋게 휘어 있어.'};
 function Umbrella({screen,onMessage}:{screen:'S01'|'S02';onMessage:(s:string)=>void}){
  const {save,dispatch}=useGame();const [part,setPart]=useState<UmbrellaPart>('canopy'),[placements,setPlacements]=useState<Record<string,string>>({});
  const [observedPart,setObservedPart]=useState<UmbrellaPart|null>(null),[miss,setMiss]=useState('');
@@ -87,7 +87,7 @@ function Umbrella({screen,onMessage}:{screen:'S01'|'S02';onMessage:(s:string)=>v
  useExperimentPlayback({label:screen==='S01'?'부품 차례로 관찰':'',enabled:screen==='S01',run:async flow=>{for(const p of ['canopy','frame','handle'] as UmbrellaPart[]){if(flow.isStopped())return;setPart(p);setObservedPart(p);await flow.wait(save.settings.reducedMotion?450:1100);if(!flow.isStopped())dispatch({type:'inspect',part:p});}}});
  function observe(p:UmbrellaPart){setPart(p);setObservedPart(p);if(screen==='S01'&&!done.includes(p)){dispatch({type:'inspect',part:p});playSound('record');}}
  // The part's own observation from activity 1 is the evidence, so placing a card checks it right away.
- function place(m:string,p:UmbrellaPart){setPart(p);setObservedPart(p);setPlacements(v=>({...v,[p]:m}));if(m!==answerFor[p]){setMiss(p);onMessage(`${partNames[p]}의 관찰 기록을 다시 읽어 봐요. 「${observations[p].split('.')[0]}」와 어울리는 재료일까요?`);playSound('retry');return;}setMiss('');dispatch({type:'match',part:p,material:m,evidence:p});onMessage(`${partNames[p]} = ${m}! 관찰한 모습과 재료를 연결했어요.`);playSound('success');}
+ function place(m:string,p:UmbrellaPart){setPart(p);setObservedPart(p);setPlacements(v=>({...v,[p]:m}));if(m!==answerFor[p]){setMiss(p);onMessage(`${partNames[p]}의 관찰 기록을 다시 읽어 봐요.`);playSound('retry');return;}setMiss('');dispatch({type:'match',part:p,material:m,evidence:p});onMessage(`${partNames[p]} = ${m}! 관찰한 모습과 재료를 연결했어요.`);playSound('success');}
  return <div className={`activity-grid umbrella-stage ${screen==='S02'?'material-placement-stage':''}`}><div className="workspace">{screen==='S01'&&<ObjectViewport kind="umbrella" selected={observedPart!==part?'':part} onSelect={p=>observe(p as UmbrellaPart)} exploded={0} next={(['canopy','frame','handle'] as UmbrellaPart[]).find(p=>!done.includes(p))}/>}{screen==='S02'&&<div className="umbrella-assembly"><DragBoard guide variant="cards" label="재료 카드를 점선 우산의 알맞은 부분에 끌어다 놓아요" renderTargets={({picked,place:put})=><UmbrellaBlueprint done={done} miss={miss} picked={picked} onPlace={p=>put(p)} onLook={p=>{setPart(p);setObservedPart(p);}}/>} tokens={['나무','천','금속'].map(m=>({id:m,label:m,image:materialCard[m],placed:(['canopy','frame','handle'] as UmbrellaPart[]).some(p=>done.includes(p)&&answerFor[p]===m)}))} slots={(['canopy','frame','handle'] as UmbrellaPart[]).map(p=>{const m=done.includes(p)?answerFor[p]:placements[p];return {id:p,label:partNames[p],detail:done.includes(p)?'연결 ✓':miss===p?'다시 생각해 봐':undefined,filled:m,images:m&&materialCard[m]?[materialCard[m]]:undefined};})} onPlace={(m,p)=>place(m,p as UmbrellaPart)}/></div>}</div><div className="tools">
  <Panel title={screen==='S01'?'우산 부분 관찰':'재료를 고른 까닭'}><div className="compact-panel-top"><span className="stage-count">{done.length}/3 {screen==='S01'?'기록':'연결'}</span><Info label={screen==='S01'?'관찰 도움말':'관찰·확대'} title={`${partNames[part]} 관찰`}><p>{observations[part]}</p><p>이 우산에 쓰인 재료를 조사해. 겉모습만으로 모든 제품의 재료를 확정할 수는 없어.</p></Info></div>
  <ol className="part-notebook">{(['canopy','frame','handle'] as UmbrellaPart[]).map((p,i)=>{const recorded=done.includes(p),seen=screen==='S02'||recorded,placed=placements[p];return <li key={p} className={`part-observation-card ${recorded?'is-recorded':screen==='S01'?'is-empty':''} ${p===part&&observedPart===p?'is-current':''}`}><i className={`part-texture part-texture-${p}`} aria-hidden="true"/><div><h4>{i+1}. {partNames[p]}{screen==='S02'&&<b className="part-link">{recorded?`→ ${answerFor[p]} ✓`:placed&&miss===p?`→ ${placed}?`:'→ ?'}</b>}</h4>{seen&&<p>{observations[p]}</p>}</div>{recorded&&screen==='S01'&&<span className="record-stamp" aria-hidden="true">✓</span>}</li>;})}</ol>

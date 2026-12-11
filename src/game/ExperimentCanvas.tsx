@@ -151,7 +151,7 @@ function LiquidExperiment({volumes,reduced,pour,moving,onHold}:{volumes:number[]
   <figcaption className="experiment-stage-heading"><span className="experiment-eyebrow">물을 옮겨 비교하기</span><strong>물높이와 용기에 담긴 모양을 살펴봐요.</strong></figcaption>
   <div ref={root} className="liquid-vessels" role="img" aria-label={`처음 물의 양을 100으로 볼 때, 처음 컵 ${volumes[0]/10}, 넓은 용기 ${volumes[1]/10}, 길쭉한 용기 ${volumes[2]/10}만큼 담겨 있어요. 옮기는 동안 물을 흘리지 않았어요.`}>
    {['처음 컵','넓은 용기','길쭉한 용기'].map((name,i)=>{
-    const w=widths[i],h=heights[i],left=80-w/2,top=180-h,fill=Math.max(0,Math.min(volumes[i]??0,capacities[i]))/capacities[i],waterH=fill*h,waterY=180-waterH,baseline=180-1000/capacities[0]*heights[0];
+    const w=widths[i],h=heights[i],left=80-w/2,top=180-h,fill=Math.max(0,Math.min(volumes[i]??0,capacities[i]))/capacities[i],waterH=fill*h,baseline=180-1000/capacities[0]*heights[0];
     const lifted=i===from,grab=!!onHold&&pour?.[0]===i,glass=<path d={`M0 0v${h-4}q0 4 4 4h${w-8}q4 0 4-4V0`} fill={`url(#${uid}-glass-${i})`} stroke="#668f8b" strokeWidth="3"/>,art=<image href={`${import.meta.env.BASE_URL}assets/generated/lab-glass.webp`} x="-4" y="-6" width={w+8} height={h+15} preserveAspectRatio="none"/>;
     let cup=<g transform={`translate(${left} ${top})`}>{glass}<rect className="liquid-fill" x="3" y={h-waterH} width={w-6} height={waterH} rx="2" fill={`url(#${uid}-water-${i})`} opacity=".88"/>{waterH>0&&<ellipse className="liquid-surface" cx={w/2} cy={h-waterH} rx={w/2-3} ry="3" fill="#a6e7ee" stroke="#3b9fb8" strokeWidth="1.5"/>}{art}</g>,stream=null;
     if(lifted){

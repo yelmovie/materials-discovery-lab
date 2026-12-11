@@ -59,7 +59,8 @@ describe('L3 wrong picks each get their own first help, never the answer',()=>{
    const right=c.options.filter(o=>c.answer.includes(o.id)).map(o=>o.label);
    const lines=c.options.filter(o=>!c.answer.includes(o.id)).map(o=>helpFor(c,1,[o.id],[o.id]).text);
    expect(new Set(lines).size,c.id).toBe(lines.length);
-   for(const l of lines){expect(l.length,c.id).toBeGreaterThan(c.hint.length);for(const r of right)expect(l,c.id).not.toContain(r);}
+   // 2026-12-11 T2: the reason for that pick comes alone; the general hint stays behind the 힌트 button.
+   for(const l of lines){expect(l,c.id).not.toBe('');expect(l,c.id).not.toContain(c.hint);for(const r of right)expect(l,c.id).not.toContain(r);}
   }
  });
  it('cards: the first misplaced card is named; with no pick the old hint stays',()=>{

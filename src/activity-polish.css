@@ -55,3 +55,9 @@ html[data-reduced=true] .is-testing :is(.maker-rain, .maker-soak, .maker-soak-al
   .app .live-activity .pre-guess .choice { min-height: 48px; font-size: 16px; }
   .app .live-activity .pre-guess .pre-guess-note { display: none; }
 }
+
+/* S04: until a card is picked, the card row is the next step, not the slot that needs one. */
+.app .live-activity .assignment-stage.needs-card:not(:has(.drag-token.picked)) .drag-tokens {
+ outline: 2px solid var(--workshop-focus);
+ outline-offset: 3px;
+}

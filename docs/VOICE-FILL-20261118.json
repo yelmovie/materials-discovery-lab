@@ -3858,6 +3858,27 @@
    "file": "public/assets/audio/npc-elevenlabs/tori-mission-2.mp3",
    "group": "mission",
    "regenerated": "2026-12-11 공기 물대포"
+  },
+  {
+   "key": "banguli-mission-2",
+   "speaker": "방울이",
+   "voiceId": "7Tms2JpTU4QYeCNp0Gtn",
+   "voiceName": "Jisun",
+   "model": "eleven_v4",
+   "provider": "ElevenLabs API (_shared/voice-fill-20261118/el_api.py one)",
+   "requestId": "71a2kQxSM2dSJiZ8UTfC",
+   "text": "두 가지가 어떻게 다른지 알아내면 물이 지나가는 관을 다시 쓸 수 있어요.",
+   "prompt": "두 가지가 어떻게 다른지 알아내면 물이 지나가는 관을 다시 쓸 수 있어요.",
+   "asr": "두 가지가 어떻게 다른지 알아내면 물이 지나가는 관을 다시 쓸 수 있어요",
+   "match": 1.0,
+   "lufs": -17.26,
+   "peakDbtp": -1.88,
+   "duration": 5.36,
+   "sha256": "093ec333fa65b556fcef881348fb7718bb2cfb7aee88b5b2f11b92fe6a2a432c",
+   "file": "public/assets/audio/npc-elevenlabs/banguli-mission-2.mp3",
+   "group": "mission",
+   "regenerated": "2026-12-11 직관·탐구 흐름: 발견 전에 「고체와 액체」라는 이름을 말하지 않게",
+   "earshot": "compare vs banguli-mission-0·1·옛 2: fits the set (z +1.27, 가장 가까운 mission-1 cos 0.88)"
   }
  ],
  "remaining": "없음",
