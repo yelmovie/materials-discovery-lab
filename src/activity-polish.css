@@ -66,3 +66,12 @@ html[data-reduced=true] .is-testing :is(.maker-rain, .maker-soak, .maker-soak-al
 :root:has(.concept-dialog) .activity-heading h1 {
  visibility: hidden;
 }
+
+/* S03 3D path and S08 pump: these are plain buttons, and glass-surfaces.css paints plain buttons with a
+   15-class selector that outranks the shared next-move glow, so the glow has to say !important to show. */
+.app .live-activity :is(.run-pad, .run-buttons, .air-stage) button[data-next-action=true]:not(:disabled) {
+ background: var(--workshop-focus) !important;
+ border-color: var(--workshop-outline) !important;
+ color: #322610;
+ box-shadow: 0 0 0 4px #ffd975a6, 0 4px 0 #5d4522a6;
+}

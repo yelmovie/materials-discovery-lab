@@ -44,8 +44,6 @@
 .run-buttons .run-jump { width:84px; height:84px; min-width:84px; border-radius:50%; }
 .run-buttons .run-action:not(:disabled) { background:linear-gradient(#ffe9a6,#f6c453); border-color:#9a6a12; }
 .run-buttons .run-action:disabled { opacity:.55; box-shadow:0 2px 0 #5d452266; }
-/* The next move glows here too: the run buttons paint their own background, so the shared glow alone does not show. */
-.run-pad button[data-next-action=true],.run-buttons button[data-next-action=true]:not(:disabled) { background:linear-gradient(#ffe391,#f4c95f); border-color:#9a6a12; box-shadow:0 0 0 4px #ffd975a6,0 4px 0 #5d4522a6; }
 .run-buttons .run-action small { display:block; font-size:.72em; font-weight:600; }
 .app .live-activity .run-stage .run-prompt { position:absolute; right:12px; bottom:12px; width:min(380px,calc(100% - 24px)); margin:0; max-height:calc(100% - 76px); overflow:auto; z-index:3; }
 .app .run-prompt h3 { display:flex; align-items:center; gap:8px; }
