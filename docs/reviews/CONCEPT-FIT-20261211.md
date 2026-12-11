@@ -29,3 +29,17 @@ S09·S10은 이번 범위가 아니다(다른 세션 담당).
 
 새 그림은 만들지 않았다. 영상에 새로 넣은 그림은 모두 게임 그림 복사본이다: `card-cloth/metal/wood.webp`(← `public/assets/generated/cards/material-*.webp`), `sand-quartz.webp`, `sand-observation.webp`, `air-pump.webp`, `air-pouch-flat.webp`, `air-pouch-inflated.webp`(← `public/assets/generated/`).
 목소리는 모루(Klamon, `dnZGOA54w68T7vLLPFTp`, eleven_v4, 감정 태그 없음) 같은 패턴으로 5줄을 만들고 기록은 `docs/VOICE-FILL-20261118.json`에 남겼다. 빠진 옛 줄 파일 5개(S01-1·S01-2·S02-1·S06-1·S08-1)는 지우지 않고 unusedOldFiles에 적었다.
+
+## 확인한 것
+
+- `hyperframes check --json`: 다섯 편 모두 ok=true(남은 경고와 이유는 `films/concept-clips/REVIEW.md` 2026-12-11).
+- 자막을 입힌 앱용 영상에서 2.5초 간격 시트와 5·10초 경계 ±1초(12fps) 시트를 다섯 편 모두 직접 열어 봤다(`.tmp/concept-fit-20261211/sheets/`, 무시 폴더). 경계에서 앞뒤 자막이 겹치지 않는다. 이름표·결론 상자·자막이 닿던 S01·S02는 고쳐서 다시 렌더했다.
+- 목소리 5줄: 받아쓰기 일치 1.0(띄어쓰기만 다름), -16.6~-17.0 LUFS, earshot로 기존 모루 대사 묶음과 견줘 동떨어진 줄(S01-1b 1차 「살펴가요」, S08-pouch 1차 z -3.5)은 한 번씩 다시 만들었다.
+- 이 커밋만 꺼낸 복사본(다른 세션의 미커밋 변경 없음)에서 타입 검사·테스트 155개·빌드 통과.
+- 소리 끈 헤드리스 크롬 1280×800, 로컬 빌드와 운영 주소 둘 다: 다섯 편 readyState 4·15초, 장면 단추 3개 문장 = 새 대사, 2.5/7.5/12.5초 화면 자막 = 새 대사, 모루 목소리가 1→2→3줄 순서로 재생, 받은 영상 SHA-256 = 저장소 파일, 페이지 오류·콘솔 오류 0.
+
+## 배포
+
+- 커밋 `d1eea9f`, Workers `materials-discovery-lab` 버전 `0c555be9-9f96-4bc3-acb8-e11706fe94a8`(100%), https://materials-discovery-lab.yelsam.workers.dev/ (HANDOFF에 기록된 시트 G열 주소).
+- 운영 대조: 다섯 편 mp4·webm·webp 15개 SHA-256 = 저장소 파일, index.html·주 번들 MATCH(`cmp.sh`), 영상 10개 Range 요청 206, 새 목소리 파일 해시 일치. 배포 직후 1분쯤은 일부 파일이 옛 것으로 나왔다가 맞춰졌다.
+- `src/domain/concepts.ts`에는 다른 세션의 S09·S10 미커밋 변경이 같이 있어, HEAD 본에 S01·S02·S06·S08 cues 네 줄만 바꾼 내용을 스테이지해서 커밋했다. 그 세션의 S09·S10 변경은 작업 폴더에 그대로 남아 있다.

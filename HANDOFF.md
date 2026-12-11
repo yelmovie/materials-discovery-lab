@@ -1,3 +1,11 @@
+# 인계 · 2026-12-11 (개념 영상 S01~S08 운영 흐름 맞춤)
+공통 지침 `_shared/CONCEPT-FILM-STAGE-FIT-20261211.md`. 판정 표·바꾼 장면·확인 결과는 `docs/reviews/CONCEPT-FIT-20261211.md`. S01(부품 이름 덮개·우산살·손잡이와 번호)·S02(점선 우산 + 재료 카드 끼우기)·S03(셋째 장면 빛·물 시험 재료)·S06(넓은/길쭉한 용기 + 모래 고체 장면)·S08(손펌프·공기주머니 장면)을 고쳤고, S04·S05·S07은 맞아서 그대로, S09·S10은 다른 세션 범위라 손대지 않았다.
+- 바뀐 대사 5줄은 모루(Klamon, eleven_v4)로 새로 녹음(`moru-concept-S01-1b·S01-2b·S02-1b·S06-sand·S08-pouch`), 빠진 옛 파일 5개는 지우지 않고 `docs/VOICE-FILL-20261118.json` unusedOldFiles에 적음. 자막은 `docs/concept-captions-20261118/S0x.json` → `burn.py`로 다시 입힘(자막 없는 원본 `_scratch/caption-motion-20261118/concepts/09/src/`, 옛 원본은 `*.before-20261211.*`).
+- 영상에 새로 넣은 그림은 게임 그림 복사본(`films/concept-clips/assets/img/card-*·sand-*·air-p*.webp`). 새 생성 이미지 0.
+- 확인: 커밋만 꺼낸 복사본에서 타입 검사·테스트 155개·빌드 통과. 소리 끈 헤드리스 크롬으로 로컬·운영 둘 다 다섯 편 readyState 4·15초·자막·목소리 순서·영상 해시 일치, 오류 0.
+배포: 2026-12-11 `d1eea9f`, Workers `materials-discovery-lab` 버전 0c555be9-9f96-4bc3-acb8-e11706fe94a8(`KEEP_DOCS=1 deploy.sh 09 "9 things" worker-cfg materials-discovery-lab`). 영상 15개·index·주 번들 MATCH, Range 206.
+남은 것: `docs/TEACHER-REVIEW-20261121.md`(다른 세션이 미커밋으로 고치는 중)에 옛 개념 대사 문장이 남아 있다. `src/domain/concepts.ts`의 S09·S10 변경은 다른 세션 것이라 커밋하지 않았다.
+
 # 인계 · 2026-12-11 (좌측 상단 지도 버튼)
 공통 지침 `_shared/NAV-BUTTONS-20261211.md`. `src/App.tsx` 공통 헤더(`.topbar`)의 홈·이전 뒤에 지도 아이콘 버튼(`aria-label="공방 지도"`, 기존 `Icon name="map"`) 하나를 더했다. 시작 화면엔 헤더 버튼이 없고, 지도 화면(world)엔 지도 버튼을 그리지 않는다. 동작은 설정 창 「공방 지도 보기」와 같은 `navigate('world')`.
 - 확인: 테스트 155개·빌드 통과(HEAD+패치 임시 worktree). 소리 끈 헤드리스 크롬 1280×720·1024×768·844×390에서 지도·S01·S10 보고 화면 버튼 순서·겹침 없음, 지도→#world, 이전→S01, 홈→시작 화면.
