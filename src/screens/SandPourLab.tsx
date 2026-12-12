@@ -237,13 +237,13 @@ export function SandPourLab(frame:LabFrame){
   };
  },[]);
  return <figure className="experiment-canvas experiment-stage liquid-simulation sand-pour-simulation" data-sand-step={step} data-sand-moving={moving}>
-  <figcaption className="experiment-stage-heading"><span className="experiment-eyebrow">모래 옮기기</span><strong>용기마다 모래가 어떻게 쌓이는지 살펴봐요.</strong></figcaption>
+  <figcaption className="experiment-stage-heading"><span className="experiment-eyebrow">모래 옮기기</span><strong>모래가 쌓이는 모양을 봐요.</strong></figcaption>
   <div className="sand-vessels" role="img" aria-label={vessels.map(({name},i)=>volumes[i]>0?`${name}에 모래가 있어요`:`${name}은 비었어요`).join('. ')}>
    <canvas className="sand-scene" ref={canvas} aria-hidden="true"/>
    <div className="sand-vessel-labels" aria-hidden="true">
     {vessels.map(({name},i)=><span className="liquid-vessel-name" key={name} data-sand-vessel={i} data-sand-amount={volumes[i]}>{name}</span>)}
    </div>
   </div>
-  <p className="experiment-outline-key">모래알이 떨어지면서 쌓이는 모습을 봐요.</p>
+  <p className="experiment-outline-key">알갱이가 떨어져 쌓여요.</p>
  </figure>;
 }

@@ -78,7 +78,7 @@ export function CarryMission({onGuide}:{onGuide?:Guide}){
  const nextLabel=nextId?`다음: ${slot(nextId).label} →`:'한눈에 정리 →';
  const guide:{text:string;focus?:string}=!s
   ?(delivered?{text:`${order.name}의 부탁을 해결했어요! 이 발견을 새 의뢰에도 써 봐요.`,focus:'새 의뢰'}:!canDeliver?{text:'셋 다 알아냈어요. 탐구 기록을 먼저 완성해 주세요.'}:{text:`셋 다 알아냈어요. 「${order.name}에게 전달하기」를 눌러요.`,focus:`${order.name}에게 전달하기`})
-  :stage==='move'?{text:`${s.label} 그릇을 눌러 네모 그릇에 옮겨 봐요.`,focus:s.label}
+  :stage==='move'?{text:`${s.label} 그릇을 눌러 옮겨 봐요.`,focus:s.label}
   :busy?{text:`${s.label} 모양이 어떻게 되는지 봐요.`}
   :stage==='observe'?(wrong?{text:'「다시 옮겨 보기」로 한 번 더 봐요.',focus:'다시 옮겨 보기'}:{text:'옮기기 전과 옮긴 뒤의 모양을 비교해 골라요.'})
   :stage==='judge'?{text:'그릇이 바뀌었을 때 모양이 어떻게 됐는지 떠올려요.'}
@@ -95,7 +95,7 @@ export function CarryMission({onGuide}:{onGuide?:Guide}){
   <div className="carry-body">
    <div className={`carry-scene ${s?'':'summing'}`}>
     <ol className="carry-steps" aria-label="알아볼 재료">{order.slots.map(x=>{const ok=solved.includes(x.id),on=x.id===current;
-     return <li key={x.id} className={ok?'solved':on?'current':''} aria-current={on?'step':undefined}><Thumb id={x.id}/><b>{x.label}</b><small>{ok?x.ask+' ✓':on?'알아보는 중':'기다리는 중'}</small></li>;})}</ol>
+     return <li key={x.id} className={ok?'solved':on?'current':''} aria-current={on?'step':undefined}><Thumb id={x.id}/><b>{x.label}</b><small>{ok?x.ask+' ✓':on?'지금':''}</small></li>;})}</ol>
     {s?<div className="carry-lab">
      <button className={`carry-station ${busy?'moving':moved?'seen':''} ${pressed?'pressed':''}`} data-stuff={s.id} disabled={stage!=='move'} data-next-action={stage==='move'||undefined} aria-label={`${josa(s.label,'을','를')} 네모 그릇에 옮겨 보기`} {...dragProps}>
       <span className="carry-pair"><Dish shape="round" id={s.id} full={!moved}/><span className="carry-arrow" aria-hidden="true">→</span><Dish shape="square" id={s.id} full={moved} cls={busy?'arriving':''}/>
@@ -103,7 +103,7 @@ export function CarryMission({onGuide}:{onGuide?:Guide}){
       <b>{s.label}</b><small>{busy?'옮기는 중…':!moved?'옮겨 보기':pressNote&&PRESS[s.id]?PRESS[s.id]:stage==='observe'?'네모 그릇으로 옮겼어요':SHAPES.find(x=>x[0]===s.shape)![1]+' ✓'}</small>
      </button>
      <div className="carry-ask" data-step={stage} role="group" aria-live="polite">
-      {stage==='move'||busy?<><h3>{josa(s.label,'은','는')} 고체일까요, 액체일까요?</h3><p>{busy?'모양이 어떻게 되는지 잘 봐요.':`먼저 ${josa(s.label,'을','를')} 둥근 그릇에서 네모 그릇으로 옮겨 봐요.`}</p></>
+      {stage==='move'||busy?<><h3>{josa(s.label,'은','는')} 고체일까요, 액체일까요?</h3>{!busy&&<p>옮겨서 모양을 봐요.</p>}</>
       :stage==='observe'?<><h3>옮겼더니 모양이 어떻게 됐나요?</h3>{choices('observe',SHAPES)}{wrong&&<p className="carry-fix" role="status">{s.look}</p>}</>
       :stage==='judge'?<><p className="carry-evidence"><b aria-hidden="true">✓</b>{SHAPES.find(x=>x[0]===s.shape)![1]}</p><h3>그래서 {josa(s.label,'은','는')}?</h3>{choices('judge',s.choices.map(c=>[c.id,c.label] as const))}{wrong&&<p className="carry-fix" role="status">{s.failure}</p>}</>
       :<><p className="carry-evidence"><b aria-hidden="true">✓</b>{s.choices.find(c=>s.accept.includes(c.id))!.label}</p><p className="carry-summary" role="status">{s.observed}</p></>}

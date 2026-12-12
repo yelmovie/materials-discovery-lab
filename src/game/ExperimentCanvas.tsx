@@ -17,7 +17,7 @@ function SampleExperiment({sample='rubber_soft',experiment='elastic_return',acti
  const tool=(name:string)=>`${import.meta.env.BASE_URL}assets/generated/cards/tool-${name}.webp`;
  const mechanical=experiment==='elastic_return'||experiment==='compression_recovery';
  const state=!active?'ready':moving?'running':'observed';
- const instructions={elastic_return:'집게를 잡아 바깥으로 당겼다가 손을 놓아요.',compression_recovery:'같은 힘으로 누른 다음 손을 떼어요.',light_transmission:'재료 뒤의 표시까지 빛이 가는지 살펴봐요.',water_absorption:'같은 크기의 물방울을 떨어뜨려요.'};
+ const instructions={elastic_return:'집게를 당겼다가 놓아요.',compression_recovery:'같은 힘으로 눌렀다 떼요.',light_transmission:'뒤쪽 표시까지 빛이 가나 봐요.',water_absorption:'같은 크기의 물방울을 떨어뜨려요.'};
  const width=experiment==='elastic_return'&&moving&&m.cushioning?270:200;
  const height=experiment==='compression_recovery'&&moving&&m.cushioning?38:70;
  const sx=300-width/2,sy=153-height/2;
@@ -61,7 +61,7 @@ function SampleExperiment({sample='rubber_soft',experiment='elastic_return',acti
     {experiment==='compression_recovery'&&<g className="sim-pressure-tool" transform={`translate(0 ${moving?sy-80:0})`}><image href={tool('press')} x="257" y="17" width="86" height="67"/>{moving&&<path d="M300 5v15m-8-8 8 8 8-8" fill="none" stroke="#3d7b66" strokeWidth="4"/>}</g>}
    </svg>
    {experiment==='light_transmission'&&<div className="experiment-position-labels" aria-hidden="true"><span>손전등</span><span>재료</span><span>뒤쪽 표시</span></div>}
-   {mechanical&&<div className="experiment-outline-key"><i aria-hidden="true"/>점선은 시험 전 재료의 윤곽이에요.</div>}
+   {mechanical&&<div className="experiment-outline-key"><i aria-hidden="true"/>점선: 시험 전 모양</div>}
   </div>
 
  </figure>;
@@ -148,7 +148,7 @@ function LiquidExperiment({volumes,reduced,pour,moving,onHold}:{volumes:number[]
  },[moving,reduced]);
  const e=lift.current*lift.current*(3-2*lift.current),from=e>0?active.current?.[0]:undefined,to=active.current?.[1]??0;
  return <figure className={`experiment-canvas experiment-stage liquid-simulation ${reduced?'motion-reduced':''}`}>
-  <figcaption className="experiment-stage-heading"><span className="experiment-eyebrow">물 옮기기</span><strong>물높이와 용기에 담긴 모양을 살펴봐요.</strong></figcaption>
+  <figcaption className="experiment-stage-heading"><span className="experiment-eyebrow">물 옮기기</span><strong>물높이를 봐요.</strong></figcaption>
   <div ref={root} className="liquid-vessels" role="img" aria-label={`처음 물의 양을 100으로 볼 때, 처음 컵 ${volumes[0]/10}, 넓은 용기 ${volumes[1]/10}, 길쭉한 용기 ${volumes[2]/10}만큼 담겨 있어요. 옮기는 동안 물을 흘리지 않았어요.`}>
    {['처음 컵','넓은 용기','길쭉한 용기'].map((name,i)=>{
     const w=widths[i],h=heights[i],left=80-w/2,top=180-h,fill=Math.max(0,Math.min(volumes[i]??0,capacities[i]))/capacities[i],waterH=fill*h,baseline=180-1000/capacities[0]*heights[0];
@@ -176,13 +176,13 @@ function LiquidExperiment({volumes,reduced,pour,moving,onHold}:{volumes:number[]
     </div>;
    })}
   </div>
-  <p className="experiment-outline-key liquid-reference"><i aria-hidden="true"/>갈색 점선은 처음 컵에 담겼던 물높이예요.</p>
+  <p className="experiment-outline-key liquid-reference"><i aria-hidden="true"/>점선: 처음 물높이</p>
  </figure>;
 }
 
 function SandExperiment(){
  const uid=useId().replace(/:/g,''),sandAsset=`${import.meta.env.BASE_URL}assets/generated/sand-observation.webp`;
- return <figure className="experiment-canvas experiment-stage sand-simulation"><figcaption className="experiment-stage-heading"><span className="experiment-eyebrow">알갱이 확대 관찰</span><strong>더미와 알갱이 하나를 구분해 봐요.</strong></figcaption><div className="sand-comparison" role="img" aria-label="모래 더미는 작은 고체 알갱이로 이루어져 있어요. 더미의 모습은 달라져도 알갱이 각각은 모양을 유지해요."><div className="sand-view"><img className="sand-observation-art" src={sandAsset} alt="" draggable={false}/><span>모래 더미</span></div><span className="sand-zoom-arrow" aria-hidden="true">→</span><div className="sand-view sand-magnified"><svg viewBox="0 0 240 190" aria-hidden="true"><defs><clipPath id={`${uid}-sand-lens`}><circle cx="113" cy="86" r="66"/></clipPath></defs><circle cx="113" cy="86" r="70" fill="#f6f5ee" stroke="#658c7b" strokeWidth="7"/><g clipPath={`url(#${uid}-sand-lens)`}><image href={sandAsset} x="-410" y="-310" width="1080" height="540" preserveAspectRatio="xMidYMid meet"/></g><path d="m164 137 45 43" stroke="#658c7b" strokeWidth="16" strokeLinecap="round"/></svg><span>확대한 모래알</span></div></div></figure>;
+ return <figure className="experiment-canvas experiment-stage sand-simulation"><figcaption className="experiment-stage-heading"><span className="experiment-eyebrow">알갱이 확대 관찰</span></figcaption><div className="sand-comparison" role="img" aria-label="모래 더미는 작은 고체 알갱이로 이루어져 있어요. 더미의 모습은 달라져도 알갱이 각각은 모양을 유지해요."><div className="sand-view"><img className="sand-observation-art" src={sandAsset} alt="" draggable={false}/><span>모래 더미</span></div><span className="sand-zoom-arrow" aria-hidden="true">→</span><div className="sand-view sand-magnified"><svg viewBox="0 0 240 190" aria-hidden="true"><defs><clipPath id={`${uid}-sand-lens`}><circle cx="113" cy="86" r="66"/></clipPath></defs><circle cx="113" cy="86" r="70" fill="#f6f5ee" stroke="#658c7b" strokeWidth="7"/><g clipPath={`url(#${uid}-sand-lens)`}><image href={sandAsset} x="-410" y="-310" width="1080" height="540" preserveAspectRatio="xMidYMid meet"/></g><path d="m164 137 45 43" stroke="#658c7b" strokeWidth="16" strokeLinecap="round"/></svg><span>알갱이 하나</span></div></div></figure>;
 }
 
 /** 공기주머니: 그림 속 펌프 손잡이를 끝까지 눌러 내리면 공기 방울이 관을 지나 주머니가 한 단계씩 부푼다.
@@ -205,7 +205,7 @@ function BagExperiment({inflated,pumps,reduced,onPump}:{inflated:boolean;pumps:n
  function up(){const g=grab.current;if(!g)return;grab.current=null;setDrag(false);if(!g.counted){count();stroke();}else setTravel(0);}
  const size=[0,.5,.75,1][Math.min(3,pumps)];
  return <figure className={`experiment-canvas experiment-stage bag-simulation ${reduced?'motion-reduced':''}`}>
-  <figcaption className="experiment-stage-heading"><span className="experiment-eyebrow">공기주머니 관찰</span><strong>{inflated?'공기를 넣기 전과 주머니의 모습을 비교해요.':'펌프 손잡이를 꾹 눌러 주머니에 공기를 넣어 봐요.'}</strong></figcaption>
+  <figcaption className="experiment-stage-heading"><span className="experiment-eyebrow">공기주머니 관찰</span><strong>{inflated?'넣기 전과 견주어 봐요.':'펌프 손잡이를 꾹 눌러 주머니에 공기를 넣어 봐요.'}</strong></figcaption>
   <div className="experiment-scene" role="img" aria-label={inflated?'호스로 연결된 주머니의 위아래가 벌어져 둥글게 부풀었어요.':pumps>0?'펌프를 누를 때마다 공기가 관을 지나 주머니가 조금씩 부풀어요.':'펌프와 연결된 주머니의 위아래가 붙어 납작해요.'}>
    <svg viewBox="0 0 600 260" aria-hidden="true">
     <defs>

@@ -20,7 +20,7 @@ export const makerOrders:MakerOrder[]=[
   // 2026-12-11 헷갈리는 물질 셋(젤리·꿀·스펀지)을 한 가지씩 옮겨 보고, 관찰(shape) → 판단(고체·액체)으로 알아낸다(CarryMission).
   // ask는 끝낸 재료의 한 줄 요약, look은 관찰을 다시 보게 하는 말, observed는 정리 문장, failure는 판단이 어긋났을 때 근거를 짚는 말.
   screen:'S06',title:'고체일까, 액체일까?',npc:'banguli',name:'방울이',
-  request:'운반대에 실을 젤리, 꿀, 스펀지야. 고체인지 액체인지 알려 줘!',
+  request:'젤리, 꿀, 스펀지를 고체와 액체로 나눠 줘!',
   thanks:'고마워! 이제 헷갈리지 않아. 액체인 꿀만 컵에 담을게.',
   trial:'옮겨 보기',watch:'그릇을 옮겼을 때 모양이 어떻게 되는지 봐요.',
   success:'고체는 젤리와 스펀지, 액체는 꿀이에요.',

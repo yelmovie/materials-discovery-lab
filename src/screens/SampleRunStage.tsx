@@ -74,13 +74,13 @@ export default function SampleRunStage({onGuide,onClassic}:Props){
    playSound('success');setPrompt(null);setHint(`${shortNames[asked.sampleId]} 관찰 기록 완료!`);stage.current?.celebrate();
   }else{
    misses.current[asked.id]=(misses.current[asked.id]??0)+1;playSound('retry');
-   setPrompt({...prompt,answer:option,feedback:`「다시 시험하기」로 ${askedZone!.lookFor}${hasBatchim(askedZone!.lookFor)?'을':'를'} 한 번 더 보고 비교해요.`});
+   setPrompt({...prompt,answer:option,feedback:'「다시 시험하기」로 확인해요.'});
   }
  }
  function retest(){if(!prompt)return;stage.current?.resetStation(prompt.id);setPrompt(null);}
 
  const guide=!ready?['시험 길을 준비하고 있어요…']
-  :prompt?[`${askedZone!.lookFor}의 변화를 떠올려 맞는 설명을 눌러요.`,askedZone!.lookFor]
+  :prompt?[`${askedZone!.lookFor}의 변화를 떠올려 골라요.`,askedZone!.lookFor]
   :run.onPad?['발판에서 내려와 모양이 돌아오는지 봐요.','내려와']
   :run.busy&&nearZone?[`${nearZone.lookFor}${hasBatchim(nearZone.lookFor)?'을':'를'} 잘 봐요.`,nearZone.lookFor]
   :nearStation&&nearStation.action==='stomp'&&!isRecorded(save,nearStation)?['「점프」로 발판에 뛰어올라 밟아요.','점프']

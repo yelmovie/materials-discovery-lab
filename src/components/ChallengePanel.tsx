@@ -124,10 +124,12 @@ export function ChallengePanel({screen,onControlsChange}:{screen:Screen;onContro
   if(from>=0)next[from]=to>=0?next[to]:'';if(to>=0)next[to]=id;setAnswer(next);setFeedback('');setWrong(false);if(next.every(Boolean))check(next);}
  function advance(){if(timer.current)clearTimeout(timer.current);timer.current=null;setCelebrate(null);setAnswer([]);setFeedback('');setWrong(false);}
  // How to answer is said once, in the activity footer's guide row.
- const instruction=!current?'':labPending?'쇠구슬을 끌어 넓은 그릇에 넣어요.':current.mode==='choice'?'알맞은 것 하나를 골라요.':current.mode==='multi'?`맞는 것 ${current.answer.length}개를 골라요.`:current.mode==='sequence'?'카드를 끌어 차례대로 놓아요.':'카드를 끌어 놓거나, 카드와 칸을 차례로 눌러요.';
+ const instruction=!current?'':labPending?'쇠구슬을 끌어 넓은 그릇에 넣어요.':current.mode==='choice'?'알맞은 것 하나를 골라요.':current.mode==='multi'?`맞는 것 ${current.answer.length}개를 골라요.`:current.mode==='sequence'?'카드를 끌어 차례대로 놓아요.':'카드를 끌어 칸에 놓아요.';
  const awaitingWrapUp=replay===null&&!!celebrate&&done.length===list.length;
  // During the replay round the footer button is the one way on (I1): next question, then back to the finished stage.
- useLayoutEffect(()=>{onControlsChange?.(replay!==null?{label:celebrate?(replay+1<list.length?'다음 문제':'다시 도전 마치기'):'답 고르기',enabled:!!celebrate,action:celebrate?nextReplay:()=>{},cue:instruction,awaitingWrapUp:false,replaying:true}:{label:celebrate?(awaitingWrapUp?'적용 의뢰 마무리':'다음 의뢰로'):'답 고르기',enabled:!!celebrate,action:celebrate?advance:()=>{},cue:instruction,awaitingWrapUp});},[current?.id,celebrate,awaitingWrapUp,onControlsChange,instruction,replay]);
+  // While a wrong-answer note is up it already says what to do, so the footer row stays empty (one line, not two).
+ const cueNow=wrong&&feedback?'':instruction;
+ useLayoutEffect(()=>{onControlsChange?.(replay!==null?{label:celebrate?(replay+1<list.length?'다음 문제':'다시 도전 마치기'):'답 고르기',enabled:!!celebrate,action:celebrate?nextReplay:()=>{},cue:cueNow,awaitingWrapUp:false,replaying:true}:{label:celebrate?(awaitingWrapUp?'적용 의뢰 마무리':'다음 의뢰로'):'답 고르기',enabled:!!celebrate,action:celebrate?advance:()=>{},cue:cueNow,awaitingWrapUp});},[current?.id,celebrate,awaitingWrapUp,onControlsChange,cueNow,replay]);
  function nextReplay(){const i=(replay??0)+1;advance();setReplay(i<list.length?i:null);}
  const stageIndex=Math.ceil(Number(screen.slice(1))/2)-1;
  if(!current)return <section className="transfer-workspace transfer-complete"><MissionBurst/><h2>{list.length===2?'두 의뢰를':'의뢰를 모두'} 해결했어요!</h2>
@@ -146,7 +148,7 @@ export function ChallengePanel({screen,onControlsChange}:{screen:Screen;onContro
     <article><b>물체</b><span aria-hidden="true"><img src="/assets/generated/cards/boots.webp" alt=""/><img src="/assets/generated/cards/balloon.webp" alt=""/></span><p>모양이 있고 공간을 차지하는 물건이에요.</p><small>예: 장화, 풍선</small></article>
     <article><b>재료</b><span aria-hidden="true"><img src="/assets/generated/cards/maker-rubber.webp" alt=""/><img src="/assets/generated/cards/material-cloth.webp" alt=""/></span><p>물체를 만드는 물질이에요.</p><small>예: 고무, 천</small></article>
    </div>
-   <p>장화와 풍선은 물체이고, 이 둘을 만든 고무는 재료예요.</p>
+   <p>장화와 풍선을 만든 고무가 재료예요.</p>
    <button className="primary full" data-initial-focus onClick={()=>setBriefed(true)}>문제 풀기</button></Modal>}
   {pencilHero&&<PencilHero/>}
   {marbleLab&&<MarbleLab reduced={save.settings.reducedMotion} onDone={()=>setTried(true)}/>}
@@ -155,7 +157,7 @@ export function ChallengePanel({screen,onControlsChange}:{screen:Screen;onContro
   {replay===null&&celebrate&&done.length===list.length&&<MissionBurst label="의뢰 완료!"/>}
   <p className="replay-badge">{replay!==null?`다시 도전 ${replay+1}/${list.length}`:`${npcNames[stageIndex]}의 새 의뢰`}</p>
   <div className="challenge-heading">{!hasHero&&!art&&<img className="challenge-art" src={TITLE_ART[current.id]??questArt} alt="" aria-hidden="true" onError={e=>{e.currentTarget.style.display='none';}}/>}<div><h2 id="challenge-title">{current.title}</h2></div></div>
-  {labPending?<p className="challenge-prompt marble-wait">먼저 쇠구슬을 넓은 그릇으로 옮겨 봐요. 옮기면 문제가 나와요.</p>:<>{/* Once a card task is solved its instruction is stale; the result and the evidence line say the rest. */}{!(celebrate&&(current.mode==='classify'||current.mode==='sequence'))&&<p className="challenge-prompt">{current.prompt}</p>}
+  {labPending?<p className="challenge-prompt marble-wait">쇠구슬을 옮기면 문제가 나와요.</p>:<>{/* Once a card task is solved its instruction is stale; the result and the evidence line say the rest. */}{!(celebrate&&(current.mode==='classify'||current.mode==='sequence'))&&<p className="challenge-prompt">{current.prompt}</p>}
   {current.mode==='classify'?<div className="challenge-classify">{celebrate?<div className="classification-result" style={art||cards?{gridTemplateColumns:`repeat(${current.groups?.length??3},minmax(0,1fr))`}:undefined}>{current.groups?.map(g=><article key={g.id}><b>{g.label}</b>{(art||cards)&&<span className="drop-slot-art" aria-hidden="true">{options.filter(o=>answer.includes(o.id+':'+g.id)).map(o=><img key={o.id} src={picture(o.id)} alt=""/>)}</span>}<p>{options.filter(o=>answer.includes(o.id+':'+g.id)).map(o=>o.label).join(' · ')}</p></article>)}</div>:<DragBoard guide label="카드를 알맞은 분류 칸으로 끌어 놓아. 눌러서 옮겨도 돼." variant={art?'parts':cards?'cards':undefined} tokens={options.map(o=>({id:o.id,label:o.label,placed:answer.some(a=>a.startsWith(o.id+':')),check:false,next:wrong&&answer.find(a=>!current.answer.includes(a))?.split(':')[0]===o.id,...(art?.[o.id]&&{image:art[o.id].src,style:{'--part-basis':art[o.id].basis,'--part-join':art[o.id].join,'--part-z':art[o.id].z??1} as CSSProperties}),...(cards?.[o.id]&&{image:cards[o.id]})}))} slots={current.groups?.map(g=>{const ids=options.filter(o=>answer.includes(o.id+':'+g.id));return {id:g.id,label:g.label,filled:ids.map(o=>o.label).join('\n'),cards:ids.map(o=>o.id)};})??[]} onPlace={place}/>}</div>
   :current.mode==='sequence'?<div className={`challenge-sequence${wrong?' is-wrong':''}${celebrate?' is-done':''}`} style={{'--seq-count':options.length} as CSSProperties} inert={!!celebrate}>
    <DragBoard guide variant="cards" label="카드를 끌어 1번 칸부터 차례대로 놓아요. 카드를 누른 뒤 칸을 눌러도 돼요." tokens={options.map((o,i)=>{const at=answer.indexOf(o.id);return {id:o.id,label:o.label,image:SEQUENCE_ART[current.id]?.[o.id],placed:at>=0,check:false,style:{'--seq-col':(at>=0?at:i)+1} as CSSProperties};})}

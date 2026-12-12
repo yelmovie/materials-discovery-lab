@@ -23,7 +23,7 @@ try{
   const ctx=await browser.newContext({viewport:{width,height},serviceWorkers:'block',hasTouch:touch});
   await ctx.addInitScript(({KEY,s})=>{if(!localStorage.getItem(KEY))localStorage.setItem(KEY,JSON.stringify(s));},{KEY,s:fixture()});
   const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(BASE+"/#S08");await p.locator('.prediction-inline .choice').filter({hasText:'물이 들어와 젖을 것 같아'}).click({timeout:30000});await p.locator('.air-cup').waitFor({timeout:30000});
+  await p.goto(BASE+"/#S08");await p.locator('.prediction-inline .choice').filter({hasText:'젖을 것 같아'}).click({timeout:30000});await p.locator('.air-cup').waitFor({timeout:30000});
   const tilt=p.getByRole('button',{name:'컵 살짝 기울이기',exact:true});await tilt.waitFor();
   check(!(await p.content()).includes('구멍'),'S08 still says 구멍');
   await p.screenshot({path:`${OUT}/${width}-1-before.png`});
@@ -42,7 +42,7 @@ try{
   for(let i=0;i<3;i++)await p.getByRole('button',{name:/펌프를 세 번/}).click();
     await p.waitForTimeout(600);await p.screenshot({path:`${OUT}/${width}-5-done.png`});
   // 차례 놓기 카드(S08-a): 첫 카드가 「컵을 살짝 기울여요」이고 그림이 들어가 있는지 본다.
-  await p.getByRole('button',{name:/주문 제작 시작/}).click();await p.getByRole('button',{name:'제작 건너뛰기'}).click();await p.waitForTimeout(800);await p.getByRole('button',{name:'1번 칸'}).waitFor({timeout:15000});check((await p.content()).includes('물속에서 컵을 살짝 기울여요'),'S08-a tilt card missing');
+  await p.getByRole('button',{name:/주문 제작 시작/}).click();await p.getByRole('button',{name:'제작 건너뛰기'}).click();await p.waitForTimeout(800);await p.getByRole('button',{name:'1번 칸'}).waitFor({timeout:15000});check((await p.content()).includes('컵을 살짝 기울여요'),'S08-a tilt card missing');
   check(await p.locator('img[src^="data:image/svg"]').count()>=3,'S08-a sequence art missing');await p.waitForTimeout(500);await p.screenshot({path:`${OUT}/${width}-6-cards.png`});
   check(!errors.length,'page errors '+errors.join());
   console.log(`${width}x${height} tilt ${mid}° → ${end}°, water ${(water*100).toFixed(0)}% OK`);await ctx.close();

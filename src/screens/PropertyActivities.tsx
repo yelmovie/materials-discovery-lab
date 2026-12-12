@@ -8,7 +8,7 @@ import {Modal} from '../components/Modal';
 import {useExperimentPlayback} from '../components/ExperimentPlayback';
 import {playSound} from '../services/audio';
 import ObjectViewport from '../game/ObjectViewport';
-import {hasBatchim,Panel,Choice,useActivityGuide,MaterialThumb,ExperimentCanvas} from './activity-kit';
+import {Panel,Choice,useActivityGuide,MaterialThumb,ExperimentCanvas} from './activity-kit';
 export const sampleGestures:Record<Experiment,{gesture:Gesture;icon:string;label:string;hint:string}>={
  elastic_return:{gesture:'swipe',icon:'↔',label:'양쪽으로 당기기',hint:'손잡이를 오른쪽 끝까지 밀어 당겨요'},
  light_transmission:{gesture:'tap',icon:'🔦',label:'손전등 켜기',hint:'눌러서 빛을 비춰요'},
@@ -31,10 +31,10 @@ export function Samples(){
  function continueComparing(){if(advanceExperiment){const next=requiredComparisons[advanceExperiment].find(m=>!save.observations.some(o=>o.id===observationId(advanceExperiment,m)));choose(advanceExperiment,next??requiredComparisons[advanceExperiment][0]);}else choose(experiment,nextSample??requiredComparisons[experiment].find(m=>m!==sample)??sample);}
  // After a correct record the next sample is set up by itself; the student still starts each test.
  useEffect(()=>{if(!(recorded&&phase==='observed'&&feedback&&hasNext))return;const t=setTimeout(continueComparing,save.settings.reducedMotion?700:1600);return()=>clearTimeout(t);},[recorded,phase,feedback,hasNext]);
- function pick(o:string){if(recorded)return;setAnswer(o);if(o===result){dispatch({type:'observe',experiment,sampleId:sample,answer:o});setFeedback('관찰 기록 완료!');playSound('record');}else{setFeedback(`「다시 실험 보기」로 ${lookFor}${hasBatchim(lookFor)?'을':'를'} 한 번 더 보고 비교해요.`);playSound('retry');}}
+ function pick(o:string){if(recorded)return;setAnswer(o);if(o===result){dispatch({type:'observe',experiment,sampleId:sample,answer:o});setFeedback('관찰 기록 완료!');playSound('record');}else{setFeedback('「다시 실험 보기」로 확인해요.');playSound('retry');}}
  const lookFor=lookAt[experiment];
  const allDone=experiments.every(e=>requiredComparisons[e].every(m=>save.observations.some(o=>o.id===observationId(e,m))));
- useActivityGuide(phase==='ready'?(experiment==='elastic_return'?'그림 속 집게를 잡고 바깥으로 쭉 당겼다가 놓아요.':`「${sampleGestures[experiment].label}」로 직접 실험해요.`):phase==='running'?`${lookFor}의 변화에 주목해요.`:recorded?(allDone?'네 가지 시험을 모두 비교했어요!':advanceExperiment?'좋아요! 곧 다음 시험으로 넘어가요.':'좋아요! 곧 다른 재료로 같은 시험을 해요.'):feedback?`${lookFor}부터 다시 보고 설명을 골라요.`:`${lookFor}의 변화를 보고 맞는 설명을 눌러요.`,phase==='ready'?(experiment==='elastic_return'?'집게':sampleGestures[experiment].label):recorded?(advanceExperiment?'다음 시험':'다른 재료'):lookFor);
+ useActivityGuide(phase==='ready'?(experiment==='elastic_return'?'집게를 잡고 당겨요.':`「${sampleGestures[experiment].label}」로 직접 실험해요.`):phase==='running'?`${lookFor}의 변화에 주목해요.`:recorded?(allDone?'네 가지 시험을 모두 비교했어요!':advanceExperiment?'좋아요! 곧 다음 시험으로 넘어가요.':'좋아요! 곧 다른 재료로 해요.'):feedback?`${lookFor}부터 다시 보고 골라요.`:`${lookFor}의 변화를 보고 골라요.`,phase==='ready'?(experiment==='elastic_return'?'집게':sampleGestures[experiment].label):recorded?(advanceExperiment?'다음 시험':'다른 재료'):lookFor);
  useExperimentPlayback({label:'이 재료 실험 재생',enabled:phase!=='running',run:async flow=>{automatic.current=true;run();try{await flow.wait(save.settings.reducedMotion?400:1250);if(!flow.isStopped())setPhase('observed');}finally{automatic.current=false;if(flow.isStopped())setPhase(current=>current==='running'?'ready':current);}}});
  return <div className="activity-grid samples-stage"><div className="workspace"><div className="tab-row experiment-tabs">{experiments.map((e,i)=><button key={e} disabled={phase==='running'} aria-pressed={experiment===e} onClick={()=>choose(e,requiredComparisons[e].find(m=>!save.observations.some(o=>o.id===observationId(e,m)))??requiredComparisons[e][0])}><span>{i+1}</span>{experimentNames[e]} {requiredComparisons[e].every(m=>save.observations.some(o=>o.id===observationId(e,m)))?'✓':''}</button>)}</div><div className="direct-experiment"><ExperimentCanvas kind="samples" sample={sample} experiment={experiment} active={phase!=='ready'} moving={phase==='running'} reduced={save.settings.reducedMotion} onAction={()=>{if(phase!=='running')run();}}/>{phase==='ready'&&experiment!=='elastic_return'&&<GestureButton className="experiment-run-button" next gesture={sampleGestures[experiment].gesture} icon={sampleGestures[experiment].icon} label={sampleGestures[experiment].label} hint={`${shortNames[sample]} · ${sampleGestures[experiment].hint}`} onDone={run}/>}</div></div><div className="tools"><Panel title={phase==='observed'?`${shortNames[sample]}에서 본 것은?`:'시험할 재료 고르기'}>
  {phase!=='observed'?<><div className="sample-grid">{samples.map(m=><Choice key={m.id} disabled={phase==='running'} selected={sample===m.id} ariaLabel={`${shortNames[m.id]} 바로 시험하기`} onClick={()=>choose(experiment,m.id,true)}><MaterialThumb id={m.id}/>{shortNames[m.id]} {save.observations.some(o=>o.id===observationId(experiment,m.id))?'✓':''}</Choice>)}</div><button className="primary full sample-simple-run" data-next-action={phase==='ready'&&experiment==='elastic_return'||undefined} disabled={phase!=='ready'} onClick={run}>실험하기</button><button className="stage-info-button" disabled={phase==='running'} onClick={()=>setExtra(true)}>다른 재료도 시험하기 ＋</button></>:<><div className="sample-answer-options" data-next-action={!recorded||undefined}>{options.map(o=><Choice key={o} disabled={recorded} selected={answer===o} wrong={!recorded&&answer!==result} onClick={()=>pick(o)}>{o}</Choice>)}</div>{feedback&&<p className={`sample-feedback ${recorded?'success':'retry'}`} role="status">{recorded?'✓ 관찰 기록 완료!':feedback}</p>}<div className="stage-action-pair"><button className="secondary full" onClick={run}>다시 실험 보기 ↻</button>{recorded&&hasNext&&<button className="primary full" aria-label={advanceExperiment?'다른 재료와 비교 · 다른 시험':'다른 재료와 비교'} data-next-action="true" onClick={continueComparing}>{advanceExperiment?'다음 시험':'다른 재료'} →</button>}</div></>}
@@ -54,7 +54,7 @@ export function Assignments({onMessage}:{onMessage:(s:string)=>void}){
  const [part,setPart]=useState<Target>(first),[sample,setSample]=useState(initial[first]??''),[property,setProperty]=useState(''),[placed,setPlaced]=useState<Record<string,string>>(initial),[feedback,setFeedback]=useState(''),[retryMaterial,setRetryMaterial]=useState(false);
  const evidence=save.observations.find(o=>o.sampleId===sample&&o.experiment===(part==='window'?'light_transmission':'compression_recovery'));
  const finished=done.length===2;
- useActivityGuide(finished?'창과 보호대 재료를 모두 정했어요!':!sample||retryMaterial?'재료를 고르고 그림에 붙여요.':!evidence?'관찰 기록이 있는 다른 재료로 바꿔 붙여요.':'관찰 기록을 보고 이 부품에 필요한 성질을 눌러요.',!sample||retryMaterial?'재료':!evidence?'다른 재료':'필요한 성질');
+ useActivityGuide(finished?'창과 보호대 재료를 모두 정했어요!':!sample||retryMaterial?'재료를 고르고 그림에 붙여요.':!evidence?'기록이 있는 다른 재료로 바꿔 붙여요.':'관찰 기록을 보고 골라요.',!sample||retryMaterial?'재료':!evidence?'다른 재료':'관찰 기록');
  function choosePart(next:Target){setPart(next);setSample(placed[next]??'');setProperty('');setFeedback('');setRetryMaterial(false);}
  function place(m:string,p:string){const next=p as Target;if(done.includes(next))return;setPart(next);setSample(m);setPlaced(v=>({...v,[next]:m}));setProperty('');setFeedback('');setRetryMaterial(false);}
  const previewDesign={...save.design,parts:{...save.design.parts,window:{...save.design.parts.window,sampleId:placed.window??''},bumper:{...save.design.parts.bumper,sampleId:placed.bumper??''}}};
@@ -64,13 +64,13 @@ export function Assignments({onMessage}:{onMessage:(s:string)=>void}){
   const m=materials.find(m=>m.id===sample)!,needed=part==='window'?'transparent':'cushioning',fits=part==='window'?m.transparent:m.cushioning;
   if(fits&&value===needed){
    dispatch({type:'assignment',part,sampleId:sample,property:value,observationId:evidence.id});
-   onMessage(partNames[part]+' 재료와 성질을 확인했어요!');playSound('record');
+   onMessage('좋아요! 결정했어요.');playSound('record');
    const other=part==='window'?'bumper':'window';
    if(!done.includes(other)){setPart(other);setSample(placed[other]??'');setProperty('');}
    setFeedback('');setRetryMaterial(false);
   }else{
    setRetryMaterial(value===needed&&!fits);
-   setFeedback(value===needed&&!fits?'관찰 기록에서 이 재료가 그 성질을 보였는지 다시 봐요. 다른 재료로 바꿔 붙여요.':partNames[part]+'의 쓰임을 보고 필요한 성질을 다시 골라요.');
+   setFeedback(value===needed&&!fits?'기록을 다시 봐요.':'쓰임에 맞는 성질일까요?');
    playSound('retry');
   }
  }
@@ -83,7 +83,7 @@ export function Assignments({onMessage}:{onMessage:(s:string)=>void}){
   <div className="assignment-visual"><div className="assignment-model"><ObjectViewport kind="box" design={previewDesign} selected={part} reduced={save.settings.reducedMotion} next={needCard&&picked?part:undefined} placement={{targets,picked:picked?shortNames[picked]:null}} onSelect={p=>{if(p!=='window'&&p!=='bumper')return;if(picked)attach(p);else choosePart(p);}}/></div></div>
  </>}/></div><div className="tools">{sample&&<Panel title={done.includes(part)?partNames[part]+' 결정 완료':partNames[part]+'에 필요한 성질은?'}>
  <div className="selected-material"><MaterialThumb id={sample}/><b>{shortNames[sample]}</b></div>
- {evidence?<div className="evidence-card"><small>내가 남긴 관찰 기록</small><p>{evidence.result}</p></div>:<p className="evidence-card missing">이 재료의 {part==='window'?'빛 비추기':'누르고 놓기'} 기록이 없어요. 기록이 있는 다른 재료를 붙여요.</p>}
+ {evidence?<div className="evidence-card"><small>내 관찰 기록</small><p>{evidence.result}</p></div>:<p className="evidence-card missing">이 재료는 {part==='window'?'빛 비추기':'누르고 놓기'} 기록이 없어요.</p>}
  {evidence&&!done.includes(part)&&<div className="property-choices" role="group" aria-label="필요한 성질" data-next-action={!retryMaterial||undefined}>{props.map(([value,label])=><Choice key={value} selected={property===value} wrong={!!feedback&&!retryMaterial} onClick={()=>decide(value)}>{label}</Choice>)}</div>}
  {feedback&&<p className="assignment-feedback" role="alert">{feedback}</p>}
  <div className="mini-progress" aria-label="재료 결정 현황">{(['window','bumper'] as const).map(p=><span key={p} className={done.includes(p)?'done':''}>{partNames[p]} {done.includes(p)?'✓':'○'}</span>)}</div>

@@ -14,16 +14,16 @@ import './water-cannon.css';
 const ART='/assets/generated/cannon/';
 type Candidate={id:string;label:string;ok:boolean;seen:string};
 const CONTAINERS:Candidate[]=[
- {id:'paper-box',label:'종이 상자',ok:false,seen:'종이에 물이 스며들어 흐물흐물해졌어.'},
- {id:'net-bag',label:'그물 주머니',ok:false,seen:'구멍으로 물이 줄줄 빠져나갔어.'},
- {id:'bottle',label:'플라스틱 병',ok:true,seen:'물이 스며들지 않고 병에 그대로 담겼어.'},
+ {id:'paper-box',label:'종이 상자',ok:false,seen:'젖어서 흐물흐물해.'},
+ {id:'net-bag',label:'그물 주머니',ok:false,seen:'물이 줄줄 샜어.'},
+ {id:'bottle',label:'플라스틱 병',ok:true,seen:'새지 않고 담겼어.'},
 ];
 const STOPPERS:Candidate[]=[
- {id:'stopper-wood',label:'나무 마개',ok:false,seen:'단단해서 틈이 남았어. 공기가 틈으로 새어 나갔어.'},
- {id:'stopper-tissue',label:'휴지 뭉치',ok:false,seen:'휴지가 젖어 흐물흐물해지고 공기가 샜어.'},
- {id:'stopper-rubber',label:'고무 마개',ok:true,seen:'눌리면서 입구에 꼭 맞게 막았어. 공기가 병 안에 모였어.'},
+ {id:'stopper-wood',label:'나무 마개',ok:false,seen:'틈으로 공기가 샜어.'},
+ {id:'stopper-tissue',label:'휴지 뭉치',ok:false,seen:'젖어서 공기가 샜어.'},
+ {id:'stopper-rubber',label:'고무 마개',ok:true,seen:'입구를 꼭 막았어.'},
 ];
-const FIRE_RECORD='넣은 공기가 병 위쪽 자리를 차지하고, 물을 관 밖으로 밀어냈어.';
+const FIRE_RECORD='공기가 병 위쪽을 차지해 물을 밀어냈어.';
 const STEP_NAMES=['통 고르기','마개 고르기','발사'];
 // 공기 점: 넣은 횟수만큼 병 위쪽(물 위)에 모인다. spread = 물이 나간 뒤 넓어진 공기 자리까지 퍼진다.
 function airDots(count:number,top:number,bottom:number){
@@ -120,9 +120,9 @@ export function CannonBuild(){
  // 아직 안 써 본 후보만 다음 차례로 빛낸다(틀린 후보를 다시 권하지 않게).
  const fresh=list.find(c=>!tried.includes(c.id)&&c.id!==placed)?.id;
  const tokens=list.map(c=>({id:c.id,label:c.label+(tried.includes(c.id)?' ✗':''),image:`${ART}${c.id}.webp`,placed:placed===c.id,check:false,next:c.id===fresh}));
- return <div className="activity-grid cannon-stage"><div className="workspace wc-workspace">
-  {view<2?<DragBoard key={view} variant="cards" guide={!okSeen&&run!=='busy'&&(!placed||run==='seen')} label={view===0?'통 후보를 받침대로 끌어 놓아요 (눌러서 옮겨도 돼요)':'마개 후보를 병 입구로 끌어 놓아요 (눌러서 옮겨도 돼요)'} tokens={tokens} slots={[{id:view===0?'stand':'mouth',label:view===0?'받침대':'병 입구'}]} onPlace={id=>place(id)} renderTargets={({picked,place:put})=>rig(picked,put)}/>:rig(null,()=>{})}
- </div><div className="tools"><Panel title={STEP_NAMES[view]+(view<2?' · 써 보고 골라요':' · 펌프로 쏴 봐요')}>
+ return <div className="activity-grid cannon-stage"><div className="workspace wc-workspace" data-tried={tried.length>0||undefined}>
+  {view<2?<DragBoard key={view} variant="cards" guide={!okSeen&&run!=='busy'&&(!placed||run==='seen')} label={view===0?'통을 받침대로 끌어 놓아요.':'마개를 병 입구로 끌어 놓아요.'} tokens={tokens} slots={[{id:view===0?'stand':'mouth',label:view===0?'받침대':'병 입구'}]} onPlace={id=>place(id)} renderTargets={({picked,place:put})=>rig(picked,put)}/>:rig(null,()=>{})}
+ </div><div className="tools"><Panel title={view<2?'써 보고 골라요':'펌프로 쏴 봐요'}>
   <ol className="wc-steps">{STEP_NAMES.map((name,i)=><li key={name} className={saved>i?'done':i===view?'current':''}>{i+1}. {name} {saved>i?'✓':''}</li>)}</ol>
   {view<2?<>
    {/* 단추가 기록 위에 있어야 기록이 쌓여도 자리가 그대로다. 기록은 최근 것이 위. */}
@@ -146,7 +146,7 @@ const JOBS:Record<CannonJob,{name:string;place:string;before:string;after:string
  window:{name:'높은 창문 씻기',place:'얼룩진 창문',before:'window-dusty',after:'window-clean',at:[508,14,116,116]},
 };
 const TARGET:Record<CannonJob,[number,number]>={plant:[290,238],lens:[434,164],window:[566,72]};
-const USE_RECORD='창문까지는 공기를 세 번 넣어야 물이 닿았어. 렌즈는 물을 빼고 공기만 쐈어.';
+const USE_RECORD='창문은 공기 세 번에 물이 닿았고, 렌즈는 공기만 쐈어.';
 function tip(aim:Aim):[number,number]{const r=AIM_DEG[aim]*Math.PI/180;return [PIVOT[0]+NOZZLE*Math.cos(r),PIVOT[1]+NOZZLE*Math.sin(r)];}
 function shotEnd(mode:'water'|'air',aim:Aim,pumps:number):[number,number]{
  const [x,y]=tip(aim),r=AIM_DEG[aim]*Math.PI/180;

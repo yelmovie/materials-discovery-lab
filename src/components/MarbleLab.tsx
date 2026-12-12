@@ -33,7 +33,7 @@ export function MarbleLab({reduced,onDone}:{reduced:boolean;onDone:()=>void}){
  const pos:CSSProperties|undefined=drag?{left:`${drag.x}%`,top:`${drag.y}%`}:undefined;
  const target=!moved&&(picked||!!drag);
  return <div className={`challenge-hero marble-lab ${moved?'is-moved':''} ${settled?'is-settled':''}`}>
-  <p className="lab-instruction">{settled?'점선과 구슬을 비교해 봐요.':'쇠구슬을 넓은 그릇으로 옮겨 봐요.'}</p>
+  <p className="lab-instruction">{settled?'점선과 견주어 봐요.':'쇠구슬을 넓은 그릇으로 옮겨 봐요.'}</p>
   <div className="marble-scene" ref={scene}>
    <div className="marble-vessel marble-cup" aria-hidden="true"><img src={glass} alt="" draggable={false}/><span className="marble-label">처음 컵</span></div>
    {moved&&<span className="marble-ghost" aria-hidden="true"/>}
@@ -47,6 +47,6 @@ export function MarbleLab({reduced,onDone}:{reduced:boolean;onDone:()=>void}){
     onClick={()=>{if(dragged.current){dragged.current=false;return;}if(!moved){setPicked(p=>!p);playSound('select');}}}><span className="marble-ball"><Ball/></span></button>
    <button ref={bowl} className={`marble-vessel marble-bowl ${target?'is-target':''}`} disabled={moved} aria-label="넓은 그릇에 쇠구슬 넣기" onClick={drop}><img src={glass} alt="" draggable={false}/><span className="marble-label">넓은 그릇</span></button>
   </div>
-  <div className="lab-metric" aria-live="polite">{settled?<><span className="marble-compare" aria-hidden="true"><i className="ghost"/>옮기기 전<i className="solid"/>옮긴 뒤</span><button className="secondary marble-reset" onClick={reset}>다시 옮겨 보기</button></>:<span>{picked?'이제 넓은 그릇을 눌러요.':'구슬을 끌거나, 구슬과 그릇을 차례로 눌러요.'}</span>}</div>
+  <div className="lab-metric" aria-live="polite">{settled?<><span className="marble-compare" aria-hidden="true"><i className="ghost"/>옮기기 전<i className="solid"/>옮긴 뒤</span><button className="secondary marble-reset" onClick={reset}>다시 옮겨 보기</button></>:<span>{picked?'이제 넓은 그릇을 눌러요.':'끌거나 눌러서 옮겨요.'}</span>}</div>
  </div>;
 }

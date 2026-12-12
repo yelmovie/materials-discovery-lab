@@ -54,7 +54,7 @@ try{
   // ---- S09 ----
   let {ctx,p}=await open('S09');let tap=tapper(p);const shot=name=>p.screenshot({path:dir+'/'+name+'.png'});
   await p.locator('.pre-guess').waitFor();await shot('S09-0-guess');
-  await tap(p.locator('.pre-guess .choice').filter({hasText:'물이 관 밖으로 밀려 나가요'}));
+  await tap(p.locator('.pre-guess .choice').filter({hasText:'물이 밀려 나가요'}));
   await p.locator('.wc-build').waitFor();await p.waitForFunction(()=>[...document.querySelectorAll('.cannon-stage img, .cannon-stage image')].every(i=>i.tagName==='image'||i.complete&&i.naturalWidth));
   await guide(p,'받침대');await layout(p,'S09 start');await shot('S09-1-start');
   const step=async()=>(await saved(p)).checkpoints.cannonStep;

@@ -24,7 +24,7 @@ function Water({prediction,onSand}:{prediction:ReactNode;onSand:()=>void}){
  const correct=save.predictions.liquidConclusion==='same',wrong=save.predictions.liquidConclusion==='change';
  const sandStep=save.checkpoints.sandStep??0;
  const sandEntry=save.checkpoints.sand||sandStep===3?'모래알 관찰로 돌아가기':sandStep>0?'모래 붓기 이어서 보기':'모래 붓기 시작';
- useActivityGuide(!save.predictions.S06?'먼저 예상을 골라요.':step<3?'물줄기와 받는 용기를 봐요.':wrong?'처음 컵에 돌아온 물을 점선과 다시 비교해요.':!correct?'처음 컵의 점선과 물높이를 보고 골라요.':'이제 모래가 어떻게 쌓이는지 봐요.',!save.predictions.S06?'예상':step<3?'물 붓기':!correct?'점선':sandEntry);
+ useActivityGuide(!save.predictions.S06?'먼저 예상을 골라요.':step<3?'받는 용기를 봐요.':wrong?'처음 컵에 돌아온 물을 점선과 다시 비교해요.':!correct?'처음 컵의 점선과 물높이를 보고 골라요.':'이제 모래를 부어 봐요.',!save.predictions.S06?'예상':step<3?'물 붓기':!correct?'점선':sandEntry);
  useEffect(()=>{setVolumes(settled(step));setPouring(false);},[step]);
  useEffect(()=>{if(step<3&&volumes[sequence[step][1]]===1000){setPouring(false);dispatch({type:'liquid',step:step+1});}},[volumes,step]);
  // 「물 붓기」 한 번으로 세 용기를 차례로 옮긴다. 받은 용기의 물높이를 견줘 볼 틈을 두고 다음으로 넘어간다.
@@ -51,7 +51,7 @@ function Water({prediction,onSand}:{prediction:ReactNode;onSand:()=>void}){
  }});
  return <div className="activity-grid liquid-stage"><div className="workspace"><ExperimentCanvas kind="liquid" volumes={volumes} reduced={save.settings.reducedMotion} pour={save.predictions.S06&&step<3?sequence[step]:undefined} moving={pouring} onHold={pouring||auto?undefined:down=>{if(down)start();}}/>
  {save.predictions.S06&&<div className="water-balance" aria-live="off">
-  <strong>{correct?'흘리지 않아서 처음과 같은 양이에요':'흘리거나 더하지 않아요'}</strong>
+  <strong>{correct?'흘리지 않고 되돌렸어요':'흘리거나 더하지 않아요'}</strong>
  </div>}
  </div><div className="tools">{prediction}{!save.predictions.S06?null:step<3?<Panel title={`${step+1}/3 ${pourActions[step]}`}>
  <button className="primary full" data-next-action={!(pouring||auto)||undefined} disabled={pouring||auto} onClick={start}>{pouring||auto?'붓는 중…':'물 붓기'}</button></Panel>:<Panel title="처음 컵에 돌아온 물의 양은?">
@@ -147,9 +147,9 @@ function SandTransfer({startPour,onNext,onWater}:{startPour:boolean;onNext?:()=>
  return <div className="activity-grid liquid-stage sand-transfer-stage"><div className="workspace">
   {zoom?<ExperimentCanvas kind="sand"/>:<SandPourLab volumes={volumes} step={step} from={from} to={to} elapsed={elapsed} moving={busy} reduced={reduced}/>}
   <div className="sand-transfer-progress" aria-label="모래를 붓는 순서">
-   {legacy?<span>이전에 남긴 모래알 관찰 기록</span>:pourActions.map((action,i)=><span key={action} aria-current={step===i?'step':undefined} className={step>i?'done':''}>{action}{step>i?' ✓':''}</span>)}
+   {legacy?<span>이전에 남긴 모래알 관찰 기록</span>:pourActions.map((action,i)=><span key={action} aria-current={step===i?'step':undefined} className={step>i?'done':''}>{step>i?action.replace(/에 붓기$/,'')+' ✓':action}</span>)}
   </div>
- </div><div className="tools"><Panel title={zoom?'모래알 하나는 고체일까요, 액체일까요?':'모래 옮기기'}>
+ </div><div className="tools"><Panel title={zoom?'모래알 하나는 어떤 상태일까요?':'모래 옮기기'}>
   {!zoom&&step<3?<>
    {automatic?<p role="status">모래를 붓고 있어요.</p>:<button className={`${running?'secondary':'primary'} full sand-pour-button`} data-next-action={!running||undefined} onClick={()=>setRunning(!running)}>{running?'잠깐 멈추기':pourLabel}</button>}
   </>:!zoom?<p role="status">모래알을 확대하고 있어요.</p>:<>
@@ -158,7 +158,7 @@ function SandTransfer({startPour,onNext,onWater}:{startPour:boolean;onNext?:()=>
     <Choice selected={correct} onClick={()=>dispatch({type:'prediction',key:'sandConclusion',value:'solid'})}>고체야</Choice>
    </div>
    {wrong&&<p className="sand-feedback" role="alert">알갱이 하나의 모양을 봐요. 옮기기 전과 같을까요?</p>}
-   {correct&&<p className="sand-result" role="status">맞아요! 모래알은 하나하나 모양을 유지해요.</p>}
+   {correct&&<p className="sand-result" role="status">맞아요! 모양이 그대로예요.</p>}
    {canContinue&&<button ref={nextButton} className="primary full sand-next" data-next-action="true" onClick={onNext}>다음 <span aria-hidden="true">→</span></button>}
    <details className="sand-replay">
     <summary>다시 보기</summary>
