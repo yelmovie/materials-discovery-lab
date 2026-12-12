@@ -7,13 +7,13 @@ import {materials,sampleColors,type Design} from '../domain/model';
 import './object-model-3d.css';
 import {unassignedColor} from './DesignModel';
 import {windowPanelSurface} from './window-panel';
+import {modelUrl} from './ObjectViewport';
 
 /** 3D study model for S01·S02 (umbrella) and S09·S10 (box). Meshy-made learning model, split into named parts
  *  (scripts/meshy). It only changes how the object looks: records, checks and test results stay in the game state. */
 export type Anchors=Record<string,[number,number]>;
 interface Props {placement?:boolean;kind:'umbrella'|'box';selected:string;exploded:number;zoom:number;design?:Design;pressing?:boolean;reduced?:boolean;
  onAnchors:(a:Anchors)=>void;onSelect:(part:string)=>void;onReady:()=>void;onFail:()=>void}
-const MODEL_VERSION='20261205';
 const partList={umbrella:['canopy','frame','handle'],box:['body','lid','window','handle','bumper']} as const;
 // Surface feel per material (colour comes from sampleColors, the same colours as the 2D swatches).
 const finish:Record<string,{roughness:number;metalness:number}>={wood_raw:{roughness:.85,metalness:0},metal_plate:{roughness:.32,metalness:.7},glass_clear:{roughness:.08,metalness:0},plastic_clear:{roughness:.25,metalness:0},plastic_opaque:{roughness:.45,metalness:0},rubber_soft:{roughness:.95,metalness:0}};
@@ -174,7 +174,7 @@ export default function ObjectModel3D(props:Props){
   const resize=new ResizeObserver(()=>{size();invalidate();});resize.observe(el);size();
 
   const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
-  loader.load(`/assets/models/${kind}.glb?v=${MODEL_VERSION}`,gltf=>{
+  loader.load(modelUrl(kind),gltf=>{
    if(disposed)return;
    const root=gltf.scene;pivot.add(root);root.updateMatrixWorld(true);
    const all=new THREE.Box3().setFromObject(root),dims=all.getSize(new THREE.Vector3());center=all.getCenter(new THREE.Vector3());radius=dims.length()/2;sizeY=dims.y;sizeXZ=Math.hypot(dims.x,dims.z);

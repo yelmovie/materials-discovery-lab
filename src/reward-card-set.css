@@ -29,3 +29,10 @@
   #root .rc-slots { gap: 2px; padding: 5px 3px; }
   #root .rc-slot, #root .app:has(>.live-activity)>.topbar .rc-slot { width: 17px; height: 26px; }
 }
+
+/* 낮은 가로 화면(폴드를 펼친 가로 554px 안팎): 「새 카드 획득!」과 n/6이 두 줄이면 카드 윗변과 겹친다.
+   한 줄로 놓고 카드를 조금 내려 제목·카드·단추가 서로 닿지 않게 한다(2026-12-12). */
+@media (max-height: 640px) {
+  .rc-layer .rc-caption { grid-auto-flow: column; align-items: center; gap: 12px; white-space: nowrap; }
+  .rc-layer .rc-stage { translate: 0 -1vh; }
+}

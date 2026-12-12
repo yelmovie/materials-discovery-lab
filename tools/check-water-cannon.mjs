@@ -110,9 +110,13 @@ try{
    await p.locator(`.wc-target.is-picked[data-job="${job}"]`).waitFor({timeout:4000});
   };
   const lit=async name=>{check(await tools(p).getByRole('button',{name}).getAttribute('data-next-action')==='true',`${name} is not the lit next move`);};
-  const fire=async(mode,job,pumps,expect)=>{
-   await pick(job);await lit(/펌프 누르기/);
+  // swap: 바로 앞에서 병 속이 안 맞아 못 고친 자리다. 그때는 펌프가 아니라 바꿔야 할 병 속 단추 하나만 빛나고, 바꾸면 펌프가 빛난다(2026-12-12).
+  const fire=async(mode,job,pumps,expect,swap=false)=>{
+   await pick(job);
+   if(swap)check(await tools(p).locator('.wc-controls').getAttribute('data-swap')===mode&&await tools(p).locator('[data-next-action=true]').count()===0&&await p.locator('.wc-pump.is-hint').count()===0,`after the wrong filling, "${mode}" is not the only lit move`);
+   else await lit(/펌프 누르기/);
    await tap(tools(p).locator('.choice').filter({hasText:mode==='water'?'물 채우기':'물 빼기'}));
+   if(swap){check(await tools(p).locator('.wc-controls').getAttribute('data-swap')===null,'the filling hint stays after switching');await lit(/펌프 누르기/);}
    for(let i=0;i<pumps;i++)await tap(i%2?tools(p).getByRole('button',{name:/펌프 누르기/}):p.locator('.wc-pump'));
    const go=tools(p).getByRole('button',{name:'집게 풀어 쏘기'});await lit('집게 풀어 쏘기');await reachable(p,go,'fire button');await tap(go);
    // 결과 글은 아래 안내 줄 한 곳에만 나온다(다 끝나면 안내 줄은 예상 비교로 바뀐다).
@@ -129,7 +133,7 @@ try{
   // 고친 뒤에는 남은 두 곳만 다시 빛나고, 안내가 다음에 누를 곳을 말한다.
   await guide(p,'다음에 고칠 곳');check(await p.locator('.wc-target.is-hint').count()===2&&await p.locator('.wc-target.is-picked').count()===0,'the two places left do not glow after a fix');await shot10('S10-3-plant');
   await fire('water','lens',1,'젖었어');check(await p.locator('.wc-target.is-wet').count()===1,'wet lens not shown');check(await jobs()==='plant','wet lens was credited');await shot10('S10-4-wet-lens');
-  await fire('air','lens',2,'렌즈 먼지');check(await jobs()==='lens,plant','lens not credited');await shot10('S10-5-lens');
+  await fire('air','lens',2,'렌즈 먼지',true);check(await jobs()==='lens,plant','lens not credited');await shot10('S10-5-lens');
   await fire('water','window',3,'창문');check(await jobs()==='lens,plant,window','window not credited');
   check(await p.locator('.wc-target.is-done').count()===3,'cleaned pictures not shown');await shot10('S10-6-done');await layout(p,'S10 done');
   await p.waitForFunction(()=>{const b=document.querySelector('.activity-footer>button');return b&&!b.disabled&&b.textContent.includes('새 의뢰');});

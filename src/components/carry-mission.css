@@ -93,6 +93,13 @@
 .carry-mission.no-motion *,.carry-mission.no-motion *::before { animation:none!important; transition:none!important; }
 .carry-mission.no-motion .carry-stream { display:none; }
 @media (prefers-reduced-motion:reduce) { .carry-mission * { animation:none!important; transition:none!important; } .carry-stream { display:none; } }
+/* 폴드를 펼친 가로(높이 521~640px): 큰 배치를 그대로 쓰면 그릇 아래 알약 글이 칸 밖으로 잘린다. 그릇을 높이에 맞춰 줄인다(2026-12-12). */
+@media (min-height:521px) and (max-height:640px) {
+ .carry-station { --w:min(21vw,25vh,320px); gap:2px; padding:4px 6px; }
+ .carry-pair { padding-top:calc(var(--w)*.1); }
+ .carry-ask { gap:6px; padding:6px 8px; }
+ .carry-choices { grid-template-columns:1fr 1fr; } /* 고체·액체 두 낱말은 나란히: 세로로 쌓으면 질문 칸 위아래가 잘렸다 */
+}
 @media (max-height:520px) {
  .carry-mission { gap:4px; padding:2px; }
  .carry-mission .maker-condition-button { max-width:none; white-space:nowrap; }

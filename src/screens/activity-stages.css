@@ -108,6 +108,8 @@ html[data-reduced=true] .learning-object .object-model-layer,html[data-reduced=t
 .stage-count { color:#46684a; font-size:14px; line-height:1.3; }
 .stage-info-button { display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:4px 8px; color:#315c45; font-size:14px; line-height:1.3; background:#eef2df; border:1px solid #b7c8a4; border-radius:8px; }
 .stage-action-pair,.stage-field-pair,.sample-answer-options,.stage-conclusion-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; min-width:0; }
+/* 문장으로 된 보기: 칸 하나가 10.5글자보다 좁아지면(폴드 가로의 좁은 도구 칸) 두 칸 대신 한 칸으로 쌓는다. 두 칸이면 두세 글자씩 여섯 줄로 꺾였다(2026-12-12). */
+.sample-answer-options,.stage-conclusion-options { grid-template-columns:repeat(auto-fit,minmax(min(100%,max(10.5em,calc(50% - 3px))),1fr)); }
 .stage-action-pair>.full { margin:0; min-width:0; padding:6px; line-height:1.25; }
 .stage-field-pair .field { min-width:0; }
 .prediction-launch { display:flex; flex:none; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:36px; padding:5px 9px; margin-bottom:6px; font-size:15px; background:#fff3ce; border:1px solid #cbb77e; border-radius:10px; color:#67532b; }
@@ -120,8 +122,11 @@ html[data-reduced=true] .learning-object .object-model-layer,html[data-reduced=t
 .umbrella-stage .part-observation-card p { font-size:16px; line-height:1.35; margin:0; }
 .umbrella-stage .selected-material { padding:4px 7px; margin:4px 0; font-size:15px; }
 .samples-stage .sample-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+/* 좁은 도구 칸(폴드 가로)에서는 재료 단추를 한 줄에 하나씩 둔다. 두 칸이면 「부드러운 고무」가 칸을 넘쳐 선택 표시와 겹쳤다(2026-12-12). */
+.samples-stage .tools .sample-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.5em,calc(50% - 3px))),1fr)); }
 .samples-stage .sample-grid .choice { min-height:40px; padding:6px; font-size:15px; margin:0; }
 .samples-stage .sample-answer-options { margin-bottom:6px; }
+.samples-stage .stage-action-pair>:only-child { grid-column:1/-1; } /* 단추가 하나뿐이면 반 칸에 두 줄로 꺾이지 않게 한 줄을 다 쓴다 */
 .samples-stage .sample-answer-options .choice { margin:0; padding:6px; min-height:44px; font-size:15px; line-height:1.3; }
 .samples-stage .selected-material { margin:0 0 5px; padding:3px 6px; font-size:14px; }
 .samples-stage .comparison-progress { display:none; }

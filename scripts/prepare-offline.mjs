@@ -36,7 +36,14 @@ const indexURL=self.registration.scope;
 const urls=FILES.map(file=>file==='index.html'?indexURL:new URL(file,indexURL).href);
 const precached=new Set(urls);
 self.addEventListener('install',event=>{
- event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})));})());
+ // 2026-12-12: addAll은 수백 개를 한꺼번에 받아서, 처음 온 기기와 새 배포 직후에 지금 화면의 3D 모형·카드 그림이 그 뒤에 줄을 섰다.
+ // 두 개씩 낮은 우선순위로 받고, 이미 받아 둔 것은 건너뛴다(중간에 끊겨도 다음에 이어 받는다). 하나라도 실패하면 설치는 실패한다.
+ // no-cache: 브라우저에 남은 파일은 서버에 바뀌었는지만 묻는다(안 바뀐 파일을 새 배포마다 다시 받지 않는다).
+ event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE_NAME),have=new Set((await cache.keys()).map(request=>request.url)),todo=urls.filter(url=>!have.has(url));let next=0;
+  const lane=async()=>{while(next<todo.length){const url=todo[next++],response=await fetch(new Request(url,{cache:'no-cache',priority:'low'}));if(!response.ok)throw new Error('Precache failed: '+response.status+' '+url);await cache.put(url,response);}};
+  await Promise.all([lane(),lane()]);
+ })());
  // No skipWaiting: an update cannot replace an active lesson.
 });
 self.addEventListener('activate',event=>{

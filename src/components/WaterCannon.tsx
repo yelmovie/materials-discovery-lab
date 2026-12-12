@@ -4,7 +4,7 @@
 // S10은 고칠 곳을 누르면 노즐이 그쪽을 겨눈다: 고칠 곳 → 병 속(물·공기만) → 펌프 → 쏘기. 한 번에 한 가지만 빛난다.
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent} from 'react';
 import {useGame} from '../state/GameContext';
-import {cannonJobs,jobAims,shotOutcome,type Aim,type CannonJob} from '../domain/model';
+import {cannonJobs,jobAims,shotOutcome,shotSwap,type Aim,type CannonJob} from '../domain/model';
 import {DragBoard} from './DragBoard';
 import {Panel,Choice,useActivityGuide} from '../screens/activity-kit';
 import {useExperimentPlayback} from './ExperimentPlayback';
@@ -161,19 +161,22 @@ export function CannonUse(){
  const {save,dispatch}=useGame(),reduced=save.settings.reducedMotion,jobs=save.checkpoints.cannonJobs;
  const [mode,setMode]=useState<'water'|'air'>('water'),[target,setTarget]=useState<CannonJob|null>(null),[aim,setAim]=useState<Aim>('low'),[air,setAir]=useState(0),[presses,setPresses]=useState(0);
  const [shot,setShot]=useState<{mode:'water'|'air';aim:Aim;pumps:number;job:CannonJob|null;text:string;done:boolean}|null>(null),[drag,setDrag]=useState<number|null>(null);
+ // 못 고친 까닭에 맞춰 다음에 누를 것 하나만 빛난다: 병 속이 안 맞았으면 병 속 바꾸기(swap), 공기가 모자랐으면 펌프를 끝까지.
+ const [miss,setMiss]=useState<{swap:'water'|'air'|null;text:string}|null>(null);
  const later=useLater(reduced),svg=useRef<SVGSVGElement>(null),grab=useRef<{x:number;y:number;moved:boolean}|null>(null),skip=useRef(false);
  const busy=!!shot&&!shot.done,left=cannonJobs.filter(j=>!jobs.includes(j)),choosing=!target&&left.length>0&&!busy;
+ const swap=busy||!target?null:miss?.swap??null,need=miss&&!miss.swap?3:1;
  // 고친 뒤 그림을 미리 불러 둬서, 맞히는 순간 바로 바뀌게 한다.
  useEffect(()=>preload([...cannonJobs.map(j=>JOBS[j].after),'clip-open','splash','puff','sparkle']),[]);
  // 고칠 곳을 누르면 노즐이 그쪽을 겨눈다. 이미 고친 곳은 다시 고르지 않는다.
- function pick(j:CannonJob){if(busy||jobs.includes(j))return;setTarget(j);setAim(jobAims[j]);setAir(0);if(shot?.done)setShot(null);playSound('select');}
+ function pick(j:CannonJob){if(busy||jobs.includes(j))return;if(j!==target)setMiss(null);setTarget(j);setAim(jobAims[j]);setAir(0);if(shot?.done)setShot(null);playSound('select');}
  function pump(){if(busy||!target)return;setAir(n=>Math.min(3,n+1));setPresses(p=>p+1);if(shot?.done)setShot(null);playSound('air');}
  function fire(){
   if(busy||air<1||!target)return;const o=shotOutcome(mode,aim,air);setShot({mode,aim,pumps:air,...o,done:false});playSound(mode==='water'?'pour':'air');
   // 고쳤으면 고칠 곳을 비워서, 남은 곳이 다음 차례로 빛나게 한다. 못 고쳤으면 그곳을 그대로 두고 바꿔서 다시 쏜다.
-  later(1100,()=>{dispatch({type:'cannonShot',mode,aim,pumps:air});setShot(s=>s&&{...s,done:true});setAir(0);if(o.job)setTarget(null);playSound(o.job?'success':'retry');});
+  later(1100,()=>{dispatch({type:'cannonShot',mode,aim,pumps:air});setShot(s=>s&&{...s,done:true});setAir(0);if(o.job)setTarget(null);setMiss(o.job?null:{swap:shotSwap(mode,aim),text:o.text});playSound(o.job?'success':'retry');});
  }
- function chooseMode(m:'water'|'air'){if(busy)return;setMode(m);if(shot?.done)setShot(null);playSound('pour');}
+ function chooseMode(m:'water'|'air'){if(busy)return;setMode(m);setMiss(null);if(shot?.done)setShot(null);playSound('pour');}
  // 노즐을 끌면 가까운 고칠 곳을 겨눈다. 누르면 남은 곳을 차례로 겨눈다.
  const angleAt=(e:PointerEvent)=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.current!.getScreenCTM()!.inverse());return Math.max(-60,Math.min(40,Math.atan2(p.y-PIVOT[1],p.x-PIVOT[0])*180/Math.PI));};
  const nearest=(deg:number)=>AIMS.reduce((a,b)=>Math.abs(AIM_DEG[b]-deg)<Math.abs(AIM_DEG[a]-deg)?b:a);
@@ -182,11 +185,11 @@ export function CannonUse(){
  function up(e:PointerEvent){const g=grab.current;grab.current=null;setDrag(null);if(!g?.moved)return;skip.current=true;window.setTimeout(()=>{skip.current=false;},0);const a=nearest(angleAt(e));pick(cannonJobs.find(j=>jobAims[j]===a)!);}
  const cycle=()=>{if(skip.current){skip.current=false;return;}if(left.length)pick(left[(left.indexOf(target as CannonJob)+1)%left.length]);};
  // 쏜 결과는 아래 안내 한 곳에만 쓴다(패널에 또 쓰지 않는다). 고쳤으면 다음에 누를 곳을 이어서 말한다.
- useActivityGuide(busy?(shot?.mode==='air'?'공기가 어디로 가는지 봐요.':'물이 어디까지 날아가는지 봐요.'):!left.length?'세 곳을 모두 고쳤어요! 제작소가 환해졌어요.':shot?.done?shot.text+(shot.job?' 다음에 고칠 곳을 눌러요.':''):!target?'먼저 고칠 곳을 눌러요.':air<1?'병 속을 정하고 펌프를 눌러요.':'공기를 더 넣거나, 집게를 풀어 쏴요.',busy||!left.length?undefined:!target?'고칠 곳':air<1?'펌프':'쏘기');
+ useActivityGuide(busy?(shot?.mode==='air'?'공기가 어디로 가는지 봐요.':'물이 어디까지 날아가는지 봐요.'):!left.length?'세 곳을 모두 고쳤어요! 제작소가 환해졌어요.':shot?.done?shot.text+(shot.job?' 다음에 고칠 곳을 눌러요.':''):!target?'먼저 고칠 곳을 눌러요.':miss?miss.text:air<1?'병 속을 정하고 펌프를 눌러요.':'공기를 더 넣거나, 집게를 풀어 쏴요.',busy||!left.length?undefined:!target?'고칠 곳':swap?'병 속':air<need?'펌프':'쏘기');
  useExperimentPlayback({label:'물대포로 세 곳 고치기 재생',enabled:left.length>0&&!busy,run:async flow=>{
   const wait=(ms:number)=>flow.wait(reduced?250:ms);
   for(const [job,m,n] of [['plant','water',1],['lens','air',1],['window','water',3]] as const){
-   if(jobs.includes(job))continue;const a=jobAims[job];setMode(m);setTarget(job);setAim(a);setShot(null);await wait(400);if(flow.isStopped())return;
+   if(jobs.includes(job))continue;const a=jobAims[job];setMiss(null);setMode(m);setTarget(job);setAim(a);setShot(null);await wait(400);if(flow.isStopped())return;
    for(let i=1;i<=n;i++){setAir(i);setPresses(p=>p+1);playSound('air');await wait(380);if(flow.isStopped())return;}
    const o=shotOutcome(m,a,n);setShot({mode:m,aim:a,pumps:n,...o,done:false});await wait(1100);if(flow.isStopped())return;
    dispatch({type:'cannonShot',mode:m,aim:a,pumps:n});setShot(s=>s&&{...s,done:true});setAir(0);setTarget(null);await wait(600);if(flow.isStopped())return;
@@ -209,7 +212,7 @@ export function CannonUse(){
    </g>;})}
    <image href={`${ART}stand.webp`} x="50" y="285" width="112" height="38" preserveAspectRatio="none"/>
    <Hose d="M51 268 C64 272 70 262 70 236 C70 190 66 132 84 124 C96 120 100 136 101 152"/>
-   <g className={`wc-grab wc-pump ${!!target&&air<1&&!busy?'is-hint':''}`} {...press(pump,busy||air>=3||!target)} aria-label={`펌프 누르기 · 공기 ${air}/3`}>
+   <g className={`wc-grab wc-pump ${!!target&&air<need&&!busy&&!swap?'is-hint':''}`} {...press(pump,busy||air>=3||!target)} aria-label={`펌프 누르기 · 공기 ${air}/3`}>
     <rect className="wc-hit" x="2" y="140" width="62" height="156"/>
     <g key={presses} className={presses?'wc-pumped':''}><image href="/assets/generated/air-pump.webp" x="8" y="146" width="52" height="146"/></g>
    </g>
@@ -232,11 +235,11 @@ export function CannonUse(){
   <div className="wc-jobs" role="group" aria-label="고칠 곳" data-next-action={choosing||undefined}>{cannonJobs.map(j=>{const fixed=jobs.includes(j);return <button key={j} type="button" className={`wc-job ${fixed?'done':''} ${choosing&&!fixed?'is-hint':''}`} aria-pressed={target===j} disabled={fixed||busy} onClick={()=>pick(j)}><img src={`${ART}${fixed?JOBS[j].after:JOBS[j].before}.webp`} alt=""/><span>{JOBS[j].name}</span><b aria-hidden="true">{fixed?'✓':target===j?'◎':''}</b></button>;})}</div>
   {!left.length?<div className="evidence-card"><small>관찰 기록 ✓</small><p>{USE_RECORD}</p></div>
    :target&&<>
-    <div className="wc-controls" role="group" aria-label="병 속">
+    <div className="wc-controls" role="group" aria-label="병 속" data-swap={swap??undefined}>
      <Choice selected={mode==='water'} disabled={busy} onClick={()=>chooseMode('water')}>💧 물 채우기</Choice><Choice selected={mode==='air'} disabled={busy} onClick={()=>chooseMode('air')}>💨 물 빼기</Choice>
     </div>
     <div className="pump-meter"><span style={{width:`${air/3*100}%`}}/></div>
-    <div className="stage-action-pair"><button className="secondary full" disabled={busy||air>=3} data-next-action={air<1&&!busy||undefined} onClick={pump}>펌프 누르기 {air}/3</button><button className="primary full" data-next-action={air>0&&!busy||undefined} disabled={busy||air<1} onClick={fire}>집게 풀어 쏘기</button></div>
+    <div className="stage-action-pair"><button className="secondary full" disabled={busy||air>=3} data-next-action={air<need&&!busy&&!swap||undefined} onClick={pump}>펌프 누르기 {air}/3</button><button className="primary full" data-next-action={air>=need&&!busy&&!swap||undefined} disabled={busy||air<1} onClick={fire}>집게 풀어 쏘기</button></div>
    </>}
  </Panel></div></div>;
 }

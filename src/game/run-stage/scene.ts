@@ -11,6 +11,12 @@ export const LANE={back:-.05,front:2.3,z:1.05,counterTop:.9,counterBack:-2.6,cou
 export const PAD={width:1.4,height:.4,depth:1.5,squash:.45} as const;
 export const PULL={length:.9,stretch:.55,z:-.5} as const;
 const ART='/assets/run-stage/';
+// buildScene이 이 순서대로 읽는다. 없어도 되는 그림이라 실패하면 색면으로 대신한다.
+const SCENE_ART=['floor-tile.webp','backdrop-wall.webp','cabinet-front.webp','prop-torch.webp','prop-pipette.webp','prop-post.webp','decor-plant.webp','decor-jars.webp','decor-crate.webp','dandani-cheer.webp'];
+const VILLAIN_ART=['/assets/map-encounter/map-villain-right.webp','/assets/map-encounter/map-villain-left.webp'];
+const sampleIds=()=>[...new Set(runStations.map(s=>s.sampleId))];
+/** 시험 길 배경·소품 그림 주소 전부(미리 받기용). */
+export const sceneArt=()=>[...SCENE_ART.map(file=>ART+file),...VILLAIN_ART,...sampleIds().map(id=>`${ART}material-${id}.webp`)];
 
 export interface StationView {
  station:RunStation;
@@ -62,14 +68,12 @@ export async function buildScene(maxAnisotropy:number):Promise<RunScene> {
  const sun=new THREE.DirectionalLight(0xffffff,1.1);sun.position.set(-3,8,6);scene.add(sun);
  const keep=<T extends {dispose():void}>(item:T)=>{disposables.push(item);return item;};
  const optional=(file:string)=>loadTexture(ART+file).then(keep,()=>null);
- const sampleIds=[...new Set(runStations.map(s=>s.sampleId))];
+ const ids=sampleIds();
  const [floorArt,wallArt,cabinetArt,torchArt,pipetteArt,postArt,plantArt,jarsArt,crateArt,guideArt,patrolRight,patrolLeft,...sampleArt]=await Promise.all([
-  optional('floor-tile.webp'),optional('backdrop-wall.webp'),optional('cabinet-front.webp'),optional('prop-torch.webp'),optional('prop-pipette.webp'),optional('prop-post.webp'),
-  optional('decor-plant.webp'),optional('decor-jars.webp'),optional('decor-crate.webp'),optional('dandani-cheer.webp'),
-  loadTexture('/assets/map-encounter/map-villain-right.webp').then(keep,()=>null),loadTexture('/assets/map-encounter/map-villain-left.webp').then(keep,()=>null),
-  ...sampleIds.map(id=>optional(`material-${id}.webp`)),
+  ...SCENE_ART.map(optional),...VILLAIN_ART.map(url=>loadTexture(url).then(keep,()=>null)),
+  ...ids.map(id=>optional(`material-${id}.webp`)),
  ]);
- const surfaces=new Map(sampleIds.map((id,i)=>[id,sampleArt[i]]));
+ const surfaces=new Map(ids.map((id,i)=>[id,sampleArt[i]]));
  const sampleMaterial=(id:string)=>{
   const clear=id==='glass_clear'||id==='plastic_clear',map=surfaces.get(id)??null;
   // Clear samples really are see-through; that is their look, not a hint drawn on top.

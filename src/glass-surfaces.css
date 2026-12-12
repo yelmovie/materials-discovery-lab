@@ -98,12 +98,12 @@ button[aria-pressed=true],.choice.selected{background:#e2edcf;border-color:#5579
   filter: none;
   outline: none;
 }
-#root .route-world .map-frame .map-direction-pad button:focus-visible, #root .route-world .map-frame .map-next-action:focus-visible {
+#root .route-world .map-frame .map-direction-pad button:focus-visible, #root .route-world .map-frame :is(.map-next-action,.map-foe-action):focus-visible {
   outline: 3px solid #175b4b;
   outline-offset: 3px;
   box-shadow: 0 0 0 3px #fff6dc;
 }
-#root .route-world .map-frame .map-next-action {
+#root .route-world .map-frame :is(.map-next-action,.map-foe-action) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -123,15 +123,15 @@ button[aria-pressed=true],.choice.selected{background:#e2edcf;border-color:#5579
   white-space: normal;
   overflow-wrap: anywhere;
 }
-#root .route-world .map-frame .map-next-action > svg { flex: none; width: 22px; height: 22px; margin: 0; }
+#root .route-world .map-frame :is(.map-next-action,.map-foe-action) > svg { flex: none; width: 22px; height: 22px; margin: 0; }
 @media (hover: hover) and (pointer: fine) {
-  #root .route-world .map-frame .map-next-action:hover:not(:disabled) { background: linear-gradient(#ffeba9,#f9d473); }
+  #root .route-world .map-frame :is(.map-next-action,.map-foe-action):hover:not(:disabled) { background: linear-gradient(#ffeba9,#f9d473); }
 }
-#root .route-world .map-frame .map-next-action:active:not(:disabled) { box-shadow: 0 1px 0 #8c6a24; }
-#root .route-world .map-frame .map-next-action:disabled { opacity: .85; background: linear-gradient(#ffe391,#f4c95f); color: #463813; cursor: wait; }
+#root .route-world .map-frame :is(.map-next-action,.map-foe-action):active:not(:disabled) { box-shadow: 0 1px 0 #8c6a24; }
+#root .route-world .map-frame :is(.map-next-action,.map-foe-action):disabled { opacity: .85; background: linear-gradient(#ffe391,#f4c95f); color: #463813; cursor: wait; }
 @media (max-width: 480px) {
-  #root .route-world .map-frame .map-next-action { gap: 4px; padding-inline: 8px; font-size: 15px; }
-  #root .route-world .map-frame .map-next-action > svg { width: 18px; height: 18px; }
+  #root .route-world .map-frame :is(.map-next-action,.map-foe-action) { gap: 4px; padding-inline: 8px; font-size: 15px; }
+  #root .route-world .map-frame :is(.map-next-action,.map-foe-action) > svg { width: 18px; height: 18px; }
 }
 
 #root .route-world .map-frame .map-direction-pad { left: var(--map-left); bottom: var(--map-bottom); }
@@ -146,8 +146,13 @@ button[aria-pressed=true],.choice.selected{background:#e2edcf;border-color:#5579
 #root .route-world .map-frame .map-tools button {
   width: var(--map-key); min-width: var(--map-key); min-height: var(--map-key); padding: 0;
 }
-#root .route-world .map-frame .map-next-action {
+#root .route-world .map-frame :is(.map-next-action,.map-foe-action) {
   position: relative; inset: auto; max-width: 100%; pointer-events: auto;
+}
+/* 악당이 남아 있는 동안에는 「악당 물리치기」가 큰 단추이고, 다음 공방 단추는 작게 물러난다. */
+#root .route-world .map-frame .map-next-action.is-quiet {
+  min-height: 44px; padding: 6px 14px; background: #fff6dc; box-shadow: 0 2px 0 #8c6a24;
+  font-size: calc(var(--map-action-type) - 3px);
 }
 #root .route-world .map-frame .map-guide {
   right: auto; bottom: auto; transform: translate(-50%,-100%);

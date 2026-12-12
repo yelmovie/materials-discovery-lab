@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {freshSave,demoSave,reduceSave,canAccess,canComplete,canFinalize,cannonDone,cannonJobs,shotOutcome,resultFor,transfer,airTrial,comparableAir,type Save} from '../src/domain/model';
+import {freshSave,demoSave,reduceSave,canAccess,canComplete,canFinalize,cannonDone,cannonJobs,shotOutcome,shotSwap,jobAims,resultFor,transfer,airTrial,comparableAir,type Save} from '../src/domain/model';
 import {clearSave,decodeSave,loadSave,persist,persistIfUnchanged,RECOVERY_KEY,SAVE_KEY,type StorageLike} from '../src/services/storage';
 import {challenges,challengesFor} from '../src/domain/challenges';
 import {sessionReducer} from '../src/state/GameContext';
@@ -104,6 +104,24 @@ describe('air water cannon',()=>{
   s=reduceSave(s,{type:'cannonShot',mode:'fire' as never,aim:'low',pumps:1});expect(s.checkpoints.cannonJobs).toEqual([]);
   for(const [mode,aim,pumps] of [['water','low',1],['water','low',2],['air','mid',1],['water','high',3]] as const)s=reduceSave(s,{type:'cannonShot',mode,aim,pumps});
   expect([...s.checkpoints.cannonJobs].sort()).toEqual([...cannonJobs].sort());expect(cannonDone(s)).toBe(true);expect(canComplete(s,'S10')).toBe(true);
+ });
+ // 2026-12-12: 폴드에서 세 곳을 다 쏜 것 같은데 넘어가지 않는다는 제보. 순서와 중간 실패가 어떻든 세 곳을 고치면 끝난다.
+ it.each([['plant','lens','window'],['plant','window','lens'],['lens','plant','window'],['lens','window','plant'],['window','plant','lens'],['window','lens','plant']] as const)('finishes S10 in the order %s → %s → %s with misses in between',(...order)=>{
+  let s=unbuilt();s.checkpoints.cannonStep=3;s.lastRoute='S10';s.completedScreens.push('S09');
+  const good={plant:['water',1],lens:['air',1],window:['water',3]} as const;
+  for(const [i,job] of order.entries()){
+   // 그 자리를 먼저 틀리게 쏜다: 렌즈에 물, 화분·창문에 공기, 창문에 모자란 공기.
+   for(const [mode,pumps] of [[job==='lens'?'water':'air',2],['water',job==='window'?2:0]] as const)s=reduceSave(s,{type:'cannonShot',mode,aim:jobAims[job],pumps});
+   expect(s.checkpoints.cannonJobs).toHaveLength(i);expect(canComplete(s,'S10')).toBe(false);
+   s=reduceSave(s,{type:'cannonShot',mode:good[job][0],aim:jobAims[job],pumps:good[job][1]});expect(s.checkpoints.cannonJobs).toContain(job);
+  }
+  expect(cannonDone(s)).toBe(true);expect(canComplete(s,'S10')).toBe(true);
+ });
+ it('tells which bottle filling to switch to after a miss, or none when only the air was short',()=>{
+  expect(shotSwap('water','mid')).toBe('air');expect(shotSwap('air','low')).toBe('water');expect(shotSwap('air','high')).toBe('water');
+  expect(shotSwap('water','high')).toBeNull();expect(shotSwap('water','low')).toBeNull();expect(shotSwap('air','mid')).toBeNull();
+  // 바꾸라고 한 대로 바꿔 다시 쏘면 그 자리가 고쳐진다.
+  for(const aim of ['low','mid','high'] as const)for(const mode of ['water','air'] as const){const to=shotSwap(mode,aim);if(to)expect(shotOutcome(to,aim,3).job).not.toBeNull();}
  });
  it('needs E05 from this run before the report, and keeps one archive when the cannon is used again',()=>{
   let s=ready();s.evidence=s.evidence.filter(e=>e.id!=='E05');expect(canFinalize(s)).toBe(false);

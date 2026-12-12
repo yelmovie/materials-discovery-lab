@@ -70,7 +70,9 @@
 .wc-jobs + .evidence-card, .wc-jobs + .wc-controls { margin-top:2px; }
 .wc-controls { display:flex; gap:6px; margin-bottom:6px; }
 .wc-controls>.choice { flex:1; min-height:44px; justify-content:center; }
-@media (prefers-reduced-motion:reduce) { .wc-rig *, .wc-rig, .wc-job { animation:none!important; transition:none!important; } .wc-jet { stroke-dashoffset:0; } }
+/* 병 속이 안 맞아 못 고쳤을 때: 바꿔야 할 쪽만 고칠 곳 목록과 같은 빛으로 알린다. */
+#root .app .live-activity .wc-controls[data-swap=air]>.choice:last-child, #root .app .live-activity .wc-controls[data-swap=water]>.choice:first-child { border-color:#e0a326; background:#fff3c9; animation:wc-job-hint 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion:reduce) { .wc-rig *, .wc-rig, .wc-job, .wc-controls>.choice { animation:none!important; transition:none!important; } .wc-jet { stroke-dashoffset:0; } }
 /* 폰 가로처럼 낮은 화면: 후보 카드를 그림 오른쪽에 세로로 두어 장치 그림과 함께 보이게 한다. */
 @media (max-height:520px) {
  .cannon-stage .wc-workspace>.drag-board { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:minmax(0,1fr); gap:6px; }

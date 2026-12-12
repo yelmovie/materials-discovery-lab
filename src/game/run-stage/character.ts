@@ -13,6 +13,9 @@ export interface RunCharacter {
 const HEIGHT=1.55,WALK_FPS=8;
 const walkUrl=(facing:Facing,frame:number)=>`/assets/generated/walk/researcher/${facing}-${frame}.webp`;
 export const ACTION_STRIP='/assets/run-stage/researcher-actions.webp';
+const FACINGS:Facing[]=['left','right','up','down'];
+/** 연구원 그림 주소 전부(미리 받기용). createCharacter가 읽는 파일과 같다. */
+export const characterArt=()=>[...FACINGS.flatMap(f=>[1,2,3,4].map(i=>walkUrl(f,i))),ACTION_STRIP];
 // Six equal cells, all facing right: jump up, landing, pull, pull harder, cheer, cheer high.
 const ACTION_FRAMES:Partial<Record<Pose,number[]>>={jump:[0,1],pull:[2,3],cheer:[4,5]};
 
@@ -30,7 +33,7 @@ function shadowTexture(){
 }
 
 export async function createCharacter():Promise<RunCharacter> {
- const facings:Facing[]=['left','right','up','down'];
+ const facings=FACINGS;
  const walk=Object.fromEntries(await Promise.all(facings.map(async f=>[f,await Promise.all([1,2,3,4].map(i=>loadTexture(walkUrl(f,i))))] as const))) as Record<Facing,THREE.Texture[]>;
  // The strip is art only; without it the walk frames stand in for every pose.
  const strip=await loadTexture(ACTION_STRIP).catch(()=>null);

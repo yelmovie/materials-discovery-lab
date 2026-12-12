@@ -15,9 +15,12 @@ g.document={hidden:false,addEventListener(){},removeEventListener(){},getElement
 g.window=globalThis;
 g.Audio=class{src='';volume=1;currentTime=0;paused=true;play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}removeAttribute(){}load(){}};
 g.AudioContext=undefined;
+// 카드의 큰 그림. ready가 false면 아직 받는 중이다.
+const art={ready:true};
+g.Image=class{src='';get complete(){return art.ready;}};
 
 describe('an achievement card waits for the villain\'s parting line',()=>{
- beforeEach(()=>{vi.useFakeTimers();vi.setSystemTime(100000);reveals.length=0;page.map=true;page.dialog=false;});
+ beforeEach(()=>{vi.useFakeTimers();vi.setSystemTime(100000);reveals.length=0;page.map=true;page.dialog=false;art.ready=true;});
  afterEach(()=>{reveals.forEach(r=>r.close());vi.useRealTimers();});
 
 
@@ -26,6 +29,21 @@ describe('an achievement card waits for the villain\'s parting line',()=>{
   earnRewardCard('materials',{materials:hits},false);
   await vi.advanceTimersByTimeAsync(10000);
   expect(reveals).toHaveLength(0);expect(rewardCardDue()).toBe(false);
+ });
+
+ it('a picture that is still loading: the card waits for it, so it never opens empty; at most 8 s',async()=>{
+  const {earnRewardCard,preloadRewardArt,rewardCardDue}=await import('../src/reward-card-set');
+  preloadRewardArt(['invention','core','nobody']);art.ready=false;
+  const t0=Date.now();
+  earnRewardCard('invention',{invention:3},false);
+  vi.advanceTimersByTime(3000);expect(reveals).toHaveLength(0);
+  art.ready=true;vi.advanceTimersByTime(200);
+  expect(reveals).toHaveLength(1);expect(reveals[0].index).toBe(4);reveals[0].close();await vi.advanceTimersByTimeAsync(0);
+  art.ready=false;const t1=Date.now();
+  earnRewardCard('core',{core:3},false);
+  vi.advanceTimersByTime(7900);expect(reveals).toHaveLength(1);
+  vi.advanceTimersByTime(300);expect(reveals,'a picture that never arrives cannot hold the card for ever').toHaveLength(2);expect(reveals[1].at-t1).toBeGreaterThanOrEqual(8000);expect(t1-t0).toBeLessThan(8000);
+  reveals[1].close();await vi.advanceTimersByTimeAsync(0);expect(rewardCardDue()).toBe(false);
  });
 
  it('no voice (sound off): the card follows the exit animation as before',async()=>{

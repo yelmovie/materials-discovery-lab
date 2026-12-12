@@ -28,6 +28,8 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
+/* 화면에 꽉 차게 짠 게임이라 두 손가락 확대가 걸리면 단추와 카드가 화면 밖으로 잘린다(2026-12-12 폴드 제보). 스크롤만 남기고 확대는 막는다. */
+html { touch-action: pan-x pan-y; }
 button, input, select, textarea { font: inherit; }
 button {
   min-width: 48px; min-height: 48px; border: 1px solid #cad7c2;
@@ -409,7 +411,8 @@ html[data-reduced=true] .map-label.current::before { animation: none; }
 .ending-panel .object-area { width: 500px; min-height: 280px; flex: none; }
 .ending-panel .canvas-label, .ending-panel .view-controls, .ending-panel .part-pills { display: none; }
 .ending-panel .object-canvas { height: 280px; }
-.ending-panel .ending-cannon { width: min(360px, 70%); height: auto; max-height: 280px; object-fit: contain; margin: 10px auto; }
+/* flex/min-height: 낮은 화면(폴드 가로)에서는 그림이 줄어들어 아래 「연출 건너뛰기」가 칸 밖으로 밀리지 않는다. */
+.ending-panel .ending-cannon { width: min(360px, 70%); height: auto; max-height: 280px; flex: 0 1 auto; min-height: 0; object-fit: contain; margin: 10px auto; }
 .restored-buildings { display: flex; gap: 15px; margin-top: 10px; }
 .restored-buildings>div { display: flex; flex-direction: column; font-size: 18px; padding: 10px 20px; color: #4d694b; opacity: .4; transition: opacity .5s; }
 .restored-buildings>div.lit { color: #2b653e; opacity: 1; }

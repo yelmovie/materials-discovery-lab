@@ -34,6 +34,12 @@ function rewardCards(){
 }
 
 type Hits=Record<string,number>;
+// 카드의 큰 그림(110~160 KB)은 카드가 뜰 때에야 받기 시작해서, 느린 연결에서는 빈 카드가 먼저 보였다(2026-12-12).
+// 악당이 지도에 나와 있는 동안 미리 받아 두고, 카드는 그림이 준비된 뒤에 뜬다.
+const warmArt=new Map<number,HTMLImageElement>();
+function warm(index:number){let image=warmArt.get(index);if(!image){image=new Image();image.src=cards[index].art;warmArt.set(index,image);}return image;}
+/** Preloads the card art of the villains that are out on the map (ids as in the saved hits). */
+export function preloadRewardArt(ids:readonly string[]){for(const id of ids){const index=cards.findIndex(card=>card.id===id);if(index>=0)warm(index);}}
 let record:Pick<Save,'completedScreens'|'achievement'>|undefined;
 // Cards on their way to a slot stay empty in the header until they land.
 const flying=new Set<number>();
@@ -70,7 +76,7 @@ export function earnRewardCard(id:string,hits:Hits,reduced:boolean){
  if(index<0||hits[id]!==3||flying.has(index))return;
  flying.add(index);
  const earned=Date.now(),ready=earned+(reduced?EXIT_CALM:EXIT);
- let clearSince=0,origin:{x:number;y:number}|undefined;
+ let clearSince=0,origin:{x:number;y:number}|undefined;const art=warm(index);
  held.set(index,earned+BUBBLE);
  const open=()=>{
   // The map was left first: the card simply sits in its slot.
@@ -80,7 +86,8 @@ export function earnRewardCard(id:string,hits:Hits,reduced:boolean){
   if(box)origin={x:box.left,y:box.top-(parseFloat(foe!.style.getPropertyValue('--encounter-size'))||0)/2};
   const now=Date.now();
   clearSince=mediaQuiet()||lineBusy()?0:clearSince||now;
-  if(now<ready||(!clearSince||now-clearSince<CLEAR)&&now-earned<PATIENCE){window.setTimeout(open,POLL);return;}
+  // The art counts like a voice: the card waits for it too, at most PATIENCE (complete is also true for a picture that failed).
+  if(now<ready||(!clearSince||now-clearSince<CLEAR||!art.complete)&&now-earned<PATIENCE){window.setTimeout(open,POLL);return;}
   // It is the card's turn from here, also while it waits for a dialog.
   due.add(index);held.delete(index);
   // A dialog opened in the meantime goes first.

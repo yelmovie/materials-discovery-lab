@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import {Octree} from 'three/addons/math/Octree.js';
 import {Capsule} from 'three/addons/math/Capsule.js';
 import {runCourse,runStations,checkpointFor,type RunStation} from '../../domain/runStage';
-import {buildScene,LANE,PAD,PULL,type StationView} from './scene';
-import {createCharacter,type Facing,type Pose} from './character';
+import {buildScene,sceneArt,LANE,PAD,PULL,type StationView} from './scene';
+import {createCharacter,characterArt,type Facing,type Pose} from './character';
 import {createRunInput} from './input';
 
 /** Walking, jumping and collision follow the three.js `games_fps` example:
@@ -41,6 +41,10 @@ interface Live {view:StationView;station:RunStation;phase:Phase;t:number;k:numbe
 export function webglAvailable(){
  try{const canvas=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(canvas.getContext('webgl2')||canvas.getContext('webgl')));}catch{return false;}
 }
+
+const warmed:HTMLImageElement[]=[];
+/** 미리 생각 단계에서 부른다. 시험 길 그림을 미리 받아 두어, 길이 열릴 때는 다시 내려받지 않는다. */
+export function warmRunStage(){if(warmed.length)return;for(const url of [...characterArt(),...sceneArt()]){const image=new Image();image.crossOrigin='anonymous';image.src=url;warmed.push(image);}}
 
 export async function createRunStage(root:HTMLElement,canvas:HTMLCanvasElement,labels:Map<string,HTMLElement>,callbacks:RunCallbacks):Promise<RunStage> {
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'default'});

@@ -1,7 +1,7 @@
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {WorkshopRestoration} from './components/WorkshopRestoration';
 import {useGame} from './state/GameContext';
-import {screens,stages,evidenceNames,npcNames,missions,restored,recovery,activityToResume,canAccess,canFinalize,canComplete,shortNames,voiceOff,type Route,type Phase,type Screen} from './domain/model';
+import {screens,stages,evidenceNames,npcNames,missions,restored,recovery,activityToResume,canAccess,canFinalize,canComplete,shortNames,voiceOff,mapEncounterIds,type Route,type Phase,type Screen} from './domain/model';
 import {MapEntryBoundary} from './components/MapEntryBoundary';
 import {NpcVoice} from './components/NpcVoice';
 import {NpcDialogue} from './components/NpcDialogue';
@@ -16,7 +16,7 @@ import {worldDestinations,type MapDirection,type MapPoint} from './domain/worldM
 import {startAudio,updateAudio,clickSound,stopAudio,setMusic} from './services/audio';
 import {registerOffline} from './services/offline';
 import {RewardCardSlots,earnRewardCard} from './reward-card-set';
-import {MapPlay,clearMapExtras} from './map-play';
+import {MapPlay,clearMapExtras,walkToFoe} from './map-play';
 let worldModule:Promise<typeof import('./game/WorldCanvas')>|undefined;
 function loadWorld(){
  return worldModule??=import('./game/WorldCanvas').catch(error=>{worldModule=undefined;throw error;});
@@ -202,6 +202,8 @@ export default function App(){
  }
  const storyPage=openingStory[storyStep];
  const mapEncounters=save.origin==='student'?[...save.evidence.map(e=>['materials','properties','states','air','invention'][Number(e.id.slice(1))-1]),...(save.coreComplete?['core']:[])]:[];
+ // 아직 물리치지 않은 악당 가운데 가장 늦게 나타난 것(방금 마친 공방 옆). 있으면 아래 큰 단추와 길 안내가 다음 공방보다 먼저 그리로 이끈다.
+ const foe=mapEncounters.map(id=>mapEncounterIds.indexOf(id as typeof mapEncounterIds[number])).filter(i=>i>=0&&(save.mapHits[mapEncounterIds[i]]??0)<3).pop();
  const modalTitle=modal==='mission'?missions[selectedStage]?.[0]:modal==='reward'?'공방 복구 완료':modal==='reset'?'연구 기록 초기화':modal==='restart'?'새로 시작':modal==='story'?'공방을 깨우는 이야기':'나의 연구 수첩';
  const npcDialoguePilot=modal==='mission'||modal==='reward';
  const activityHeading=screen?<div className="activity-heading"><div><span className="stage-badge">{stage?.name}</span>{demo&&<span className="activity-number">시연</span>}<h1 tabIndex={-1}>{phase==='activity'?screen.title:{report:'연구 보고',core:'코어 재가동',ending:'공방 복구',certificate:'연구원 인증서'}[phase]}</h1></div></div>:null;
@@ -218,11 +220,12 @@ export default function App(){
  {route==='world'&&<div className={`world-page ${overview?'overview':''}`} data-map-ready={mapReady}><div className="map-frame"><WorkshopRestoration/><div className="map-surface"><MapEntryBoundary fallback={mapRecovery(true)}><Suspense fallback={mapRecovery(false)}>{mapFailed?mapRecovery(true):<><WorldCanvas key={save.origin} clearStage={clearCore?'core':reveal!==null?worldDestinations[reveal]?.id:null} encounterIds={mapEncounters} mapHits={save.mapHits} onMapHit={(id,hits)=>{dispatch({type:'mapHit',id,hits});if(hits===3&&save.mapHits[id]===2)earnRewardCard(id,{...save.mapHits,[id]:3},reducedMotion);}} onReady={()=>{setMapReady(true);setMapSlow(false);}} onFailure={()=>{setMapFailed(true);setMapReady(false);}} onCamera={placeLabels} onPan={()=>{cancelMapWalk();setGuide(false);setOverview(false);setHand(true);}} onFollow={()=>{setOverview(false);setHand(false);}} target={target} nextStage={save.coreComplete?6:nextStage} recovered={save.evidence.length} coreComplete={save.coreComplete} reduced={reducedMotion} direction={direction} overview={overview} hand={hand} reveal={reveal} onRevealEnd={()=>setReveal(null)} paused={!!modal} onSelect={pickDestination} onArrive={onArrive} onLeave={()=>setArrived(null)} onMoveStart={cancelMapWalk} walkTo={walkTo} onWalkEnd={id=>{const w=walkThen.current;if(w?.id===id){walkThen.current=null;w.then?.();}}}/>{!mapReady&&mapRecovery(false)}</>}</Suspense></MapEntryBoundary>
  <nav ref={labels} className="map-destination-labels" aria-label="공방 목적지"><MapPlay key={save.origin} demo={demo} recovered={save.evidence.length} nextStage={nextStage} coreComplete={save.coreComplete} reduced={reducedMotion} hits={save.mapHits} encounters={mapEncounters} isOpen={isOpen} onDestination={i=>pickDestination(i,true)} onWalk={walkMap} onRest={()=>setGuide(open=>!open)} onMessage={setToast}/>{worldDestinations.map((d,i)=><button key={d.id} className={`map-label ${!isOpen(i)?'locked':i<save.evidence.length?'restored':i===nextStage?'current':''} ${selectedStage===i&&target!==null?'selected':''}`} style={{'--x':`${d.labelX}px`,'--y':`${d.labelY}px`} as React.CSSProperties} aria-pressed={target===i} aria-label={`${d.name}${!isOpen(i)?' · 앞선 연구 기록 필요':i<save.evidence.length?' · 복구 완료':''}`} onClick={()=>pickDestination(i)}><span className="label-text"><b>{d.name}</b></span></button>)}</nav>
  </div><div className={`map-goal ${reveal!==null?'reveal':''}`} role="status"><b>{reveal!==null?restored[reveal][1]:save.coreComplete?'공방 마을 복구 완료':'공방 탐험 지도'}</b></div>
- <div ref={guideAnchor} className="map-guide"><button aria-label="모루의 길 안내" aria-expanded={guide} aria-controls="map-moru-hint" onClick={()=>{cancelMapWalk();setGuide(!guide);}}><span aria-hidden="true">…</span></button><div id="map-moru-hint" className="map-guide-bubble" role="status" hidden={!guide}>{save.coreComplete?'모든 공방이 깨어났어요! 다른 재료로 다시 발명해 볼까요?':`다음은 ${worldDestinations[nextStage].name}${(worldDestinations[nextStage].name.charCodeAt(worldDestinations[nextStage].name.length-1)-0xac00)%28?'이에요':'예요'}. 오른쪽 아래의 활동 시작 버튼을 누르면 연구원이 걸어가서 실험을 시작해요.`}</div></div>
+ <div ref={guideAnchor} className="map-guide"><button aria-label="모루의 길 안내" aria-expanded={guide} aria-controls="map-moru-hint" onClick={()=>{cancelMapWalk();setGuide(!guide);}}><span aria-hidden="true">…</span></button><div id="map-moru-hint" className="map-guide-bubble" role="status" hidden={!guide}>{foe!==undefined?`${worldDestinations[foe].name} 옆에 재료 바꿔치기 봇이 나타났어요. 아래 단추로 세 번 물리치면 성취 카드를 받아요.`:save.coreComplete?'모든 공방이 깨어났어요! 다른 재료로 다시 발명해 볼까요?':`다음은 ${worldDestinations[nextStage].name}${(worldDestinations[nextStage].name.charCodeAt(worldDestinations[nextStage].name.length-1)-0xac00)%28?'이에요':'예요'}. 오른쪽 아래의 활동 시작 버튼을 누르면 연구원이 걸어가서 실험을 시작해요.`}</div></div>
  <div className="map-next-stack">
  <div className="map-tools"><button data-map-hand="" aria-label={hand&&!overview?'연구원 따라 보기':'손으로 둘러보기'} aria-pressed={hand&&!overview} onClick={()=>{cancelMapWalk();setGuide(false);setOverview(false);setHand(overview||!hand);}}><Icon name='hand'/></button><button aria-label={overview?'이전 지도 보기로 돌아가기':'지도 한눈에 보기'} aria-pressed={overview} onClick={()=>{cancelMapWalk();setGuide(false);setOverview(!overview);}}><Icon name='map'/></button></div>
  {arrived!==null&&arrived<5&&isOpen(arrived)&&<button className="secondary map-briefing-action" onClick={()=>enter(arrived)}>의뢰 이야기 보기</button>}
- <button className={`primary map-next-action ${!save.coreComplete&&reveal===null&&target===null&&arrived===null&&!reducedMotion?'map-next-cue':''}`}
+ {foe!==undefined&&<button className={`primary map-foe-action ${reveal===null&&!reducedMotion?'map-next-cue':''}`} disabled={reveal!==null} onClick={()=>walkToFoe(foe,walkMap)}><span>악당 물리치고 카드 받기 {save.mapHits[mapEncounterIds[foe]]??0}/3</span><Icon name="next"/></button>}
+ <button className={`primary map-next-action ${foe!==undefined?'is-quiet':!save.coreComplete&&reveal===null&&target===null&&arrived===null&&!reducedMotion?'map-next-cue':''}`}
   disabled={reveal!==null||mapWalking} aria-busy={reveal!==null||mapWalking}
   onClick={()=>arrived!==null&&isOpen(arrived)?enterStage(false,arrived):walkThenStart()}>
   {mapWalking?'이동 중…':<><span>{nextPlace} 활동 시작</span><Icon name="next"/></>}

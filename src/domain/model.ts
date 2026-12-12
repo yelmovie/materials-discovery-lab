@@ -98,6 +98,8 @@ export function shotOutcome(mode:'water'|'air',aim:Aim,pumps:number):{job:Cannon
  if(aim==='mid')return {job:null,text:'렌즈가 물에 젖었어! 렌즈 먼지는 물 없이 날려 봐.'};
  return pumps===3?{job:'window',text:'물이 창문까지 날아가 얼룩을 씻었어!'}:{job:null,text:'물이 창문까지 못 갔어. 공기를 더 넣어 봐.'};
 }
+/** 못 고친 한 발 뒤에 병 속을 무엇으로 바꿔야 하는지. 병 속은 맞았는데 공기가 모자랐으면 null. 렌즈(가운데)만 공기, 나머지는 물이다. */
+export const shotSwap=(mode:'water'|'air',aim:Aim):'water'|'air'|null=>(aim==='mid')===(mode==='air')?null:mode==='water'?'air':'water';
 export const cannonDone=(s:Save)=>s.checkpoints.cannonStep===3&&cannonJobs.every(j=>s.checkpoints.cannonJobs.includes(j));
 export function canFinalize(s:Save){return s.evidence.length===5&&cannonDone(s)&&s.evidence.some(e=>e.id==='E05'&&e.attemptId===s.design.attemptId&&e.revision===s.design.revision);}
 export function recovery(s:Save){return s.coreComplete?100:[0,20,40,60,80,95][s.evidence.length];}

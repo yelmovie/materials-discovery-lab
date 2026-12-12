@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import './map-play.css';
 import {roadNodes,worldDestinations,type MapPoint} from './domain/worldMap';
 import {mapEncounterIds} from './domain/model';
-import {ownedRewardCards} from './reward-card-set';
+import {ownedRewardCards,preloadRewardArt} from './reward-card-set';
 import {playSound} from './services/audio';
 import {mapScene,setMapNodes,mapAbilities,readMapExtras,writeMapExtras,clearMapExtras,type MapExtras as Extras,type MapNodeView} from './map-scene';
 export {clearMapExtras};
@@ -10,6 +10,8 @@ export {clearMapExtras};
 const art=(name:string)=>`/assets/map-play/${name}.webp`;
 // Where each map villain waits (map-villain-content approaches), and the plaza rest spot.
 const villainRoads=['north9','ne4','dock2','se4','sw4','south1'];
+/** i번째 공방 옆 악당에게 걸어가서 도착하면 한 번 공격한다(지도 점과 아래 큰 단추가 같이 쓴다). 걷는 동안엔 공격 대상이 비어 있어 다음 프레임을 기다린다. */
+export const walkToFoe=(i:number,walk:(point:MapPoint,then?:()=>void)=>void)=>walk(roadNodes[villainRoads[i]],()=>setTimeout(()=>document.querySelector<HTMLButtonElement>('.map-encounter-attack')?.click(),80));
 const restRoad='ringEast2',trophySpot={x:626,y:640};
 const FX_MS=1900;
 // Effects and their sparkle sit beside the walker, not on top of them.
@@ -48,6 +50,8 @@ export function MapPlay(p:Props){
   p.onWalk(beside(mapAbilities[k].at),()=>{const fresh=readMapExtras(p.demo);if(fresh.found.includes(k))return;update({...fresh,found:[...fresh.found,k]});playSound('open-shine');});
  }
  const foes=p.encounters.filter(id=>(p.hits[id]??0)<3).map(id=>mapEncounterIds.indexOf(id as typeof mapEncounterIds[number])).filter(i=>i>=0);
+ const waiting=p.encounters.filter(id=>(p.hits[id]??0)<3).join();
+ useEffect(()=>{if(waiting)preloadRewardArt(waiting.split(','));},[waiting]);
  const places=worldDestinations.map((d,i)=>{const open=p.isOpen(i),done=i===5?p.coreComplete:i<p.recovered;return {d,i,state:(done?'done':!open?'locked':i===p.nextStage||i===5?'current':'open') as MapNodeView['state']};});
  const gems=used.filter(k=>!found.includes(k));
  const nodes:MapNodeView[]=[
@@ -63,7 +67,7 @@ export function MapPlay(p:Props){
  const ability=fx?mapAbilities[fx.k]:null;
  return <>
   {places.map(({d,i,state})=><button key={d.id} type="button" className="map-node" data-node="place" data-state={state} style={at(d,i===5?84:80)} aria-label={`${d.name}로 가기${state==='done'?' · 복구 완료':state==='locked'?' · 앞선 연구 기록 필요':''}`} onClick={()=>p.onDestination(i)}/>)}
-  {foes.map(i=><button key={`foe-${i}`} type="button" className="map-node" data-node="foe" style={at(roadNodes[villainRoads[i]],60)} aria-label={`${worldDestinations[i].name} 근처의 재료 바꿔치기 봇에게 가기`} onClick={()=>p.onWalk(roadNodes[villainRoads[i]],()=>setTimeout(()=>document.querySelector<HTMLButtonElement>('.map-encounter-attack')?.click(),80)/* 도착하면 한 번 공격. 걷는 동안엔 공격 대상이 비어 있어 다음 프레임을 기다린다 */)}/>)}
+  {foes.map(i=><button key={`foe-${i}`} type="button" className="map-node" data-node="foe" style={at(roadNodes[villainRoads[i]],60)} aria-label={`${worldDestinations[i].name} 근처의 재료 바꿔치기 봇에게 가기`} onClick={()=>walkToFoe(i,p.onWalk)}/>)}
   <button type="button" className="map-node" data-node="rest" style={at(roadNodes[restRoad],68)} aria-label="쉼터에서 모루의 길 안내 듣기" onClick={()=>p.onWalk(roadNodes[restRoad],p.onRest)}/>
   {mapAbilities.map((a,k)=><button key={a.id} type="button" className="map-node" data-node="chest" data-state={!unlocked(k)?'locked':found.includes(k)?'done':'open'} style={at(a.at,70)} aria-label={`능력 자리: ${a.name}${!unlocked(k)?' · 잠김':found.includes(k)?' · 반짝이 찾음':''}`} onClick={()=>useAbility(k)}/>)}
   {gems.map(k=><button key={`gem-${k}`} type="button" className="map-node is-gem" data-node="gem" style={at(beside(mapAbilities[k].at),44)} aria-label="숨은 반짝이 줍기" onClick={()=>collect(k)}/>)}
