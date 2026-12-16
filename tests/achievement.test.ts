@@ -75,10 +75,11 @@ describe('L1 a guess before the lab',()=>{
  it('any listed option is kept under its own key and changes nothing else',()=>{
   let s=freshSave();s.lastRoute='S01';
   for(const [screen,q] of Object.entries(prePredictions)){const before=JSON.stringify({...s,predictions:{}});s=reduceSave(s,{type:'prediction',key:preKey(screen as never),value:q!.options[0][0]});expect(s.predictions[preKey(screen as never)]).toBe(q!.options[0][0]);expect(JSON.stringify({...s,predictions:{}})).toBe(before);}
-  const t=reduceSave(s,{type:'prediction',key:'preS01',value:'nope'});expect(t.predictions.preS01).toBe(s.predictions.preS01);
-  expect(decodeSave(JSON.stringify(s)).predictions.preS01).toBe(s.predictions.preS01);
+  const t=reduceSave(s,{type:'prediction',key:'preS02',value:'nope'});expect(t.predictions.preS02).toBe(s.predictions.preS02);
+  expect(decodeSave(JSON.stringify(s)).predictions.preS02).toBe(s.predictions.preS02);
  });
- it('every stage has a guess before its lab (S05·S06·S07 keep their own)',()=>{
-  const own=['S05','S06','S07'];for(let i=1;i<=10;i++){const id=`S${String(i).padStart(2,'0')}`;expect(own.includes(id)||!!prePredictions[id as never],id).toBe(true);}
+ it('every stage but the first has a guess before its lab (S01 opens straight on the lab; S05·S06·S07 keep their own)',()=>{
+  expect(prePredictions.S01).toBeUndefined();
+  const own=['S01','S05','S06','S07'];for(let i=1;i<=10;i++){const id=`S${String(i).padStart(2,'0')}`;expect(own.includes(id)||!!prePredictions[id as never],id).toBe(true);}
  });
 });
