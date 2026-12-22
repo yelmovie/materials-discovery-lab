@@ -59,6 +59,18 @@ describe('effect lanes, footsteps and voice turns',()=>{
   audio.stopAudio();
  });
 
+ // 2026-12-22 probe: DragBoard asked for the drop after onPlace, so the S02 right/wrong chime was paused 16 ms after play() and never heard.
+ it('a card drop is asked for before its judgment, so the right/wrong chime is the sound left playing',async()=>{
+  const audio=await import('../src/services/audio'),{readFileSync}=await import('node:fs');
+  audio.updateAudio(settings);audio.startAudio();
+  audio.playSound('drop');audio.playSound('retry');
+  expect(sound('drop').paused,'the chime replaces the drop').toBe(true);
+  expect(sound('retry').paused,'and plays on').toBe(false);
+  audio.stopAudio();
+  const board=readFileSync('src/components/DragBoard.tsx','utf8'),place=board.slice(board.indexOf('function place('));
+  expect(place.indexOf("playSound('drop')"),'DragBoard: drop first, then onPlace').toBeLessThan(place.indexOf('onPlace(token,slot)'));
+ });
+
  it('footsteps take two files in turn at a low level, never stop a cue, and follow mute, voices and the map finale',async()=>{
   const audio=await import('../src/services/audio');
   audio.updateAudio(settings);

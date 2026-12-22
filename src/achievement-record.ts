@@ -9,7 +9,8 @@ const esc=(v:string|number)=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'
 type RecordSave=Pick<Save,'completedScreens'|'achievement'>;
 
 export function recordHtml(s:RecordSave){
- const rows=achievementLevels(s).map(r=>`<li class="ar-row is-${r.level}"><img src="${badge[r.level]}" alt="" aria-hidden="true"><span class="ar-goal">${esc(r.kid)}</span><b class="ar-level">${esc(levelText[r.level])}</b><small>공방 활동 ${r.stagesDone}/${r.stages} · ★ 도움 없이 ${r.noHelp}/${r.asks}</small></li>`).join('');
+ const rows=achievementLevels(s).map(r=>`<li class="ar-row is-${r.level}"><img src="${badge[r.level]}" alt="" aria-hidden="true"><span class="ar-goal">${esc(r.kid)}</span><b class="ar-level">${esc(levelText[r.level])}</b><small>활동 ${r.stagesDone}/${r.stages} · ★ 도움 없이 ${r.noHelp}/${r.asks}</small></li>`).join('');
+ // 카드 앨범 안이라 줄마다 「공방」을 붙이지 않는다(2026-12-22, 정리 화면 150자 기준). 교사 인쇄표 열 제목은 「공방 활동」 그대로.
  return `<section class="ar-record" aria-labelledby="ar-title"><div class="ar-head"><h3 id="ar-title">나의 성취 기록</h3><button type="button" class="ar-print" data-album-action="print-record">선생님께 보여 줄 한 장 인쇄</button></div><ul>${rows}</ul></section>`;
 }
 

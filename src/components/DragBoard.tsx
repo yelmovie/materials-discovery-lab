@@ -29,7 +29,8 @@ export function DragBoard({tokens,slots,onPlace,label='카드를 끌거나, 카�
  }
  function mark(zone:HTMLElement|null){if(target.current===zone)return;target.current?.classList.remove('drop-target');zone?.classList.add('drop-target');target.current=zone;}
  function endDrag(){gesture.current=null;setGhost(null);mark(null);delete document.documentElement.dataset.dragging;}
- function place(token:string,slot:string){if(slots.find(s=>s.id===slot)?.disabled)return;onPlace(token,slot);setMessage(`${tokens.find(t=>t.id===token)?.label} → ${slots.find(s=>s.id===slot)?.label}`);setPicked(null);playSound('drop');}
+ // The drop sounds before onPlace: only one UI sound plays at a time, so a right/wrong chime that onPlace asks for must come last or the drop cuts it off unheard.
+ function place(token:string,slot:string){if(slots.find(s=>s.id===slot)?.disabled)return;playSound('drop');onPlace(token,slot);setMessage(`${tokens.find(t=>t.id===token)?.label} → ${slots.find(s=>s.id===slot)?.label}`);setPicked(null);}
  // 카드 줄의 카드와 칸 안에 놓인 카드가 같은 끌기 동작을 쓴다.
  const grab=(id:string)=>({
   onPointerDown:(e:PointerEvent<HTMLElement>)=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);gesture.current={id,x:e.clientX,y:e.clientY,moved:false,touch:e.pointerType!=='mouse'};suppressClick.current=false;},

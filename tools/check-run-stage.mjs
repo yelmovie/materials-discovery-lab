@@ -173,7 +173,7 @@ async function playCourse(context,label,mode){
  await page.locator('.assignment-stage').getByRole('button',{name:new RegExp(model.shortNames.glass_clear)}).first().click();
  await page.locator('.assignment-stage').getByRole('button',{name:new RegExp(model.partNames.window)}).first().click();
  const evidence=await page.locator('.assignment-stage .evidence-card:not(.missing) p').first().textContent({timeout:5000});
- check(evidence===model.resultFor('light_transmission','glass_clear'),`S04 did not show the course record (${evidence})`);
+ check(model.resultFor('light_transmission','glass_clear').endsWith(evidence.split(': ').pop().trim()),`S04 did not show the course record (${evidence})`); // S04 기록 카드는 「재료 이름: 기록 문장」으로 보여 준다(55b05f0)
  await page.screenshot({path:join(OUT,`${label}-s04-evidence.png`)});
  run.s04Evidence=evidence;
  report.runs.push(run);
