@@ -112,7 +112,8 @@ try{
  }
  const ctx=await browser.newContext({viewport:{width:1024,height:768},serviceWorkers:'block'}),s=fixture(true);s.completedScreens.push('S06');s.checkpoints.liquidStep=3;s.checkpoints.sand=true;delete s.checkpoints.sandStep;s.predictions.S06='same';s.predictions.liquidConclusion='same';s.predictions.sandConclusion='solid';
  await ctx.addInitScript(({KEY,s})=>localStorage.setItem(KEY,JSON.stringify(s)),{KEY,s});const p=await ctx.newPage();active=p;await p.goto(BASE+'/#S06');await p.locator('.sand-simulation').waitFor();check((await p.locator('.sand-transfer-progress').innerText()).includes('이전에'),'legacy pouring history invented');
- await p.getByText('다시 보기',{exact:true}).click();await button(p,'모래 다시 붓기').click();check((await saved(p)).checkpoints.sandStep===0,'legacy cannot try new pouring');report.legacy='old completion preserved without invented pouring steps; explicit new experiment starts at zero';await ctx.close();
+ // 2026-12-22 끝낸 활동의 다시 붓기는 연습 사본에서만 한다: 화면은 처음부터 다시 붓고, 저장된 기록은 그대로다.
+ await p.getByText('다시 보기',{exact:true}).click();await button(p,'모래 다시 붓기').click();await p.locator('[data-sand-moving="true"]').waitFor();const kept=await saved(p);check(kept.checkpoints.sand&&kept.predictions.sandConclusion==='solid'&&kept.completedScreens.includes('S06'),'redo in a finished activity changed the saved record');report.legacy='old completion preserved without invented pouring steps; a redo pours from zero on screen and leaves the saved record alone';await ctx.close();
  report.status='passed';
 }catch(e){report.status='failed';report.errors.push(e.stack);if(active)await active.screenshot({path:OUT+'/failure.png'}).catch(()=>{});}
 finally{writeFileSync(OUT+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));await browser.close();}

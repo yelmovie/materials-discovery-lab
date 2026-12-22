@@ -17,4 +17,8 @@ export function GuideText({text,focus}:ActivityCue){
  if(start<0||!focus)return text;
  return <>{text.slice(0,start)}<strong className="guide-focus">{focus}</strong>{text.slice(start+focus.length)}</>;
 }
+/** 물체(만든 것)와 물질(만든 재료)을 나란히 적는 이름표(2026-12-22, 4과05-01). 아직 정하지 않은 재료는 ?로 둔다. */
+export function ObjectMatter({object,materials}:{object:string;materials:(string|undefined)[]}){
+ return <dl className="object-matter"><div><dt>물체<span>(만든 것)</span></dt><dd>{object}</dd></div><div><dt>물질<span>(만든 재료)</span></dt><dd>{materials.map(m=>m??'?').join(' · ')}</dd></div></dl>;
+}
 export function MaterialThumb({id}:{id:string}){return <img className="material-thumb" src={`/assets/generated/materials/${id}.webp`} alt="" aria-hidden="true" draggable={false} onError={e=>{e.currentTarget.style.display='none';}}/>;}

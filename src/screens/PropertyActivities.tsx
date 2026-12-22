@@ -8,7 +8,7 @@ import {Modal} from '../components/Modal';
 import {useExperimentPlayback} from '../components/ExperimentPlayback';
 import {playSound} from '../services/audio';
 import ObjectViewport from '../game/ObjectViewport';
-import {Panel,Choice,useActivityGuide,MaterialThumb,ExperimentCanvas} from './activity-kit';
+import {Panel,Choice,useActivityGuide,MaterialThumb,ObjectMatter,ExperimentCanvas} from './activity-kit';
 export const sampleGestures:Record<Experiment,{gesture:Gesture;icon:string;label:string;hint:string}>={
  elastic_return:{gesture:'swipe',icon:'↔',label:'양쪽으로 당기기',hint:'손잡이를 오른쪽 끝까지 밀어 당겨요'},
  light_transmission:{gesture:'tap',icon:'🔦',label:'손전등 켜기',hint:'눌러서 빛을 비춰요'},
@@ -53,6 +53,9 @@ export function Assignments({onMessage}:{onMessage:(s:string)=>void}){
  const first:Target=done.includes('window')&&!done.includes('bumper')?'bumper':'window';
  const [part,setPart]=useState<Target>(first),[sample,setSample]=useState(initial[first]??''),[property,setProperty]=useState(''),[placed,setPlaced]=useState<Record<string,string>>(initial),[feedback,setFeedback]=useState(''),[retryMaterial,setRetryMaterial]=useState(false);
  const evidence=save.observations.find(o=>o.sampleId===sample&&o.experiment===(part==='window'?'light_transmission':'compression_recovery'));
+ // 2026-12-22 같은 조건으로 시험한 다른 재료의 기록을 나란히 보여 준다(결과가 다른 재료를 먼저 고른다).
+ const said=(result:string)=>result.replace(/^이 재료 /,'');// 재료 이름을 앞에 적으므로 기록 문장의 「이 재료」는 뺀다
+ const compared=evidence&&(save.observations.find(o=>o.experiment===evidence.experiment&&o.sampleId!==sample&&o.result!==evidence.result)??save.observations.find(o=>o.experiment===evidence.experiment&&o.sampleId!==sample));
  const finished=done.length===2;
  useActivityGuide(finished?'창과 보호대 재료를 모두 정했어요!':!sample||retryMaterial?'재료를 고르고 그림에 붙여요.':!evidence?'기록이 있는 다른 재료로 바꿔 붙여요.':'관찰 기록을 보고 골라요.',!sample||retryMaterial?'재료':!evidence?'다른 재료':'관찰 기록');
  function choosePart(next:Target){setPart(next);setSample(placed[next]??'');setProperty('');setFeedback('');setRetryMaterial(false);}
@@ -82,8 +85,8 @@ export function Assignments({onMessage}:{onMessage:(s:string)=>void}){
  <DragBoard variant="cards" label="재료를 고른 뒤 그림의 관찰창이나 모서리 보호대에 붙여요." tokens={materials.map(m=>({id:m.id,label:shortNames[m.id],color:sampleColors[m.id],image:'/assets/generated/materials/'+m.id+'.webp'}))} slots={targets.map(t=>({...t,disabled:t.done}))} onPlace={place} renderTargets={({picked,place:attach})=><>
   <div className="assignment-visual"><div className="assignment-model"><ObjectViewport kind="box" design={previewDesign} selected={part} reduced={save.settings.reducedMotion} next={needCard&&picked?part:undefined} placement={{targets,picked:picked?shortNames[picked]:null}} onSelect={p=>{if(p!=='window'&&p!=='bumper')return;if(picked)attach(p);else choosePart(p);}}/></div></div>
  </>}/></div><div className="tools">{sample&&<Panel title={done.includes(part)?partNames[part]+' 결정 완료':partNames[part]+'에 필요한 성질은?'}>
- <div className="selected-material"><MaterialThumb id={sample}/><b>{shortNames[sample]}</b></div>
- {evidence?<div className="evidence-card"><small>내 관찰 기록</small><p>{evidence.result}</p></div>:<p className="evidence-card missing">이 재료는 {part==='window'?'빛 비추기':'누르고 놓기'} 기록이 없어요.</p>}
+ <ObjectMatter object={partNames[part]} materials={[shortNames[sample]]}/>
+ {evidence?<div className="evidence-card"><small>같은 조건 · {part==='window'?'빛 비추기':'누르고 놓기'} 기록</small><p><b>{shortNames[sample]}:</b> {said(evidence.result)}</p>{compared&&<p><b>{shortNames[compared.sampleId]}:</b> {said(compared.result)}</p>}</div>:<p className="evidence-card missing">이 재료는 {part==='window'?'빛 비추기':'누르고 놓기'} 기록이 없어요.</p>}
  {evidence&&!done.includes(part)&&<div className="property-choices" role="group" aria-label="필요한 성질" data-next-action={!retryMaterial||undefined}>{props.map(([value,label])=><Choice key={value} selected={property===value} wrong={!!feedback&&!retryMaterial} onClick={()=>decide(value)}>{label}</Choice>)}</div>}
  {feedback&&<p className="assignment-feedback" role="alert">{feedback}</p>}
  <div className="mini-progress" aria-label="재료 결정 현황">{(['window','bumper'] as const).map(p=><span key={p} className={done.includes(p)?'done':''}>{partNames[p]} {done.includes(p)?'✓':'○'}</span>)}</div>

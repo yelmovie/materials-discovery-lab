@@ -251,3 +251,15 @@ html[data-reduced=true] .design-model.is-pressing .bumper-press-tool.can-compres
 @keyframes marker-call { 25% { opacity:1; } 75%,100% { opacity:0; } }
 html[data-reduced=true] .object-marker::after { animation:none; }
 @media (prefers-reduced-motion:reduce) { .object-marker::after { animation:none; } }
+/* 2026-12-22 물체(만든 것)·물질(만든 재료) 이름표: 의뢰 물건과 그 재료를 나란히 적는다(우산, 보관함 창, 작은 지붕). */
+.object-matter { display:flex; flex-wrap:wrap; gap:4px 6px; margin:0 0 6px; font-size:16px; line-height:1.25; }
+@media (min-width:1000px) and (min-height:700px) { .app .object-matter { font-size:var(--fs-caption,18px); } }
+.object-matter>div { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; min-width:0; padding:3px 10px; border-radius:12px; background:#edf2da; color:#2e4a35; }
+.object-matter>div+div { background:#e1eff1; }
+.object-matter dt { font-weight:800; white-space:nowrap; }
+.object-matter dt span { font-weight:600; color:#4f6b58; }
+.object-matter dd { margin:0; font-weight:700; color:#245c47; overflow-wrap:anywhere; }
+/* 다시 실험 중에는 활동 제목 옆에 표시가 남는다(공방 이름표는 활동 화면에서 숨겨져 있다). */
+.practice-mark { color:#96600f; white-space:nowrap; }
+.app .evidence-card p b { color:#245c47; }
+.app .evidence-card p+p { margin-top:3px; padding-top:3px; border-top:1px dashed #c5d7b2; }

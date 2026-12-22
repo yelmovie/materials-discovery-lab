@@ -1,10 +1,11 @@
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {makerOrders,evaluateOrder,type MakerOrder} from '../domain/maker';
+import {makerOrders,evaluateOrder,untested,type MakerOrder} from '../domain/maker';
 import {canCompleteInvestigation,type Screen} from '../domain/model';
 import {useGame} from '../state/GameContext';
 import {playSound} from '../services/audio';
 import {Modal} from './Modal';
+import {Choice,ObjectMatter} from '../screens/activity-kit';
 import './maker-mission.css';
 const Pinwheel3D=lazy(()=>import('../game/Pinwheel3D'));
 
@@ -23,6 +24,11 @@ function Bench({order,onGuide}:{order:MakerOrder;onGuide?:Guide}){
  const [phase,setPhase]=useState<'build'|'running'|'result'>(old?'result':'build');
  const [attempts,setAttempts]=useState(old?.attempts??0),[delivered,setDelivered]=useState(!!old);
  const [detail,setDetail]=useState<'conditions'|'result'|null>(null);
+ // 2026-12-22 두 재료를 같은 조건으로 시험한 뒤 관찰 근거로 고른다: tested는 시험해 본 `자리:재료`, ran은 시험해 본 조합(다시 끼우면 그 결과를 바로 보여 준다).
+ const reasonSlot=order.slots.find(s=>s.why),key=(p:Record<string,string>)=>order.slots.map(s=>p[s.id]??'').join('|');
+ const [tested,setTested]=useState<string[]>(()=>old?order.slots.flatMap(s=>s.choices.map(c=>`${s.id}:${c.id}`)):[]),ran=useRef<string[]>([]);
+ const [asking,setAsking]=useState(false),[wrongReason,setWrongReason]=useState(''),askedAt=useRef(0);
+ const todo=delivered?[]:untested(order,tested),compared=todo.length===0;
  // 재료 카드를 손가락으로 끌어 그림 위 아무 데나 놓으면 그 재료의 자리에 끼워진다(터치·마우스 공통 pointer 끌기).
  const [drag,setDrag]=useState<{slot:string;id:string;x:number;y:number}|null>(null),[pop,setPop]=useState<string|null>(null);
  const grabbed=useRef<{slot:string;id:string;x:number;y:number;moved:boolean}|null>(null),suppressClick=useRef(false),popTimer=useRef(0);
@@ -37,17 +43,17 @@ function Bench({order,onGuide}:{order:MakerOrder;onGuide?:Guide}){
  const missing=order.slots.filter(s=>!parts[s.id]).length,ready=missing===0,running=phase==='running';
  const canDeliver=canCompleteInvestigation(save,order.screen as Screen),pending=useRef(false);
  const chosenSlot=order.slots.find(s=>s.id===selected?.slot)?.label;
- const nextChoice=order.slots.find(s=>s.id===(lookingAt??(phase==='result'&&!pass?failed[0]?.id:undefined)))??order.slots.find(s=>!parts[s.id]);
+ const nextChoice=order.slots.find(s=>s.id===(lookingAt??(phase==='result'?(pass?todo[0]?.slot.id:failed[0]?.id):undefined)))??order.slots.find(s=>!parts[s.id]);
  // 2026-12-09 S08은 목록에서 고르지 않고 그림 속 관·바람 나오는 곳·펌프를 직접 만진다(PinwheelRig). 지금 만질 것 하나만 알려 준다.
  const direct=order.screen==='S08',[leak,setLeak]=useState(0);
  const touch=!direct||running||phase==='result'&&pass?null:!parts.tube||phase==='result'&&failed[0]?.id==='tube'?'tube':phase==='result'?'aim':'pump';
  const touchGuide={tube:parts.tube?{text:'공기가 관에서 막혔어. 다른 관으로 바꿔 봐.',focus:'다른 관'}:{text:'관을 끌어서 펌프 옆 빈자리에 끼워 봐.',focus:'관'},aim:{text:'바람이 날개를 빗나갔어. 바람 나오는 곳을 돌려 봐.',focus:'바람 나오는 곳'},pump:{text:'펌프 손잡이를 꾹 눌러 봐.',focus:'펌프 손잡이'}};
  // One instruction for the whole bench; it is shown in the activity footer's single guide row.
- const guide:{text:string;focus?:string}=running?{text:order.watch}:touch?touchGuide[touch]:chosenSlot?{text:`그림 속 ${chosenSlot} 자리를 눌러 끼워 봐.`,focus:`${chosenSlot} 자리`}:phase==='result'&&pass&&!lookingAt?(delivered?{text:`${order.name}의 부탁을 해결했어! 이 발견을 새 의뢰에도 써 봐.`,focus:'새 의뢰'}:!canDeliver?{text:`${order.success} 탐구 기록을 먼저 완성해 줘.`}:{text:`${order.success} 「${order.name}에게 전달하기」를 눌러.`,focus:`${order.name}에게 전달하기`}):phase==='result'&&!pass&&!lookingAt&&nextChoice?{text:`결과를 읽고 ${nextChoice.label} 재료를 바꿔 봐.`,focus:nextChoice.label}:nextChoice?{text:`${nextChoice.label}에 쓸 재료를 그림 위로 끌어다 놓아 봐.`,focus:nextChoice.label}:{text:`부품을 다 끼웠어. 「${order.trial}」을 눌러 봐.`,focus:order.trial};
+ const guide:{text:string;focus?:string}=running?{text:order.watch}:touch?touchGuide[touch]:chosenSlot?{text:`그림 속 ${chosenSlot} 자리를 눌러 끼워 봐.`,focus:`${chosenSlot} 자리`}:phase==='result'&&pass&&!lookingAt?(delivered?{text:`${order.name}의 부탁을 해결했어! 이 발견을 새 의뢰에도 써 봐.`,focus:'새 의뢰'}:!compared?{text:`${todo[0].choice.label}도 같은 조건으로 시험해 봐.`,focus:todo[0].choice.label}:!canDeliver?{text:`${order.success} 탐구 기록을 먼저 완성해 줘.`}:{text:`${order.success} 「${order.name}에게 전달하기」를 눌러.`,focus:`${order.name}에게 전달하기`}):phase==='result'&&!pass&&!lookingAt&&nextChoice?{text:`결과를 읽고 ${nextChoice.label} 재료를 바꿔 봐.`,focus:nextChoice.label}:nextChoice?{text:`${nextChoice.label}에 쓸 재료를 그림 위로 끌어다 놓아 봐.`,focus:nextChoice.label}:{text:`부품을 다 끼웠어. 「${order.trial}」을 눌러 봐.`,focus:order.trial};
  useEffect(()=>{onGuide?.(guide.text,guide.focus);},[guide.text,guide.focus,onGuide]);
  useEffect(()=>{
   if(!running)return;
-  const timer=setTimeout(()=>{setPhase('result');pending.current=false;playSound(pass?'success':'retry');},save.settings.reducedMotion?450:order.screen==='S08'?3200:1600);
+  const timer=setTimeout(()=>{setPhase('result');pending.current=false;playSound(pass?'success':'retry');ran.current.push(key(parts));setTested(t=>[...new Set([...t,...order.slots.filter(x=>parts[x.id]).map(x=>`${x.id}:${parts[x.id]}`)])]);},save.settings.reducedMotion?450:order.screen==='S08'?3200:1600);
   return()=>{clearTimeout(timer);pending.current=false;};
  },[running,pass,save.settings.reducedMotion]);
  function place(slot:string,id:string){
@@ -55,7 +61,7 @@ function Bench({order,onGuide}:{order:MakerOrder;onGuide?:Guide}){
   setSelected(null);
   setLookingAt(null);
   if(parts[slot]===id)return;
-  const next={...parts,[slot]:id};setParts(next);setPhase('build');setDelivered(false);playSound('drop');
+  const next={...parts,[slot]:id};setParts(next);setPhase(reasonSlot&&ran.current.includes(key(next))?'result':'build');setDelivered(false);playSound('drop');
   setPop(slot);clearTimeout(popTimer.current);popTimer.current=window.setTimeout(()=>setPop(null),700);
   dispatch({type:'makerDraft',screen:order.screen,parts:next});
  }
@@ -68,9 +74,12 @@ function Bench({order,onGuide}:{order:MakerOrder;onGuide?:Guide}){
   pending.current=true;setAttempts(n=>n+1);setPhase('running');playSound('experiment');
  }
  function deliver(){
-  if(delivered||!canDeliver||selected||phase!=='result'||!pass)return;
+  if(delivered||!canDeliver||selected||phase!=='result'||!pass||!compared)return;
+  if(reasonSlot&&!asking){setWrongReason('');askedAt.current=performance.now();setAsking(true);return;}
   dispatch({type:'deliver',screen:order.screen,parts,attempts});setDelivered(true);playSound('deliver');
  }
+ // 연타: 전달 단추를 두 번 누른 손가락이 막 열린 창의 보기에 닿아도 고른 것으로 치지 않는다.
+ function giveReason(option:string){if(performance.now()-askedAt.current<450)return;if(option===reasonSlot?.why?.answer){setAsking(false);deliver();}else{setWrongReason(option);playSound('retry');}}
  const resultDetails=<div className="maker-result-list">{results.map(r=><p key={r.id} className={r.pass?'pass':'fix'}><b>{order.slots.find(s=>s.id===r.id)!.label}</b><span>{r.feedback}</span></p>)}</div>;
  return <section className="maker-mission" data-screen={order.screen} aria-label="주문 제작 작업대">
   <header className="maker-order">
@@ -92,12 +101,17 @@ function Bench({order,onGuide}:{order:MakerOrder;onGuide?:Guide}){
     })}</svg>}
    </div>
    {(!direct||phase==='result'&&pass)&&<div className="maker-controls">
-    {!direct&&<div className="maker-fields">{order.slots.map(s=><fieldset key={s.id}><legend className="sr-only">{s.label}</legend><div className="maker-choice-row" data-choose={!running&&!selected&&nextChoice?.id===s.id||undefined}><span className="maker-choice-label" aria-hidden="true">{s.label}</span>{s.choices.map(c=><button key={c.id} data-fitted={parts[s.id]===c.id||undefined} disabled={running} aria-pressed={selected?.slot===s.id&&selected.id===c.id} onPointerDown={e=>grabChoice(e,s.id,c.id)} onPointerMove={moveChoice} onPointerUp={dropChoice} onPointerCancel={()=>{grabbed.current=null;setDrag(null);}} onClick={()=>{if(suppressClick.current){suppressClick.current=false;return;}setLookingAt(s.id);setSelected(current=>current?.slot===s.id&&current.id===c.id?null:{slot:s.id,id:c.id});}}>{order.screen==='S02'&&choiceArt[`${s.id}:${c.id}`]?<img className="maker-choice-art" src={choiceArt[`${s.id}:${c.id}`]} alt="" aria-hidden="true" draggable={false}/>:<i style={chipStyle(s.id,c.id,c.color)} aria-hidden="true"/>}<span>{c.label}</span>{parts[s.id]===c.id&&<b className={`maker-fitted-mark${phase==='result'&&!results.find(r=>r.id===s.id)!.pass?' fix':''}`} aria-label="끼움">{phase==='result'?(results.find(r=>r.id===s.id)!.pass?'✓':'↻'):'●'}</b>}</button>)}</div></fieldset>)}{phase==='result'&&!pass&&<div className="maker-fix-list" aria-live="polite">{resultDetails}<div className="maker-failure-compact"><p>고칠 부품 {failed.length}개</p><button onClick={()=>setDetail('result')}>원인 보기</button></div></div>}</div>}
-    <div className="maker-actions">{phase==='result'&&pass?<button className="primary maker-deliver" disabled={delivered||!canDeliver||!!selected} data-next-action={!delivered&&canDeliver&&!selected&&!lookingAt||undefined} onClick={deliver}>{delivered?`${order.name}에게 전달했어 ✓`:!canDeliver?'먼저 탐구 기록을 완성해 줘':`${order.name}에게 전달하기 →`}</button>:<button className="primary" disabled={!ready||running||!!selected} data-next-action={ready&&phase==='build'&&!selected&&!lookingAt||undefined} onClick={run}>{running?'시험 중…':order.trial}</button>}{!direct&&<button className="secondary" disabled={running||(!selected&&missing===order.slots.length)} onClick={()=>{setParts({});setPhase('build');setDelivered(false);setSelected(null);setLookingAt(null);}}>부품 비우기</button>}</div>
+    {!direct&&<div className="maker-fields">{order.object&&<ObjectMatter object={order.object} materials={order.slots.map(s=>s.choices.find(c=>c.id===parts[s.id])?.label)}/>}{order.slots.map(s=><fieldset key={s.id}><legend className="sr-only">{s.label}</legend><div className="maker-choice-row" data-choose={!running&&!selected&&nextChoice?.id===s.id||undefined}><span className="maker-choice-label" aria-hidden="true">{s.label}</span>{s.choices.map(c=><button key={c.id} data-fitted={parts[s.id]===c.id||undefined} disabled={running} aria-pressed={selected?.slot===s.id&&selected.id===c.id} onPointerDown={e=>grabChoice(e,s.id,c.id)} onPointerMove={moveChoice} onPointerUp={dropChoice} onPointerCancel={()=>{grabbed.current=null;setDrag(null);}} onClick={()=>{if(suppressClick.current){suppressClick.current=false;return;}setLookingAt(s.id);setSelected(current=>current?.slot===s.id&&current.id===c.id?null:{slot:s.id,id:c.id});}}>{order.screen==='S02'&&choiceArt[`${s.id}:${c.id}`]?<img className="maker-choice-art" src={choiceArt[`${s.id}:${c.id}`]} alt="" aria-hidden="true" draggable={false}/>:<i style={chipStyle(s.id,c.id,c.color)} aria-hidden="true"/>}<span>{c.label}</span>{parts[s.id]===c.id&&<b className={`maker-fitted-mark${phase==='result'&&!results.find(r=>r.id===s.id)!.pass?' fix':''}`} aria-label="끼움">{phase==='result'?(results.find(r=>r.id===s.id)!.pass?'✓':'↻'):'●'}</b>}</button>)}</div></fieldset>)}{phase==='result'&&!pass&&<div className="maker-fix-list" aria-live="polite">{resultDetails}<div className="maker-failure-compact"><p>고칠 부품 {failed.length}개</p><button onClick={()=>setDetail('result')}>원인 보기</button></div></div>}</div>}
+    <div className="maker-actions">{phase==='result'&&pass?<button className="primary maker-deliver" disabled={delivered||!canDeliver||!!selected||!compared} data-next-action={!delivered&&canDeliver&&!selected&&!lookingAt&&compared||undefined} onClick={deliver}>{delivered?`${order.name}에게 전달했어 ✓`:!canDeliver?'먼저 탐구 기록을 완성해 줘':!compared?'두 재료를 모두 시험해 봐':`${order.name}에게 전달하기 →`}</button>:<button className="primary" disabled={!ready||running||!!selected} data-next-action={ready&&phase==='build'&&!selected&&!lookingAt||undefined} onClick={run}>{running?'시험 중…':order.trial}</button>}{!direct&&<button className="secondary" disabled={running||(!selected&&missing===order.slots.length)} onClick={()=>{setParts({});setPhase('build');setDelivered(false);setSelected(null);setLookingAt(null);}}>부품 비우기</button>}</div>
    </div>}
   </div>
   {drag&&createPortal(<div className="maker-drag-ghost" style={{left:drag.x,top:drag.y}} aria-hidden="true">{(()=>{const c=order.slots.find(x=>x.id===drag.slot)!.choices.find(x=>x.id===drag.id)!;return <><i style={chipStyle(drag.slot,c.id,c.color)}/><span>{c.label}</span></>;})()}</div>,document.body)}
   {detail&&<Modal title={detail==='conditions'?'의뢰와 시험 조건':'시험 결과'} className="maker-detail-dialog" onClose={()=>setDetail(null)}><h2>{detail==='conditions'?'의뢰와 시험 조건':'시험 결과'}</h2>{detail==='conditions'?<><p>{order.request}</p><p>{order.watch}</p><p>{order.note}</p></>:resultDetails}<button className="primary full" onClick={()=>setDetail(null)}>작업대로 돌아가기</button></Modal>}
+  {asking&&reasonSlot?.why&&<Modal title="시험 기록 보고 고르기" className="maker-detail-dialog maker-reason-dialog" onClose={()=>setAsking(false)}><h2>{reasonSlot.why.ask}</h2>
+   <div className="evidence-card">{order.same&&<small>{order.same}</small>}{reasonSlot.choices.map(c=><p key={c.id}><b>{c.label}:</b> {c.seen}</p>)}</div>
+   <div className="stack" role="group" aria-label="고른 까닭" data-next-action="true">{reasonSlot.why.options.map(o=><Choice key={o} selected={wrongReason===o} wrong onClick={()=>giveReason(o)}>{o}</Choice>)}</div>
+   {wrongReason&&<p className="assignment-feedback" role="alert">시험에서 본 것을 골라요.</p>}
+  </Modal>}
  </section>;
 }
 

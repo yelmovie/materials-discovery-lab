@@ -212,6 +212,21 @@ export function reduceSave(original:Save,a:Action,admin=false):Save {
  }
  return s;
 }
+// 다시 실험(2026-12-22): 두 활동을 모두 끝낸 공방(stage 0~4)만 다시 실험할 수 있다.
+export function canPractice(s:Save,stage:number){const ids=screens.filter(x=>x.stage===stage+1);return ids.length===2&&ids.every(x=>s.completedScreens.includes(x.id as Screen));}
+/** 그 공방의 두 활동만 처음 상태로 돌린 연습용 사본. 받은 기록은 바꾸지 않고, 사본은 저장하지 않으므로 연구 기록·인증서는 그대로 남는다. */
+export function practiceSave(s:Save,stage:number):Save {
+ const p=structuredClone(s),ids=screens.filter(x=>x.stage===stage+1).map(x=>x.id as Screen);
+ p.completedScreens=p.completedScreens.filter(id=>!ids.includes(id));
+ // 새 의뢰와 주문 제작도 비워서 처음 할 때와 같은 차례(탐구 → 주문 제작 → 새 의뢰)로 다시 한다.
+ p.challengeResults=p.challengeResults.filter(r=>!ids.some(id=>r.id.startsWith(id+'-')));
+ for(const id of ids){delete p.deliveries[id];delete p.makerDrafts[id];delete p.predictions[id];delete p.predictions[`pre${id}`];}
+ const resets:Partial<Save['checkpoints']>[]=[{inspected:[],matched:[]},{assignments:[],assignmentMaterials:undefined},{solid:[],liquidStep:0,sandStep:0,sand:false},{closed:null,open:null,inflated:false,airCompared:false},{cannonStep:0,cannonJobs:[]}];
+ Object.assign(p.checkpoints,resets[stage]);
+ if(stage===1)p.observations=[];
+ if(stage===2)for(const key of ['solidConclusion','liquidConclusion','sandConclusion'])delete p.predictions[key];
+ return p;
+}
 export function demoSave(settings:Settings):Save {
  const s=freshSave('demo');s.settings=settings;s.lastRoute='world';s.completedScreens=screens.map(x=>x.id as Screen);
  s.observations=experiments.flatMap(e=>materials.map(m=>makeObservation(e,m.id,'demo')));

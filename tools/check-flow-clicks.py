@@ -156,9 +156,25 @@ def maker(page, screen, orders):
             tap(page.locator('.maker-choice-row', has_text=slot['label']).locator('button', has_text=choice['label']))
             tap(page.locator(f'.maker-socket[aria-label^="{slot["label"]} 자리"]'))
         tap(page.get_by_role('button', name=order['trial']))
+        # 2026-12-22 까닭을 묻는 자리(지붕)는 다른 재료도 같은 조건으로 시험해 본 뒤에야 전달할 수 있다.
+        for slot in [s for s in order['slots'] if s.get('why')]:
+            row = page.locator('.maker-choice-row', has_text=slot['label'])
+            socket = page.locator(f'.maker-socket[aria-label^="{slot["label"]} 자리"]')
+            for other in [c for c in slot['choices'] if c['id'] not in slot['accept']]:
+                page.locator('.maker-scene.trial-pass').wait_for(timeout=8000)
+                tap(row.locator('button', has_text=other['label']))
+                tap(socket)
+                tap(page.get_by_role('button', name=order['trial']))
+                page.locator('.maker-scene.trial-fail').wait_for(timeout=8000)
+            tap(row.locator('button', has_text=next(c for c in slot['choices'] if c['id'] in slot['accept'])['label']))
+            tap(socket)
     page.locator('.maker-deliver').wait_for(timeout=6000)
     page.screenshot(path=str(OUT / f'{screen}-maker.png'))
     tap(page.locator('.maker-deliver'), timeout=6000)
+    why = next((s['why'] for s in order['slots'] if s.get('why')), None)
+    if why:  # 시험에서 본 까닭을 골라야 전달된다(창이 열린 직후 0.45초의 누름은 연타로 보고 받지 않는다)
+        page.wait_for_timeout(500)
+        tap(page.locator('.maker-reason-dialog .choice', has_text=why['answer']))
 
 
 PAGE=[None]

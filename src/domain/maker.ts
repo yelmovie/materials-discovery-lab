@@ -1,19 +1,24 @@
-export interface MakerChoice {id:string;label:string;color:string}
-export interface MakerSlot {id:string;label:string;ask?:string;shape?:'same'|'changed';look?:string;choices:MakerChoice[];accept:string[];observed:string;failure:string}
-export interface MakerOrder {screen:string;title:string;npc:string;name:string;request:string;thanks:string;trial:string;watch:string;success:string;note:string;slots:MakerSlot[]}
-const c=(id:string,label:string,color:string):MakerChoice=>({id,label,color});
+// seen: 같은 조건으로 시험했을 때 그 재료에서 본 것(2026-12-22). 시험 기록에 두 재료를 나란히 적는다.
+export interface MakerChoice {id:string;label:string;color:string;seen?:string}
+export interface MakerSlot {id:string;label:string;ask?:string;shape?:'same'|'changed';look?:string;choices:MakerChoice[];accept:string[];observed:string;failure:string;
+ // why: 두 재료를 모두 시험한 뒤, 본 것(관찰 근거)으로 고른 까닭을 묻는다. answer는 options 중 하나.
+ why?:{ask:string;options:string[];answer:string}}
+export interface MakerOrder {screen:string;title:string;npc:string;name:string;request:string;thanks:string;trial:string;watch:string;success:string;note:string;slots:MakerSlot[];
+ // object: 만든 것(물체)의 이름, same: 시험마다 같게 두는 조건. 재료를 고르는 주문에만 있다.
+ object?:string;same?:string}
+const c=(id:string,label:string,color:string,seen?:string):MakerChoice=>({id,label,color,...(seen?{seen}:{})});
 
 export const makerOrders:MakerOrder[]=[
  {
-  screen:'S02',title:'비 오는 날의 작은 지붕',npc:'moru',name:'모루',
+  screen:'S02',title:'비 오는 날의 작은 지붕',npc:'moru',name:'모루',object:'작은 지붕',same:'같은 조건 · 물의 양과 무게',
   request:'빗물이 아래로 새지 않고 지붕이 기울지 않게 만들어 줘.',
   thanks:'고마워! 덕분에 연구 수첩이 비에 젖지 않아.',
   trial:'비와 받침 시험',watch:'지붕 아래와 받침을 봐. 물이 떨어지거나 받침이 휘나요?',
   success:'아래로 물이 새지 않았고, 받침이 지붕을 받쳤어.',
   note:'같은 양의 물과 같은 무게로 시험하는 모형이에요. 실제 지붕은 두께와 연결 방법도 살펴야 해요.',
   slots:[
-   {id:'roof',label:'지붕',choices:[c('cloth','수건 천','#deb6a3'),c('plastic','플라스틱 판','#87cdd7')],accept:['plastic'],observed:'빗물이 지붕 위로 흘렀고 아래로 새지 않았어.',failure:'수건 천에는 물이 스며들어 아래로 떨어졌어. 물이 스며들지 않는 조각을 찾아봐.'},
-   {id:'support',label:'받침',choices:[c('rubber','고무 막대','#f2a294'),c('metal','금속 막대','#a6b6c9')],accept:['metal'],observed:'같은 무게에서도 받침이 거의 휘지 않았어.',failure:'받침이 휘어서 지붕이 기울었어. 다른 막대와 비교해 봐.'}
+   {id:'roof',label:'지붕',choices:[c('cloth','수건 천','#deb6a3','물이 스며들었어요'),c('plastic','플라스틱 판','#87cdd7','물이 스며들지 않았어요')],accept:['plastic'],why:{ask:'지붕 재료를 고른 까닭은?',options:['물이 스며들지 않아서','색이 고와서','만지면 부드러워서'],answer:'물이 스며들지 않아서'},observed:'빗물이 지붕 위로 흘렀고 아래로 새지 않았어.',failure:'수건 천에는 물이 스며들어 아래로 떨어졌어. 물이 스며들지 않는 조각을 찾아봐.'},
+   {id:'support',label:'받침',choices:[c('rubber','고무 막대','#f2a294','휘었어요'),c('metal','금속 막대','#a6b6c9','휘지 않았어요')],accept:['metal'],observed:'같은 무게에서도 받침이 거의 휘지 않았어.',failure:'받침이 휘어서 지붕이 기울었어. 다른 막대와 비교해 봐.'}
   ]
  },
  {
@@ -47,6 +52,8 @@ export const makerOrders:MakerOrder[]=[
 export function evaluateOrder(order:MakerOrder,parts:Record<string,string>){
  return order.slots.map(slot=>{const pass=slot.accept.includes(parts[slot.id]);return {id:slot.id,pass,feedback:pass?slot.observed:slot.failure};});
 }
+/** 까닭을 묻는 자리(why)는 두 재료를 모두 시험해 봐야 전달할 수 있다. tested는 시험한 `자리:재료` 목록이고, 아직 시험하지 않은 재료를 돌려준다. */
+export function untested(order:MakerOrder,tested:string[]){return order.slots.filter(s=>s.why).flatMap(slot=>slot.choices.filter(c=>!tested.includes(`${slot.id}:${c.id}`)).map(choice=>({slot,choice})));}
 export function validDelivery(screen:string,parts:Record<string,string>){const order=makerOrders.find(o=>o.screen===screen);return !!order&&order.slots.every(s=>s.choices.some(c=>c.id===parts[s.id]))&&evaluateOrder(order,parts).every(r=>r.pass);}
 
 /** Parts placed on a bench but not delivered yet (B14). Keeps only known slots and choices of a real order; anything else is dropped. */

@@ -148,6 +148,11 @@ def run_case(page,case):
     assert bench.locator('.maker-fix-list .fix').count()==0
     capture(page,case,'pass')
     bench.get_by_role('button',name='에게 전달하기',exact=False).tap()
+    reason=page.locator('dialog.maker-reason-dialog[open]')  # 2026-12-22 지붕 주문은 시험에서 본 까닭을 골라야 전달된다
+    if reason.count():
+        page.wait_for_timeout(500)
+        capture(page,case,'reason',dialog=True)
+        reason.locator('.choice',has_text='물이 스며들지 않아서').tap()
     assert bench.get_by_role('button',name='에게 전달했어',exact=False).is_disabled()
     capture(page,case,'delivered',keep=True)
     case.update({'failedThenRepaired':True,'delivered':True})

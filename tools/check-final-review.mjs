@@ -69,7 +69,15 @@ async function finish(p,id,dir,run){
    await tap(p.locator('.maker-socket').filter({hasText:slot.label}));
   }
   if(id!=='S06')await tap(id==='S08'?p.locator('.s08-grab[aria-label^="펌프"]'):role(p,order.trial));
+  // 2026-12-22 까닭을 묻는 자리(지붕)는 다른 재료도 같은 조건으로 시험해 본 뒤에야 전달할 수 있고, 시험에서 본 까닭을 골라야 한다.
+  const why=id==='S06'||id==='S08'?null:order.slots.find(s=>s.why);
+  if(why){
+   const row=p.locator('.maker-choice-row').filter({hasText:why.label}),socket=p.locator('.maker-socket').filter({hasText:why.label}),fit=async c=>{await tap(row.getByRole('button',{name:c.label,exact:true}));await tap(socket);};
+   for(const c of why.choices.filter(c=>!why.accept.includes(c.id))){await p.locator('.maker-scene.trial-pass').waitFor({timeout:8000});await fit(c);await tap(role(p,order.trial));await p.locator('.maker-scene.trial-fail').waitFor({timeout:8000});}
+   await fit(why.choices.find(c=>why.accept.includes(c.id)));
+  }
   await tap(p.locator('.maker-deliver'));
+  if(why){await p.waitForTimeout(500);await tap(p.locator('.maker-reason-dialog .choice').filter({hasText:why.why.answer}));}
   await screenshot(p,dir,id+'-maker');
  }
  await waitFooter(p,'새 의뢰');await tap(footer(p));

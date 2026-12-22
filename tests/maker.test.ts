@@ -1,5 +1,5 @@
 import {test,expect} from 'vitest';
-import {makerOrders,evaluateOrder,validDelivery} from '../src/domain/maker';
+import {makerOrders,evaluateOrder,validDelivery,untested} from '../src/domain/maker';
 import {freshSave,reduceSave,demoSave} from '../src/domain/model';
 import {decodeSave} from '../src/services/storage';
 for(const order of makerOrders){
@@ -18,3 +18,11 @@ test('S06 judges solid or liquid from what the move showed',()=>{const o=makerOr
  for(const text of o.slots.flatMap(s=>[s.ask,s.observed,s.failure,s.look]))expect(text).toBeTruthy();});
 // 2026-12-09 S08은 그림 속 물건을 직접 만지게 바뀌었다. 저장에 쓰는 자리·부품 id는 그대로여야 한다.
 test('S08 keeps the saved slot and part ids',()=>{const o=makerOrders.find(o=>o.screen==='S08')!;expect(o.slots.map(s=>[s.id,s.choices.map(c=>c.id),s.accept])).toEqual([['tube',['blocked','open'],['open']],['aim',['away','fan'],['fan']]]);});
+// 2026-12-22 두 재료를 같은 조건으로 시험한 뒤 관찰 근거로 고른다: 지붕(S02)은 두 재료를 모두 시험해야 전달할 수 있다.
+test('the roof order asks for both materials to be tested, then for a reason that was observed',()=>{
+ const roof=makerOrders.find(o=>o.screen==='S02')!,labels=(tested:string[])=>untested(roof,tested).map(x=>x.choice.id);
+ expect(labels([])).toEqual(['cloth','plastic']);expect(labels(['roof:plastic','support:metal'])).toEqual(['cloth']);expect(labels(['roof:plastic','roof:cloth'])).toEqual([]);
+ expect(roof.object).toBeTruthy();expect(roof.same).toContain('같은 조건');
+ for(const order of makerOrders)for(const slot of order.slots.filter(s=>s.why)){expect(slot.why!.options).toContain(slot.why!.answer);for(const choice of slot.choices)expect(choice.seen,choice.id).toBeTruthy();}
+ for(const order of makerOrders.filter(o=>o.screen!=='S02'))expect(untested(order,[])).toEqual([]);
+});

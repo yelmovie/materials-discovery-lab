@@ -177,3 +177,8 @@ html[data-reduced=true] .maker-socket-area { animation:none!important; }
  .maker-mission[data-screen=S08] .maker-scene { grid-column:1/-1; grid-row:1/4; }
  .maker-mission[data-screen=S08] .maker-actions .primary { position:relative; z-index:4; grid-column:2/-1; grid-row:3; align-self:end; justify-self:end; margin:0 6px 6px 0; }
 }
+/* 2026-12-22 지붕 주문: 물체·물질 이름표, 시험 기록(같은 조건의 두 재료)을 보고 까닭을 고르는 창. */
+.maker-fields .object-matter { margin:0; }
+.maker-reason-dialog .evidence-card { margin:0 0 12px; }
+.maker-reason-dialog .evidence-card :is(small,p) { font-size:16px; }
+.maker-reason-dialog .stack { margin-bottom:8px; }
