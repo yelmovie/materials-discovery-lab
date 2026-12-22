@@ -17,7 +17,7 @@ export const makerOrders:MakerOrder[]=[
   success:'아래로 물이 새지 않았고, 받침이 지붕을 받쳤어.',
   note:'같은 양의 물과 같은 무게로 시험하는 모형이에요. 실제 지붕은 두께와 연결 방법도 살펴야 해요.',
   slots:[
-   {id:'roof',label:'지붕',choices:[c('cloth','수건 천','#deb6a3','물이 스며들었어요'),c('plastic','플라스틱 판','#87cdd7','물이 스며들지 않았어요')],accept:['plastic'],why:{ask:'지붕 재료를 고른 까닭은?',options:['물이 스며들지 않아서','색이 고와서','만지면 부드러워서'],answer:'물이 스며들지 않아서'},observed:'빗물이 지붕 위로 흘렀고 아래로 새지 않았어.',failure:'수건 천에는 물이 스며들어 아래로 떨어졌어. 물이 스며들지 않는 조각을 찾아봐.'},
+   {id:'roof',label:'지붕',choices:[c('cloth','수건 천','#deb6a3','물이 스며들었어요'),c('plastic','플라스틱 판','#87cdd7','물이 스며들지 않았어요')],accept:['plastic'],why:{ask:'지붕 재료를 고른 까닭은?',options:['물이 스며들지 않아서','색이 고와서','만지면 부드러워서'],answer:'물이 스며들지 않아서'},observed:'빗물이 지붕 위로 흘렀고 아래로 새지 않았어.',failure:'수건 천에 물이 스며들어 떨어졌어. 다른 조각과 비교해 봐.'},
    {id:'support',label:'받침',choices:[c('rubber','고무 막대','#f2a294','휘었어요'),c('metal','금속 막대','#a6b6c9','휘지 않았어요')],accept:['metal'],observed:'같은 무게에서도 받침이 거의 휘지 않았어.',failure:'받침이 휘어서 지붕이 기울었어. 다른 막대와 비교해 봐.'}
   ]
  },
@@ -54,6 +54,8 @@ export function evaluateOrder(order:MakerOrder,parts:Record<string,string>){
 }
 /** 까닭을 묻는 자리(why)는 두 재료를 모두 시험해 봐야 전달할 수 있다. tested는 시험한 `자리:재료` 목록이고, 아직 시험하지 않은 재료를 돌려준다. */
 export function untested(order:MakerOrder,tested:string[]){return order.slots.filter(s=>s.why).flatMap(slot=>slot.choices.filter(c=>!tested.includes(`${slot.id}:${c.id}`)).map(choice=>({slot,choice})));}
+/** 실패 안내에서 끝의 고칠 방향(「…봐.」)을 떼고 본 것만 남긴다. shortcut: 고칠 방향 문장이 「봐.」로 끝난다는 약속에 기댄다, 달라지면 slot에 칸을 따로 둔다. */
+export const seenOnly=(failure:string)=>failure.replace(/\s+[^.!?]*봐\.$/,'');
 export function validDelivery(screen:string,parts:Record<string,string>){const order=makerOrders.find(o=>o.screen===screen);return !!order&&order.slots.every(s=>s.choices.some(c=>c.id===parts[s.id]))&&evaluateOrder(order,parts).every(r=>r.pass);}
 
 /** Parts placed on a bench but not delivered yet (B14). Keeps only known slots and choices of a real order; anything else is dropped. */

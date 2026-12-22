@@ -15,6 +15,7 @@ function fixture(){
  s.observations=s.observations.map(o=>({...o,origin:'student'}));s.evidence=s.evidence.slice(0,1).map(e=>({...e,origin:'student'}));
  s.completedScreens=['S01','S02','S03'];s.lastRoute='S04';s.lastPhase='activity';s.resumeActivity='S04';
  s.checkpoints.assignments=[];s.design.needs=[];s.testResults=[];s.reportedRevision=null;
+ s.predictions={...s.predictions,preS04:'through'}; // S04는 「내 예상」을 먼저 묻는다: 답해 둔 기록에서 시작해야 보관함이 바로 열린다.
  s.challengeResults=s.completedScreens.flatMap(id=>t.challengesFor(id).map(c=>({id:c.id,answer:[...c.answer]})));
  return s;
 }
@@ -57,7 +58,8 @@ try {
   const from=await token(p,'wood_raw').boundingBox(),to=await target(p,'window').boundingBox();
   await p.mouse.move(from.x+from.width/2,from.y+from.height/2);await p.mouse.down();
   await p.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:10});await p.mouse.up();await p.waitForTimeout(300);
-  check((await p.locator('.selected-material').innerText()).includes(m.shortNames.wood_raw),'drag did not place material on picture');
+  // 55b05f0부터 붙인 재료는 물체·물질 이름표(.object-matter)에 보인다.
+  check((await p.locator('.assignment-stage .object-matter').innerText()).includes(m.shortNames.wood_raw),'drag did not place material on picture');
   run.checks.push('pointer drag attaches directly to picture');
   // Turn the existing model to the front for edge inspection, leaving the same project asset in use.
   const canvas=p.locator('.assignment-model .object-model-3d canvas'),cb=await canvas.boundingBox();
@@ -65,7 +67,7 @@ try {
   await p.mouse.move(cb.x+cb.width*.5+50,cb.y+cb.height*.1,{steps:8});await p.mouse.up();await p.waitForTimeout(250);
   for(const material of m.materials){
    await attach(p,material.id,'window');
-   const selected=await p.locator('.selected-material').innerText();check(selected.includes(m.shortNames[material.id]),'wrong attached material');
+   const selected=await p.locator('.assignment-stage .object-matter').innerText();check(selected.includes(m.shortNames[material.id]),'wrong attached material');
    await p.screenshot({path:dir+'/window-'+material.id+'.png'});
    // Supplementary view of the actual rendered edges, temporarily hiding only the UI target outlines.
    const clear=await p.addStyleTag({content:'.assignment-model .object-hotspots{visibility:hidden!important}'});
@@ -75,8 +77,9 @@ try {
   await attach(p,'wood_raw','window');
   await p.locator('.property-choices .choice').filter({hasText:'빛이 통과한다'}).click();
   check((await saved(p)).checkpoints.assignments.length===0,'opaque wood was accepted as transparent');
-  await p.locator('.assignment-feedback').waitFor();
-  check((await p.locator('.activity-footer .next-step').innerText()).includes('재료를 고르고'),'wrong material did not guide retry');
+  // 2026-12-22: 오답 안내는 아래 띠 한 곳에만 뜬다.
+  await p.waitForFunction(()=>document.querySelector('.activity-footer .next-step')?.textContent.includes('다른 재료'),null,{timeout:5000}).catch(()=>{});
+  check((await p.locator('.activity-footer .next-step').innerText()).includes('다른 재료'),'wrong material did not guide retry');
   await p.screenshot({path:dir+'/02-wrong-material.png'});
   await attach(p,'glass_clear','window');
   await p.locator('.property-choices .choice').filter({hasText:'모양을 단단히 유지한다'}).click();

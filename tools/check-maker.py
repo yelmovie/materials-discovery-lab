@@ -133,7 +133,7 @@ def run_case(page,case):
     select_parts(bench,case['screen'],False)
     trial(page,bench,case,'first')
     assert bench.locator('.maker-scene.trial-fail').count()==1
-    assert bench.locator('.maker-fix-list .fix').count()>0
+    assert bench.locator('.maker-socket.needs-fix').count()>0  # 2026-12-22: 실패 까닭은 아래 안내 한 줄에만 적고, 고칠 자리는 그림에 표시한다
     capture(page,case,'fail',keep=True)
     reasons=bench.get_by_role('button',name='원인 보기',exact=True)
     if reasons.is_visible():
@@ -145,7 +145,7 @@ def run_case(page,case):
     select_parts(bench,case['screen'],True)
     trial(page,bench,case,'repair')
     assert bench.locator('.maker-scene.trial-pass').count()==1
-    assert bench.locator('.maker-fix-list .fix').count()==0
+    assert bench.locator('.maker-socket.needs-fix').count()==0
     capture(page,case,'pass')
     bench.get_by_role('button',name='에게 전달하기',exact=False).tap()
     reason=page.locator('dialog.maker-reason-dialog[open]')  # 2026-12-22 지붕 주문은 시험에서 본 까닭을 골라야 전달된다

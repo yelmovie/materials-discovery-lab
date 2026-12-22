@@ -66,7 +66,8 @@ try{
    const {ctx,p,touch}=await open('S02',s=>{s.predictions.preS02='cloth';});const shot=n=>p.screenshot({path:`${dir}/A-${n}.png`});
    await p.locator('.umbrella-stage .object-matter').waitFor();await settle(p);
    let label=await text(p.locator('.umbrella-stage .object-matter'));
-   check(/물체\s*\(만든 것\)\s*우산/.test(label)&&/물질\s*\(만든 재료\)\s*\? · \? · \?/.test(label),'S02 name tag: '+label);await inView(p,p.locator('.umbrella-stage .object-matter'),'S02 name tag');await shot('1-umbrella');ok('S02 물체·물질 이름표(재료 미정)');
+   check(/물체\s*\(만든 것\)\s*우산/.test(label)&&/물질\s*\(만든 재료\)/.test(label)&&!/천|금속|나무/.test(label),'S02 name tag: '+label);
+   const notebook=p.locator('.umbrella-stage .part-notebook');check((await text(notebook)).split('→ ?').length===4&&await notebook.locator('p').count()===3,'S02 parts list before matching: '+await text(notebook));await inView(p,p.locator('.umbrella-stage .object-matter'),'S02 name tag');await shot('1-umbrella');ok('S02 물체·물질 이름표(재료 미정)');
    const token=name=>p.locator('.umbrella-stage .drag-token').filter({hasText:name});
    for(const slot of ['canopy','frame','handle'])await reachable(p,p.locator(`[data-drop-slot="${slot}"]`),'S02 slot '+slot);for(const name of ['천','금속','나무'])await reachable(p,token(name),'S02 card '+name);
    // 끌기 대신: 카드를 누른 뒤 놓을 곳을 누른다.
@@ -77,17 +78,18 @@ try{
    await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).checkpoints.matched.includes('frame'),KEY,{timeout:5000}).catch(()=>{throw Error('finger drag of the metal card did not place it');});ok('S02 손가락 끌기');
    await token('나무').first().tap();await p.locator('[data-drop-slot="handle"]').first().tap();
    await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).checkpoints.matched.length===3,KEY);
-   label=await text(p.locator('.umbrella-stage .object-matter'));check(label.includes('천 · 금속 · 나무'),'S02 name tag after matching: '+label);
+   label=await text(notebook);check([['덮개','천'],['우산살','금속'],['손잡이','나무']].every(([a,b])=>new RegExp(a+'\\s*→ '+b+' ✓').test(label)),'S02 parts list after matching: '+label);
+   check(await notebook.locator('p').count()<=1,'after all three are joined only the part being looked at keeps its note');
    const next=p.locator('.activity-footer>button.primary');await next.waitFor();await reachable(p,next,'S02 footer button');await noOverflow(p,'S02 lab');await shot('2-matched');ok('S02 이름표에 재료 채워짐 · 아래 단추 보임');
    // 연타: 「주문 제작 시작」을 두 번 눌러도 주문 제작을 건너뛰지 않는다.
    await twice(p,next);await p.waitForTimeout(500);
    check(await p.locator('.maker-mission').count()===1&&await p.locator('.transfer-workspace').count()===0,'double tap on the footer button skipped the maker order');ok('연타: 주문 제작을 건너뛰지 않음');
    const bench=p.locator('.maker-mission');await settle(p);
-   const tag=bench.locator('.maker-fields .object-matter');label=await text(tag);check(/물체\s*\(만든 것\)\s*작은 지붕/.test(label)&&label.includes('? · ?'),'bench name tag: '+label);await inView(p,tag,'bench name tag');await shot('3-bench');ok('지붕 주문 이름표');
+   const tag=bench.locator('.maker-fields .object-matter');label=await text(tag);check(/물체\s*\(만든 것\)\s*작은 지붕/.test(label)&&/물질\s*\(만든 재료\)/.test(label),'bench name tag: '+label);await inView(p,tag,'bench name tag');await shot('3-bench');ok('지붕 주문 이름표');
    const choice=name=>bench.locator('.maker-choice-row button').filter({hasText:name}),socket=slot=>bench.locator(`.maker-socket[data-slot="${slot}"] .maker-socket-area`),trial=bench.locator('.maker-actions .primary');
    const put=async(name,slot)=>{await reachable(p,choice(name),name);await choice(name).first().tap();await socket(slot).first().tap();};
    await put('플라스틱 판','roof');await put('금속 막대','support');
-   label=await text(tag);check(label.includes('플라스틱 판 · 금속 막대'),'bench materials: '+label);ok('작업대 재료 누르기 → 자리 누르기');
+   check(await choice('플라스틱 판').getAttribute('data-fitted')!==null&&await choice('금속 막대').getAttribute('data-fitted')!==null,'bench materials are not marked as fitted');ok('작업대 재료 누르기 → 자리 누르기');
    await reachable(p,trial,'trial button');await twice(p,trial);await p.locator('.maker-scene.trial-pass').waitFor({timeout:8000});
    const deliver=bench.locator('.maker-deliver');check(await deliver.isDisabled()&&(await text(deliver)).includes('두 재료를 모두 시험해 봐'),'deliver must wait for the second material: '+await text(deliver));await guide(p,'수건 천도 같은 조건');await inView(p,deliver,'deliver button');await shot('4-first-pass');ok('한 재료만 시험하면 전달 불가 · 다른 재료 안내');
    // 화면 돌리기: 가로↔세로로 바꿔도 조작이 화면 안에 있다.
@@ -120,7 +122,7 @@ try{
    for(const slot of ['window','bumper'])await reachable(p,p.locator(`[data-drop-slot="${slot}"]`),'S04 slot '+slot);
    await card('투명 유리').first().tap();await p.locator('[data-drop-slot="window"]').first().tap();await panel.locator('.object-matter').waitFor();await settle(p);
    let label=await text(panel.locator('.object-matter'));check(/물체\s*\(만든 것\)\s*관찰창/.test(label)&&/물질\s*\(만든 재료\)\s*투명 유리/.test(label),'S04 name tag: '+label);
-   label=await text(panel.locator('.evidence-card'));check(label.includes('같은 조건 · 빛 비추기')&&label.includes('투명 유리')&&label.includes('빛이 통과해')&&label.includes('보이지 않았어')&&!label.includes('이 재료'),'S04 two-material record: '+label);
+   label=await text(panel.locator('.evidence-card'));check(label.includes('같은 조건 · 빛 비추기')&&label.includes('뒤쪽 표시가 보였어')&&label.includes('보이지 않았어')&&!label.includes('이 재료')&&await panel.locator('.evidence-card .material-thumb').count()===2,'S04 two-material record: '+label);
    await inView(p,panel.locator('.object-matter'),'S04 name tag');await inView(p,panel.locator('.evidence-card'),'S04 record');
    for(const o of ['빛이 통과한다','눌렸다가 돌아온다','모양을 단단히 유지한다'])await reachable(p,panel.locator('.property-choices .choice').filter({hasText:o}),'property '+o);await noOverflow(p,'S04');await shot('1-window');ok('S04 이름표 · 같은 조건 기록 두 재료 · 보기 세 개 보임');
    await twice(p,panel.locator('.property-choices .choice').filter({hasText:'빛이 통과한다'}));await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).checkpoints.assignments.includes('window'),KEY);ok('관찰창: 투명 근거로 결정(연타)');

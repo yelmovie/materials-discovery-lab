@@ -1,5 +1,5 @@
 import {test,expect} from 'vitest';
-import {makerOrders,evaluateOrder,validDelivery,untested} from '../src/domain/maker';
+import {makerOrders,evaluateOrder,validDelivery,untested,seenOnly} from '../src/domain/maker';
 import {freshSave,reduceSave,demoSave} from '../src/domain/model';
 import {decodeSave} from '../src/services/storage';
 for(const order of makerOrders){
@@ -25,4 +25,9 @@ test('the roof order asks for both materials to be tested, then for a reason tha
  expect(roof.object).toBeTruthy();expect(roof.same).toContain('같은 조건');
  for(const order of makerOrders)for(const slot of order.slots.filter(s=>s.why)){expect(slot.why!.options).toContain(slot.why!.answer);for(const choice of slot.choices)expect(choice.seen,choice.id).toBeTruthy();}
  for(const order of makerOrders.filter(o=>o.screen!=='S02'))expect(untested(order,[])).toEqual([]);
+});
+// 2026-12-22 두 재료를 다 시험한 자리의 실패 안내: 고칠 방향(「…봐.」)만 떼고, 관찰이 둘째 문장에 있는 글(S05)은 그대로 둔다.
+test('seenOnly drops only a trailing hint and never the observation',()=>{
+ expect(seenOnly('수건 천에 물이 스며들어 떨어졌어. 다른 조각과 비교해 봐.')).toBe('수건 천에 물이 스며들어 떨어졌어.');
+ for(const f of makerOrders.flatMap(o=>o.slots.map(s=>s.failure))){const seen=seenOnly(f);expect(seen.length).toBeGreaterThan(8);expect(f.startsWith(seen)).toBe(true);if(!f.endsWith('봐.'))expect(seen).toBe(f);}
 });

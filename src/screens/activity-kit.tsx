@@ -17,8 +17,9 @@ export function GuideText({text,focus}:ActivityCue){
  if(start<0||!focus)return text;
  return <>{text.slice(0,start)}<strong className="guide-focus">{focus}</strong>{text.slice(start+focus.length)}</>;
 }
-/** 물체(만든 것)와 물질(만든 재료)을 나란히 적는 이름표(2026-12-22, 4과05-01). 아직 정하지 않은 재료는 ?로 둔다. */
-export function ObjectMatter({object,materials}:{object:string;materials:(string|undefined)[]}){
- return <dl className="object-matter"><div><dt>물체<span>(만든 것)</span></dt><dd>{object}</dd></div><div><dt>물질<span>(만든 재료)</span></dt><dd>{materials.map(m=>m??'?').join(' · ')}</dd></div></dl>;
+/** 물체(만든 것)와 물질(만든 재료)을 나란히 적는 이름표(2026-12-22, 4과05-01). 아직 정하지 않은 재료는 ?로 둔다.
+ *  재료가 바로 아래 목록(부품 → 재료, 고르는 재료)에 이미 있으면 materials를 빼고 아래를 가리킨다: 같은 재료 이름을 한 화면에 두 번 적지 않는다. */
+export function ObjectMatter({object,materials}:{object:string;materials?:(string|undefined)[]}){
+ return <dl className="object-matter"><div><dt>물체<span>(만든 것)</span></dt><dd>{object}</dd></div><div><dt>물질<span>(만든 재료)</span></dt><dd>{materials?materials.map(m=>m??'?').join(' · '):<><i aria-hidden="true">↓</i><span className="sr-only">아래 목록</span></>}</dd></div></dl>;
 }
 export function MaterialThumb({id}:{id:string}){return <img className="material-thumb" src={`/assets/generated/materials/${id}.webp`} alt="" aria-hidden="true" draggable={false} onError={e=>{e.currentTarget.style.display='none';}}/>;}

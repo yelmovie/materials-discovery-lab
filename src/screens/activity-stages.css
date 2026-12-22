@@ -259,7 +259,11 @@ html[data-reduced=true] .object-marker::after { animation:none; }
 .object-matter dt { font-weight:800; white-space:nowrap; }
 .object-matter dt span { font-weight:600; color:#4f6b58; }
 .object-matter dd { margin:0; font-weight:700; color:#245c47; overflow-wrap:anywhere; }
+.object-matter dd i { font-style:normal; }
 /* 다시 실험 중에는 활동 제목 옆에 표시가 남는다(공방 이름표는 활동 화면에서 숨겨져 있다). */
 .practice-mark { color:#96600f; white-space:nowrap; }
 .app .evidence-card p b { color:#245c47; }
 .app .evidence-card p+p { margin-top:3px; padding-top:3px; border-top:1px dashed #c5d7b2; }
+/* S04: 재료 이름 대신 재료 그림을 앞에 둔다(이름은 바로 위 이름표와 왼쪽 카드에 있다). */
+.app .assignment-stage .evidence-card p { display:flex; align-items:center; }
+.app .assignment-stage .evidence-card .material-thumb { width:40px; height:32px; margin-right:8px; }
