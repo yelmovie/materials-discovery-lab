@@ -186,7 +186,8 @@ with sync_playwright() as p:
             page.get_by_role('button',name='연구 기록 초기화',exact=True).click()
             where=prefix+'-reset';capture(where)
             page.get_by_role('button',name='취소',exact=True).click()
-            page.get_by_role('button',name='닫기',exact=True).click()
+            # 설정 창은 인증서 화면 위에서 열리고, 인증서에도 「닫기」가 있다(2026-12-24).
+            page.locator('dialog[open]').get_by_role('button',name='닫기',exact=True).click()
             print(prefix,'done',flush=True)
     except Exception as error:
         report['errors'].append({'where':where,'error':str(error)})
