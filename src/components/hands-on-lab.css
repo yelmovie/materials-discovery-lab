@@ -9,6 +9,9 @@
 .app .live-activity .hands-on-lab .drag-board.cards-board .drag-tokens { flex: none; flex-wrap: nowrap; gap: 6px; }
 .app .live-activity .hands-on-lab .drag-board.cards-board .drag-token { flex: 1 1 0; width: auto; min-width: 0; min-height: 48px; flex-direction: row; justify-content: center; padding: 3px 6px; gap: 4px; font-size: 18px; }
 .app .live-activity .hands-on-lab .drag-board.cards-board .drag-part-art { width: 36px; height: 40px; flex: none; }
+/* 2026-12-25 S09-e처럼 단추가 셋이면 한 칸이 좁아 글자가 테두리에 닿는다. 그림을 글자 위로 올려 양옆 여백을 남긴다. */
+.app .live-activity .hands-on-lab .drag-board.cards-board .drag-tokens:has(> :nth-child(3)) .drag-token { flex-direction: column; gap: 0; padding: 4px 8px; }
+.app .live-activity .hands-on-lab .drag-board.cards-board .drag-tokens:has(> :nth-child(3)) .drag-part-art { width: 32px; height: 30px; }
 .hands-on-lab .lab-scene { position: relative; flex: 1 1 auto; min-height: 120px; width: 100%; border: 2px dashed transparent; border-radius: 16px; background: #eef7f3; padding: 0; overflow: hidden; touch-action: none; }
 .hands-on-lab .lab-scene.is-awaiting, .hands-on-lab .lab-scene.drop-target, .hands-on-lab .lab-drop-zone.is-awaiting, .hands-on-lab .lab-drop-zone.drop-target { border-color: #d89a2b; box-shadow: 0 0 0 3px #ffc94d66; }
 .hands-on-lab .lab-reset, .hands-on-lab .lab-pump { min-height: 48px; font-size: 18px; justify-self: center; }
