@@ -6,6 +6,8 @@ import {playSound,playMove} from '../services/audio';
 import {playLine,stopLine} from '../services/lineVoice';
 import {voiceFor} from '../domain/voiceLines';
 import type {RunStage,RunStatus,RunHint} from '../game/run-stage/engine';
+// 두 시험 이름을 「누르기와 당기기」처럼 잇는다(받침이 있으면 「과」). 줄이 「·」로 시작하지 않게 한다.
+const both=(names:string[])=>names.length<2?names.join(''):`${names[0]}${(names[0].charCodeAt(names[0].length-1)-0xac00)%28?'과':'와'} ${names[1]}`;
 import './run-stage.css';
 const hasBatchim=(w:string)=>(w.charCodeAt(w.length-1)-0xac00)%28>0;
 
@@ -87,7 +89,7 @@ export default function SampleRunStage({onGuide,onClassic}:Props){
   }else{
    misses.current[asked.id]=(misses.current[asked.id]??0)+1;playSound('retry');
    // Only where to look again, never the answer: the zone whose part did not match is tested again.
-   const where=ask.length>1?`${wrong.map(s=>runZones[s.zone].name).join('·')} 시험을 `:'';
+   const where=ask.length>1?`${both(wrong.map(s=>runZones[s.zone].name))} 시험을 `:'';
    setPrompt({...prompt,answer:option,feedback:`「다시 시험하기」로 ${where}다시 봐요.`,redo:wrong.map(s=>s.id)});
   }
  }
@@ -139,7 +141,7 @@ export default function SampleRunStage({onGuide,onClassic}:Props){
    </div>
   </div>
   {prompt&&asked&&<section className="run-prompt tool-panel" aria-live="polite">
-   <h3><img src={`/assets/generated/materials/${asked.sampleId}.webp`} alt="" draggable={false}/>{shortNames[asked.sampleId]}{ask.length>1?`: ${ask.map(s=>runZones[s.zone].name).join(' · ')}`:''}에서 본 것은?</h3>
+   <h3><img src={`/assets/generated/materials/${asked.sampleId}.webp`} alt="" draggable={false}/>{shortNames[asked.sampleId]}{ask.length>1?`: ${both(ask.map(s=>runZones[s.zone].name))}`:''}에서 본 것은?</h3>
    {/* 안내 글은 보기 위에 둔다. 아래에 끼우면 바닥에 붙은 판이 자라 보기가 밀려 올라가고, 같은 자리를 다시 누르면 다른 보기가 눌렸다. */}
    {prompt.feedback&&<p className="sample-feedback retry" role="status">{prompt.feedback}</p>}
    {stuck&&<p className="run-stuck"><img src="/assets/characters/dandani.webp" alt="단단이" draggable={false}/><span>{watch[asked.action]}</span></p>}

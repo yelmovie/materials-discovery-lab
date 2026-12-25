@@ -112,3 +112,5 @@
 .topbar .workshop-return { position: static; min-height: 0; padding: 10px; }
 /* The wide basin sits clear of the walker's feet. */
 .map-ability-fx.fx-water { transform: translate(-30%,-88%); }
+/* 2026-12-25 지도에서 뜨는 안내(막힌 까닭 등)는 아래 능력 단추·「악당 물리치고 카드 받기」를 덮지 않게 위쪽 제목 밑에 띄운다. */
+.app.route-world > .toast { top: 80px; bottom: auto; }
