@@ -6,8 +6,10 @@ import {playSound} from '../services/audio';
 import {playLine,stopLine} from '../services/lineVoice';
 import {voiceFor} from '../domain/voiceLines';
 
-export function Companion({screen}:{screen:Screen}){
- const {save}=useGame();const [open,setOpen]=useState(false),[level,setLevel]=useState(0);const hints=guidance(save,screen);
+// 의뢰가 닫힌 동안: 첫 줄은 녹음이 있는 「탐구로 돌아가」 힌트.
+const SHUT_HINTS=['생각이 막히면 탐구로 돌아가 비교했던 장면을 다시 봐요.','문제에서 무엇을 알아내야 하는지 먼저 읽어 봐요.','위쪽 「1 탐구」를 눌러 다시 보고 와요.'];
+export function Companion({screen,shut=false}:{screen:Screen;shut?:boolean}){
+ const {save}=useGame();const [open,setOpen]=useState(false),[level,setLevel]=useState(0);const hints=shut?SHUT_HINTS:guidance(save,screen);
  // 모루가 지금 보이는 힌트를 읽고, 말풍선을 닫으면 멈춘다.
  useEffect(()=>{if(!open)return;playLine(voiceFor(hints[level]));return stopLine;},[open,level,hints[level]]);
  return <div className="companion-dock">

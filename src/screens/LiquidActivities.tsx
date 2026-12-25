@@ -25,7 +25,7 @@ function Water({prediction,onSand}:{prediction:ReactNode;onSand:()=>void}){
  const correct=save.predictions.liquidConclusion==='same',wrong=save.predictions.liquidConclusion==='change';
  const sandStep=save.checkpoints.sandStep??0;
  const sandEntry=save.checkpoints.sand||sandStep===3?'모래알 관찰로 돌아가기':sandStep>0?'모래 붓기 이어서 보기':'모래 붓기 시작';
- useActivityGuide(!save.predictions.S06?'먼저 예상을 골라요.':step<3?'컵을 끌어 기울이거나 「물 붓기」를 눌러요.':wrong?'처음 컵에 돌아온 물을 점선과 다시 비교해요.':!correct?'처음 컵의 점선과 물높이를 보고 골라요.':'이제 모래를 부어 봐요.',!save.predictions.S06?'예상':step<3?'물 붓기':!correct?'점선':sandEntry);
+ useActivityGuide(!save.predictions.S06?'먼저 예상을 골라요.':step<3?'컵을 끌어 기울이거나 「물 붓기」를 눌러요.':wrong?'「물 다시 옮겨 보기」로 물을 다시 부어 봐요.':!correct?'처음 컵의 점선과 물높이를 보고 골라요.':'이제 모래를 부어 봐요.',!save.predictions.S06?'예상':step<3?'물 붓기':wrong?'물 다시 옮겨 보기':!correct?'점선':sandEntry);
  useEffect(()=>{setVolumes(settled(step));setPouring(false);setTilt(0);},[step]);
  useEffect(()=>{if(step<3&&volumes[sequence[step][1]]===1000){setPouring(false);dispatch({type:'liquid',step:step+1});}},[volumes,step]);
  // 「물 붓기」 한 번으로 세 용기를 차례로 옮긴다. 받은 용기의 물높이를 견줘 볼 틈을 두고 다음으로 넘어간다.

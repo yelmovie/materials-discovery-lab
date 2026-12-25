@@ -45,7 +45,7 @@ function SqueegeeLab({reduced,struck,solved,closed,onTry}:Props){
  return <div inert={closed||undefined} className={`challenge-hero hands-on-lab squeegee-lab${!run?' needs-card':''}`}>
   <p className="lab-instruction">{!run?'날이나 막대를 젖은 유리창에 대고 밀어 봐요.':used==='blade'?'날이 휘어 유리에 꼭 붙었어요.':'막대와 유리 사이에 틈이 남았어요.'}</p>
   <DragBoard variant="cards" label="부품을 유리창으로 끌어 놓아요. 부품을 누른 뒤 유리창을 눌러도 돼요."
-   tokens={parts.map(p=>({...p,placed:used===p.id,check:false}))} slots={[{id:'glass',label:'젖은 유리창'}]}
+   tokens={parts.filter(p=>!struck.includes(p.id)).map(p=>({...p,placed:used===p.id,check:false}))} slots={[{id:'glass',label:'젖은 유리창'}]}
    onPlace={id=>place(id)} renderTargets={({picked,place:put})=><button type="button" className={`lab-scene squeegee-glass ${picked?'is-awaiting':''}`} data-drop-slot="glass" aria-label={picked?'유리창에 대고 밀기':'젖은 유리창'} onClick={()=>picked&&put('glass')}>
     <span className="lab-pane" style={{'--sweep-from':`${SWEEP.from}%`,'--sweep-to':`${SWEEP.to}%`,'--sweep-ms':`${reduced?0:SWEEP.ms}ms`} as CSSProperties}>
      <img className="lab-window" src={`${CANNON}window-clean.webp`} alt="" draggable={false}/>
@@ -87,7 +87,7 @@ function StopperLab({reduced,struck,solved,closed,onTry}:Props){
  return <div inert={closed||undefined} className={`challenge-hero hands-on-lab stopper-lab${!fit?' needs-card':''}`}>
   <p className="lab-instruction">{!fit?'하나를 골라 물대포에 써 보고 펌프를 눌러요.':!run?'펌프를 눌러 봐요.':shot?'물이 힘차게 뿜어 나갔어요.':fit==='box'?'종이 상자가 젖어 버렸어요.':'물은 그대로인데 마개 옆으로 공기가 새요.'}</p>
   <DragBoard variant="cards" label="고른 것을 물대포로 끌어 놓아요. 누른 뒤 물대포를 눌러도 돼요."
-   tokens={tools.map(t=>({...t,placed:fit===t.id,check:false}))} slots={[{id:'cannon',label:'물대포'}]}
+   tokens={tools.filter(t=>!struck.includes(t.id)).map(t=>({...t,placed:fit===t.id,check:false}))} slots={[{id:'cannon',label:'물대포'}]}
    onPlace={id=>place(id)} renderTargets={({picked,place:put})=><button type="button" className={`lab-scene stopper-scene ${picked?'is-awaiting':''}`} data-drop-slot="cannon" aria-label={picked?'물대포에 쓰기':'물대포'} onClick={()=>picked&&put('cannon')}>
     <span className={`lab-rig ${shot?'is-shot':''} ${busy?'is-pumping':''}`}>
      <img className="lab-cannon" src={`${CANNON}water-cannon.webp`} alt="" draggable={false}/>

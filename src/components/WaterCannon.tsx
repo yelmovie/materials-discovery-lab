@@ -232,7 +232,7 @@ export function CannonUse(){
    </g>;})}
    <image href={`${ART}stand.webp`} x="50" y="285" width="112" height="38" preserveAspectRatio="none"/>
    <Hose d="M51 268 C64 272 70 262 70 236 C70 190 66 132 84 124 C96 120 100 136 101 152"/>
-   <g className={`wc-grab wc-pump ${!!target&&air<need&&!busy&&!swap&&!quiet?'is-hint':''}`} {...press(pump,busy||air>=3||!target)} aria-label={`펌프 누르기 · 공기 ${air}/3`}>
+   <g className={`wc-grab wc-pump ${!!target&&air<need&&!busy&&!swap&&!quiet&&(left.length>0||compare)?'is-hint':''}`} {...press(pump,busy||air>=3||!target)} aria-label={`펌프 누르기 · 공기 ${air}/3`}>
     <rect className="wc-hit" x="2" y="140" width="62" height="156"/>
     <g key={presses} className={presses?'wc-pumped':''}><image href="/assets/generated/air-pump.webp" x="8" y="146" width="52" height="146"/></g>
    </g>
@@ -253,7 +253,7 @@ export function CannonUse(){
  </div><div className="tools"><Panel title={`제작소 고치기 · ${jobs.length}/3`}>
   {/* 고칠 곳 목록이 곧 겨누기 단추다. 고칠 곳을 고르기 전에는 이 목록만 빛난다. */}
   <div className="wc-jobs" role="group" aria-label="고칠 곳" data-next-action={choosing||undefined}>{cannonJobs.map(j=>{const fixed=jobs.includes(j),off=locked(j);return <button key={j} type="button" className={`wc-job ${fixed?'done':''} ${choosing&&!off?'is-hint':''}`} aria-pressed={target===j} disabled={off||busy} onClick={()=>pick(j)}><img src={`${ART}${fixed?JOBS[j].after:JOBS[j].before}.webp`} alt=""/><span>{JOBS[j].name}</span><b aria-hidden="true">{fixed?'✓':target===j?'◎':''}</b></button>;})}</div>
-  {!left.length&&!compare?<Pieces pieces={USE_PIECES} where="높은 창문에 쏠 때 " saved={save.predictions.cannonUseConclusion==='amount'} look="펌프를 누른 횟수와 물이 간 곳을 다시 견줘 봐요." onSave={()=>{dispatch({type:'prediction',key:'cannonUseConclusion',value:'amount'});playSound('record');}} onMiss={()=>{setShort(false);setRelook(true);}}/>
+  {!left.length&&!compare?<Pieces pieces={USE_PIECES} where="높은 창문에 쏠 때 " saved={save.predictions.cannonUseConclusion==='amount'} look="펌프를 누른 횟수와 물이 간 곳을 다시 견줘 봐요." onSave={()=>{dispatch({type:'prediction',key:'cannonUseConclusion',value:'amount'});playSound('record');}} onMiss={()=>{setShort(false);setRelook(true);setMiss(null);setShot(null);}}/>
    :target&&<>
     <div className="wc-controls" role="group" aria-label="병 속" data-swap={swap??undefined}>
      <Choice selected={mode==='water'} disabled={busy} onClick={()=>chooseMode('water')}>💧 물 채우기</Choice><Choice selected={mode==='air'} disabled={busy} onClick={()=>chooseMode('air')}>💨 물 빼기</Choice>

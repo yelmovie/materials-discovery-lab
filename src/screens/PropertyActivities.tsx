@@ -83,7 +83,7 @@ export function Assignments({onMessage}:{onMessage:(s:string)=>void}){
    playSound('retry');
   }
  }
- function reread(){setShut(false);playSound('select');}
+ function reread(){setShut(false);if(!retryMaterial){setProperty('');setFeedback('');}playSound('select');}
  const props=[['transparent','빛이 통과한다'],['cushioning','눌렸다가 돌아온다'],['rigid','모양을 단단히 유지한다']];
  // The slot only takes a card, so it glows once a card is picked; before that the card row does (activity-polish.css).
  const needCard=!done.includes(part)&&(!sample||retryMaterial||!evidence);

@@ -30,7 +30,7 @@
 .wc-puff { stroke-dasharray:.06 .05; stroke-dashoffset:0; animation:wc-puff .9s ease-out both; }
 @keyframes wc-jet { to { stroke-dashoffset:0; } }
 @keyframes wc-puff { from { opacity:0; stroke-dashoffset:.5; } 30% { opacity:1; } to { opacity:.9; stroke-dashoffset:0; } }
-.wc-splash { animation:wc-fade-in .4s ease-out .8s both; }
+.wc-splash { animation:wc-fade-in .4s ease-out .8s both; pointer-events:none; }
 .wc-drop rect { fill:transparent; stroke:transparent; stroke-width:3; stroke-dasharray:9 7; }
 .wc-drop.is-empty rect, .wc-drop.is-awaiting rect { fill:#ffffff40; stroke:#5f8a86; }
 .wc-drop.is-awaiting rect, .drag-board .wc-drop.drop-target rect { fill:#fff1bf99; stroke:#d89a2b; stroke-width:4; }

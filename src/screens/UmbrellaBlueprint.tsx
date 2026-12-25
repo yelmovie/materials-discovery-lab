@@ -10,11 +10,11 @@ const ribs=tips.filter(x=>x!==200).map(x=>`M200 50Q${(x+200)/2} 72 ${x} ${EDGE}`
 const handle='M200 298V318Q200 346 226 346Q252 346 252 320';
 const tags:Record<UmbrellaPart,[number,number]>={canopy:[200,112],frame:[200,236],handle:[300,322]};
 
-export function UmbrellaBlueprint({done,miss,picked,onPlace,onLook}:{done:UmbrellaPart[];miss:string;picked:string|null;onPlace:(part:UmbrellaPart)=>void;onLook:(part:UmbrellaPart)=>void}){
+export function UmbrellaBlueprint({done,miss,picked,look,onPlace,onLook}:{done:UmbrellaPart[];miss:string;picked:string|null;look?:UmbrellaPart;onPlace:(part:UmbrellaPart)=>void;onLook:(part:UmbrellaPart)=>void}){
  const has=(p:UmbrellaPart)=>done.includes(p),complete=done.length===3;
- const state=(p:UmbrellaPart)=>`${has(p)?'is-filled':''} ${miss===p?'is-miss':''} ${picked&&!has(p)?'is-awaiting':''}`;
+ const state=(p:UmbrellaPart)=>`${has(p)?'is-filled':''} ${miss===p?'is-miss':''} ${(picked||look===p)&&!has(p)?'is-awaiting':''}`;
  // 보이는 그림(ub-part)과 놓는 영역(ub-zone)을 나눈다: 살은 덮개 안쪽에 그려지지만 놓는 영역은 겹치지 않게.
- const zone=(p:UmbrellaPart,hit:React.ReactNode)=><g key={p} className={`ub-zone ${state(p)}`} data-drop-slot={p} role="button" tabIndex={has(p)?-1:0} aria-disabled={has(p)||undefined} aria-label={`${partNames[p]} 자리${has(p)?' · 연결 완료':picked?`에 ${picked} 놓기`:''}`}
+ const zone=(p:UmbrellaPart,hit:React.ReactNode)=><g key={p} className={`ub-zone ${state(p)}`} data-drop-slot={p} data-next-action={!picked&&look===p||undefined} role="button" tabIndex={has(p)?-1:0} aria-disabled={has(p)||undefined} aria-label={`${partNames[p]} 자리${has(p)?' · 연결 완료':picked?`에 ${picked} 놓기`:''}`}
   onClick={()=>{if(has(p))return;if(picked)onPlace(p);else onLook(p);}} onKeyDown={e=>{if((e.key==='Enter'||e.key===' ')&&!has(p)){e.preventDefault();if(picked)onPlace(p);else onLook(p);}}}>
   {hit}
   <g className="ub-tag" transform={`translate(${tags[p][0]} ${tags[p][1]})`}><rect x="-50" y="-15" width="100" height="30" rx="15"/><text textAnchor="middle" dy="6">{partNames[p]} {has(p)?'✓':miss===p?'?':'＋'}</text></g>
