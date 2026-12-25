@@ -36,14 +36,14 @@
 /* S06-a 물 다시 붓기: 처음 컵의 점선과 견준다. */
 .height-scene { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 6px; padding: 8px; background: #f8efe0; }
 .hands-on-lab .lab-drop-zone { border: 2px dashed transparent; border-radius: 14px; background: none; padding: 4px; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
-.lab-vessel { position: relative; width: 70%; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
-.lab-vessel img { width: 100%; height: 100%; object-fit: fill; position: absolute; inset: 0; pointer-events: none; }
-.lab-vessel.vessel-tall { height: 78%; width: 46%; align-self: end; }
-.lab-vessel.vessel-cup { height: 120px; max-height: 60cqh; }
-.lab-vessel.vessel-wide { height: 80px; width: 92%; }
-.lab-vessel .lab-water { position: absolute; left: 6%; right: 6%; bottom: 4%; background: linear-gradient(#82d9e9, #3ba7c7); opacity: .85; border-radius: 0 0 6px 6px; transition: height 1.2s ease-in-out .2s; }
-.lab-vessel .lab-line { position: absolute; left: -8%; right: -8%; bottom: 60%; border-top: 3px dashed #bc8445; }
-.lab-vessel span { position: absolute; top: 100%; font-size: 18px; font-weight: 700; color: #355d4d; white-space: nowrap; }
+.hands-on-lab .lab-vessel { position: relative; width: 70%; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+.hands-on-lab .lab-vessel img { width: 100%; height: 100%; object-fit: fill; position: absolute; inset: 0; pointer-events: none; }
+.hands-on-lab .lab-vessel.vessel-tall { height: 78%; width: 46%; align-self: end; }
+.hands-on-lab .lab-vessel.vessel-cup { height: 120px; max-height: 60cqh; }
+.hands-on-lab .lab-vessel.vessel-wide { height: 80px; width: 92%; }
+.hands-on-lab .lab-vessel .lab-water { position: absolute; left: 6%; right: 6%; bottom: 4%; background: linear-gradient(#82d9e9, #3ba7c7); opacity: .85; border-radius: 0 0 6px 6px; transition: height 1.2s ease-in-out .2s; }
+.hands-on-lab .lab-vessel .lab-line { position: absolute; left: -8%; right: -8%; bottom: 60%; border-top: 3px dashed #bc8445; }
+.hands-on-lab .lab-vessel span { position: absolute; top: 100%; font-size: 18px; font-weight: 700; color: #355d4d; white-space: nowrap; }
 .height-scene .vessel-tall { margin-bottom: 22px; }
 .height-scene .lab-drop-zone .lab-vessel { margin-bottom: 22px; }
 
