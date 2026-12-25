@@ -7,7 +7,7 @@ import {evidenceNames,canFinalize,voiceOff,type Phase} from '../domain/model';
 // 코어에 잇는 물대포의 세 가지(2026-12-11 공기 물대포): 고체·액체·기체.
 const CANNON_PARTS=[{state:'고체',name:'플라스틱 병',art:'/assets/generated/cannon/bottle.webp'},{state:'액체',name:'물',art:'/assets/generated/cards/raindrop.webp'},{state:'기체',name:'펌프로 넣은 공기',art:'/assets/generated/air-pump.webp'}];
 export default function FinalPanels({navigate}:{navigate:(phase:Phase)=>void}){
- const {save,demo,dispatch}=useGame();const phase=save.lastPhase;const [lever,setLever]=useState(0),[hold,setHold]=useState(false),[time,setTime]=useState(0);const activated=useRef(false);
+ const {save,demo,dispatch}=useGame();const phase=save.lastPhase;const [lever,setLever]=useState(0),[hold,setHold]=useState(false),[time,setTime]=useState(0);const activated=useRef(false),drag=useRef<{x:number;y:number;start:number;moved:boolean}|null>(null);
  const valid=canFinalize(save);
  useEffect(()=>{if(!hold)return;const started=performance.now();const t=setInterval(()=>{if(performance.now()-started>=230)setLever(v=>Math.min(100,v+5));},70);const stop=()=>setHold(false);window.addEventListener('blur',stop);return()=>{clearInterval(t);window.removeEventListener('blur',stop);};},[hold]);
  useEffect(()=>{if(lever===100&&valid&&!activated.current){activated.current=true;dispatch({type:'core'});clickSound(true);navigate('ending');}},[lever,valid]);
@@ -55,11 +55,12 @@ export default function FinalPanels({navigate}:{navigate:(phase:Phase)=>void}){
       <span className="sr-only">{lit.includes(p)?'연결됨':'연결 대기'}</span>
      </li>)}</ol>
      <button className="primary core-step" data-next-action="true" aria-describedby="core-gesture"
-      onPointerDown={e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);setHold(true);}}
-      onPointerUp={()=>setHold(false)} onPointerCancel={()=>setHold(false)} onLostPointerCapture={()=>setHold(false)}
+      onPointerDown={e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,y:e.clientY,start:lever,moved:false};}}
+      onPointerMove={e=>{const d=drag.current;if(!d)return;const reach=Math.max(e.clientX-d.x,d.y-e.clientY);if(reach>6)d.moved=true;if(d.moved)setLever(Math.max(d.start,Math.min(100,d.start+reach/1.6)));}}
+      onLostPointerCapture={()=>{setTimeout(()=>{drag.current=null;},0);}}
       onKeyDown={e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault();}}
-      onClick={()=>setLever(v=>Math.min(100,(Math.floor(v/34)+1)*34))}>코어 연결하기 <Icon name="next"/></button>
-     <p id="core-gesture">세 번 누르거나 길게 눌러요.</p>
+      onClick={()=>{if(drag.current?.moved)return;setHold(true);}}>코어 연결하기 <Icon name="next"/></button>
+     <p id="core-gesture">위로 끌거나 한 번 눌러요.</p>
     </div>
    </div>
   </div>;

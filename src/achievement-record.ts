@@ -19,7 +19,7 @@ export function printRecord(s:RecordSave){
  const sheet=document.createElement('div');sheet.className='achievement-sheet';
  sheet.innerHTML=`<h1>물질 공방 대작전 · 성취 기록</h1><p>이 브라우저에 저장된 학습 기록입니다. 이름과 개인정보는 담지 않으며 기기 밖으로 보내지 않습니다. 인쇄일 ${new Date().toLocaleDateString('ko-KR')}</p>
  <table><thead><tr><th>성취기준</th><th>학생이 본 문장</th><th>공방 활동</th><th>새 의뢰 해결</th><th>단계</th></tr></thead><tbody>${rows}</tbody></table>
- <p class="as-rule">혼자 해냈어요: 활동을 모두 마치고 세 번째 도움(절반 함께 풀기)을 쓴 의뢰가 없음 · 도움받아 해냈어요: 모두 마쳤고 세 번째 도움을 쓴 의뢰가 있음 · 해냈어요: 모두 마쳤지만 기록이 생기기 전에 푼 의뢰가 있음 · 아직 도전 중: 남은 활동이 있음</p>
+ <p class="as-rule">혼자 해냈어요: 활동을 모두 마치고 세 번째 도움(골라 본 오답 지우기)을 쓴 의뢰가 없음 · 도움받아 해냈어요: 모두 마쳤고 세 번째 도움을 쓴 의뢰가 있음 · 해냈어요: 모두 마쳤지만 기록이 생기기 전에 푼 의뢰가 있음 · 아직 도전 중: 남은 활동이 있음</p>
  <p class="as-name">학교 <span></span> 학년 <span></span> 반 <span></span> 번호 <span></span> 이름 <span></span></p>`;
  document.body.append(sheet);document.documentElement.dataset.printSheet='achievement';
  const done=()=>{sheet.remove();delete document.documentElement.dataset.printSheet;removeEventListener('afterprint',done);};

@@ -16,13 +16,13 @@ export function WorkshopRestoration(){
  const [celebrate,setCelebrate]=useState<number|null>(null);
  const stage=celebrate??index;if(stage===null||stage<0)return null;
  const step=save.restoration?.[stage]??0,done=step===3;
- const parts=[['선반 받침','간판 톱니'],['비교판','시험 손잡이'],['배관 고리','물 펌프'],['공기 관','환기 날개'],['제작 받침','코어 고리']][stage];
- function advance(){dispatch({type:'restoreWorkshop',stage:stage!,step:step+1});playSound(step===2?'success':'drop');if(step===2)setCelebrate(stage);}
+ // 천을 한 번 끌어 걷으면 부품 두 개가 차례로 찰칵 끼워지고 전시대가 밝아진다(저장은 그대로 세 걸음).
+ function advance(){for(let k=step+1;k<=3;k++)dispatch({type:'restoreWorkshop',stage:stage!,step:k});playSound('success');setCelebrate(stage);}
  if(closed)return slot?createPortal(<button ref={launch} className="workshop-return icon-button" aria-label="공방 복구 작업대 열기" title="공방 복구 작업대" onClick={()=>setClosed(false)}><Icon name="tool"/></button>,slot):null;
  return <section className={`workshop-restoration ${done?'unveiled':''}`} aria-label="공방 복구 작업대" onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape')close();}}><header><strong>{stages[stage].name} · 전시 준비</strong><button aria-label="작업대 접기" onClick={close}>−</button></header>
- <div className="workshop-display"><div className="workshop-machine" aria-hidden="true"><span className={step>0?'snapped':''}>⚙</span><b>●</b><span className={step>1?'snapped':''}>⚙</span></div><div className="workshop-cloth" style={{transform:`translateY(-${done?110:lift}%)`}} aria-hidden="true">물질 공방</div><div className="workshop-sockets">{parts.map((part,i)=><button key={part} disabled={step!==i} className={step>i?'fitted':''} onClick={advance}>{step>i?'✓ 찰칵!':`${part} 끼우기`}</button>)}</div></div>
- <p role="status">{done?restored[stage][1]:step<2?'빈 홈에 부품을 하나씩 끼워 줘.':'이제 천을 위로 걷어 전시대를 밝혀 줘!'}</p>
- {step===2&&<><label className="workshop-lift">천 걷기 <input aria-label="전시대 천 걷기" type="range" min="0" max="100" step="10" value={lift} onChange={e=>{const v=+e.target.value;setLift(v);if(v===100)advance();}}/></label><button onClick={()=>{setLift(100);advance();}}>천 끝을 잡아 걷기 ↑</button></>}
+ <div className="workshop-display"><div className="workshop-machine" aria-hidden="true"><span className={step>0||lift>=40?'snapped':''}>⚙</span><b>●</b><span className={step>1||lift>=70?'snapped':''}>⚙</span></div><div className="workshop-cloth" style={{transform:`translateY(-${done?110:lift}%)`}} aria-hidden="true">물질 공방</div></div>
+ <p role="status">{done?restored[stage][1]:'천을 위로 걷어 전시대를 밝혀 줘!'}</p>
+ {!done&&<><label className="workshop-lift">천 걷기 <input aria-label="전시대 천 걷기" type="range" min="0" max="100" step="10" value={lift} onChange={e=>{const v=+e.target.value;setLift(v);if(v===100)advance();}}/></label><button onClick={()=>{setLift(100);advance();}}>천 끝을 잡아 걷기 ↑</button></>}
  {done&&<button onClick={()=>{setCelebrate(null);setLift(0);}}>전시 완성! 지도 계속 보기</button>}
  </section>;
 }

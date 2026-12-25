@@ -97,7 +97,9 @@ async function finish(p,id,dir,run){
    for(const [i,a] of c.answer.entries()){await tap(p.locator('.challenge-sequence .drag-token').filter({hasText:label(a)}));await tap(p.locator('.challenge-sequence [data-drop-slot="'+i+'"]'));}
   }else{
    if(await p.locator('.marble-bowl').count()){await tap(p.locator('.marble-bowl'));await p.locator('.challenge-options').waitFor();} // S05-a: 쇠구슬을 옮겨야 보기가 나온다
-   for(const a of c.answer)await tap(p.locator('.challenge-options .choice').filter({hasText:label(a)}));
+   const hands={'S01-d':['얇은 날','glass'],'S06-a':['길쭉한 용기','cup'],'S09-e':['고무 마개','cannon']}[c.id]; // 2026-12-25 손으로 푸는 새 의뢰: 해 본 행동이 답
+   if(hands){await tap(p.locator('.hands-on-lab .drag-token').filter({hasText:hands[0]}));await tap(p.locator(`.hands-on-lab [data-drop-slot="${hands[1]}"]`));if(c.id==='S09-e')await tap(p.locator('.hands-on-lab .lab-pump'));}
+   else for(const a of c.answer)await tap(p.locator('.challenge-options .choice').filter({hasText:label(a)}));
   }
   await p.locator('.challenge-feedback.success').waitFor();
   // S01·S02·S06은 정답 설명을 남겨 두고 「다음 의뢰로」를 눌러야 넘어간다(ChallengePanel manualAdvance).
@@ -114,9 +116,9 @@ async function finish(p,id,dir,run){
  if(Number(id.slice(1))%2===0)await tap(role(p,/달라진 공방/));
  run.steps.push(id+' complete with requests, concept, reward'+(order?', maker':''));
 }
-// 물대포 조작 대신 저장값으로 S09 조립(cannonStep 3)·S10 세 가지 일(cannonJobs)을 끝낸 상태로 다시 연다.
+// 물대포 조작 대신 저장값으로 S09 조립(cannonStep 3)·S10 세 가지 일(cannonJobs)과 결론을 끝낸 상태로 다시 연다.
 async function cannonDone(p,id){
- await p.evaluate(([k,id,jobs])=>{const s=JSON.parse(localStorage.getItem(k));if(id==='S09')s.checkpoints.cannonStep=3;else s.checkpoints.cannonJobs=jobs;localStorage.setItem(k,JSON.stringify(s));},[KEY,id,m.cannonJobs]);
+ await p.evaluate(([k,id,jobs])=>{const s=JSON.parse(localStorage.getItem(k));if(id==='S09'){s.checkpoints.cannonStep=3;s.predictions.cannonConclusion='air';}else{s.checkpoints.cannonJobs=jobs;s.predictions.cannonUseConclusion='amount';} /* 2026-12-25 결론 두 조각 고르기는 check-water-cannon이 본다 */localStorage.setItem(k,JSON.stringify(s));},[KEY,id,m.cannonJobs]);
  await p.reload();await guess(p);
  await p.waitForFunction(()=>{const b=document.querySelector('.activity-footer>button');return b&&!b.disabled;},null,{timeout:15000});
 }
@@ -135,6 +137,8 @@ async function fullFlow(view){
  await p.goto(BASE+'/#home');await tap(role(p,'시작하기'));
  await p.locator('.story-film-intro').waitFor();await screenshot(p,dir,'intro');await tap(p.locator('.story-film-skip'));await route(p,'S01');await guess(p);
  for(const name of ['덮개','우산살','손잡이'])await tap(role(p,name+' 살펴보기'));
+ // 세 부분을 본 뒤 「무엇이 보였나 → 그래서 무엇일까」를 고른다(2026-12-25).
+ await tap(p.getByRole('button',{name:'부분마다 모습이 달라'}));await tap(p.getByRole('button',{name:'여러 재료로 만든 물체'}));
  await snapshot('S01');await finish(p,'S01',dir,run);await next(p,'S02');
  where=view+' S02';console.log(where);
  for(const [mat,slot] of [['천','canopy'],['금속','frame'],['나무','handle']])await place(p,mat,slot);
@@ -215,7 +219,7 @@ async function fullFlow(view){
  await snapshot('S10');await finish(p,'S10',dir,run);await card(p);await tap(p.locator('.map-next-action'));
  where=view+' core';console.log(where);
  await tap(role(p,'연구 보고서 전달하기 →'));await p.locator('.core-step').waitFor();await collectLayout(p,'core',run);await screenshot(p,dir,'core');
- for(let i=0;i<3;i++)await tap(p.locator('.core-step'));
+ await tap(p.locator('.core-step')); // 한 번 누르면 코어가 끝까지 찬다(끌어 올려도 된다).
  await p.waitForFunction(()=>location.hash.includes('/ending')||location.hash.includes('/certificate'));
  if(new URL(p.url()).hash.includes('ending')){await screenshot(p,dir,'ending');await tap(role(p,'연출 건너뛰기 →'));}
  await p.locator('.story-film-outro').waitFor();await screenshot(p,dir,'outro');await tap(p.locator('.story-film-skip'));await card(p);await p.locator('#certificate').waitFor();
@@ -250,10 +254,8 @@ async function regressions(data){
  where='keyboard core';console.log(where);
  const core=structuredClone(data.final);core.coreComplete=false;core.completionArchive=[];core.lastPhase='core';
  ({ctx,p}=await seeded(core,'S10/core'));await p.locator('.core-step').waitFor();await p.locator('.core-step').focus();
- await p.keyboard.press('Enter');check((await p.locator('.core-device>span').textContent())==='34%','Enter not one step');
- await p.keyboard.press('Space');check((await p.locator('.core-device>span').textContent())==='68%','Space not one step');
  await p.keyboard.press('Enter');await p.waitForFunction(()=>location.hash.includes('ending'));check((await saved(p)).coreComplete,'keyboard core incomplete');
- report.regressions.push('core restored with Enter, Space, Enter');await ctx.close();
+ report.regressions.push('core restored with one Enter');await ctx.close();
  where='slow connection and resume';console.log(where);
  const mid=data.snapshots.S06;({ctx,p}=await seeded(mid,'home'));const cdp=await ctx.newCDPSession(p);
  await cdp.send('Network.enable');await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:450,downloadThroughput:180*1024,uploadThroughput:80*1024,connectionType:'cellular3g'});
