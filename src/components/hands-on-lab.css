@@ -7,6 +7,8 @@
 /* 끌기 안내는 위 한 줄(lab-instruction)과 아래 띠가 맡는다. 보드의 aria-label에는 그대로 남는다. */
 .hands-on-lab > .drag-board > .manipulation-instruction { display: none; }
 .app .live-activity .hands-on-lab .drag-board.cards-board .drag-tokens { flex: none; flex-wrap: nowrap; gap: 6px; }
+/* 2026-12-25 카드 한 장 대신 카드 줄 전체가 처음 할 일로 빛난다(S04 needs-card와 같은 모양). 카드를 고르면 놓을 곳이 빛난다. */
+.app .live-activity .hands-on-lab.needs-card:not(:has(.drag-token.picked)) .drag-tokens { outline: 2px solid var(--workshop-focus); outline-offset: 3px; border-radius: 12px; }
 .app .live-activity .hands-on-lab .drag-board.cards-board .drag-token { flex: 1 1 0; width: auto; min-width: 0; min-height: 48px; flex-direction: row; justify-content: center; padding: 3px 6px; gap: 4px; font-size: 18px; }
 .app .live-activity .hands-on-lab .drag-board.cards-board .drag-part-art { width: 36px; height: 40px; flex: none; }
 /* 2026-12-25 S09-e처럼 단추가 셋이면 한 칸이 좁아 글자가 테두리에 닿는다. 그림을 글자 위로 올려 양옆 여백을 남긴다. */
