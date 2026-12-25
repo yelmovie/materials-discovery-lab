@@ -13,18 +13,22 @@
 .hands-on-lab .lab-scene.is-awaiting, .hands-on-lab .lab-scene.drop-target, .hands-on-lab .lab-drop-zone.is-awaiting, .hands-on-lab .lab-drop-zone.drop-target { border-color: #d89a2b; box-shadow: 0 0 0 3px #ffc94d66; }
 .hands-on-lab .lab-reset, .hands-on-lab .lab-pump { min-height: 48px; font-size: 18px; justify-self: center; }
 
-/* S01-d 젖은 유리창: 날은 휘며 내려가 물방울을 걷고, 막대는 곧게 내려가 물방울이 군데군데 남는다. */
-.squeegee-glass .lab-window { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; }
-.squeegee-glass .lab-drop { position: absolute; width: 7%; translate: -50% -50%; transition: opacity .5s ease .9s; }
-.squeegee-glass.is-wiped .lab-drop { opacity: 0; }
-.squeegee-glass .lab-drop.is-left { opacity: 1; }
-.squeegee-glass .lab-wiper { position: absolute; left: 50%; top: 8%; height: 76%; width: auto; translate: -50% 0; rotate: 90deg; transform-origin: 50% 50%; }
-.squeegee-glass .lab-wiper.is-sweeping { animation: lab-sweep 1.4s ease-in-out both; }
-.squeegee-glass .lab-wiper.is-done { top: 62%; }
+/* S01-d 젖은 유리창: 창문 그림(lab-pane) 안에서만 민다. 물방울은 날이 지나가는 때(transition-delay)에 맞춰 사라지고, 막대는 군데군데 남긴다. */
+.squeegee-glass .lab-pane { position: absolute; left: 50%; top: 50%; height: 94%; aspect-ratio: 388 / 400; translate: -50% -50%; }
+.squeegee-glass .lab-window { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.squeegee-glass .lab-drop { position: absolute; width: 6.5%; translate: -50% -50%; transition: opacity .2s ease, scale .2s ease; }
+.squeegee-glass .lab-drop.is-wiped { opacity: 0; scale: .4; }
+/* 세로 그림을 눕혀 유리 폭(약 72%)만큼 쓴다. 끝난 뒤에는 유리 아래쪽(창틀 위)에 멈춘다. */
+.squeegee-glass .lab-wiper { position: absolute; left: 50%; top: var(--sweep-to); height: 72%; width: auto; translate: -50% -50%; rotate: 90deg; }
+.squeegee-glass .lab-wiper.is-sweeping { animation: lab-sweep var(--sweep-ms) linear both; }
 .squeegee-glass .lab-wiper.is-blade.is-sweeping { animation-name: lab-sweep, lab-bend; }
-.squeegee-glass .lab-wiper.is-blade.is-done { scale: 1 .82; filter: drop-shadow(0 4px 0 #3b9fb855); }
-@keyframes lab-sweep { from { top: -20%; } to { top: 62%; } }
-@keyframes lab-bend { 20%, 100% { scale: 1 .82; } }
+.squeegee-glass .lab-wiper.is-blade.is-done { scale: 1 .9; filter: drop-shadow(0 4px 0 #3b9fb855); }
+@keyframes lab-sweep { from { top: var(--sweep-from); } to { top: var(--sweep-to); } }
+@keyframes lab-bend { 15%, 100% { scale: 1 .9; } }
+.squeegee-glass .lab-side { position: absolute; left: 4px; bottom: 4px; width: min(36%, 160px); padding: 4px 6px 2px; border-radius: 12px; background: #fffaf0f2; border: 2px solid #d9c89b; box-shadow: 0 3px 0 #0000001a; display: grid; gap: 2px; animation: lab-pop .3s ease-out both; }
+.squeegee-glass .lab-side b { font-size: 18px; line-height: 1.2; color: #355d4d; text-align: center; white-space: nowrap; }
+.squeegee-glass .lab-side svg { width: 100%; height: auto; display: block; }
+@keyframes lab-pop { from { opacity: 0; scale: .85; } to { opacity: 1; scale: 1; } }
 
 /* S06-a 물 다시 붓기: 처음 컵의 점선과 견준다. */
 .height-scene { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 6px; padding: 8px; background: #f8efe0; }
@@ -40,17 +44,24 @@
 .height-scene .vessel-tall { margin-bottom: 22px; }
 .height-scene .lab-drop-zone .lab-vessel { margin-bottom: 22px; }
 
-/* S09-e 물대포 마개: 고무 마개만 물이 뿜어 나가고, 나머지는 공기가 새거나 상자가 젖는다. */
-.stopper-scene { background: #e9f3f7; }
-.stopper-scene .lab-rig { position: absolute; left: 50%; bottom: 5%; height: 90%; translate: -50% 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
-.stopper-scene .lab-bottle { height: 82%; width: auto; transition: filter .8s ease, transform .8s ease; }
-.stopper-scene .lab-bottle.is-box { height: 62%; }
-.stopper-scene .lab-bottle.is-soggy { filter: brightness(.78) saturate(.75) sepia(.35); transform: scaleY(.92) skewX(-4deg); transform-origin: 50% 100%; }
-.stopper-scene .lab-stopper { height: 15%; width: auto; translate: 0 42%; position: relative; z-index: 1; }
-.stopper-scene .lab-puff { position: absolute; left: 62%; top: -4%; width: 90%; animation: lab-puff .9s ease-out infinite; }
-.stopper-scene .lab-splash { position: absolute; right: 6%; top: 10%; width: 34%; animation: lab-shoot .8s ease-out both; }
+/* S09-e 물대포 마개: 조립한 물대포 그림(520×358) 위에 마개·주전자·상자를 얹는다. 자리는 그림 속 % 좌표다. */
+.stopper-scene { background: #e9f3f7; container-type: size; }
+.stopper-scene .lab-rig { position: absolute; left: 50%; top: 52%; width: min(96%, calc(92cqh * 520 / 358)); aspect-ratio: 520 / 358; translate: -50% -50%; }
+.stopper-scene .lab-cannon { position: absolute; inset: 0; width: 100%; height: 100%;
+  /* 노즐 앞 뿜는 물(그림 오른쪽 위)은 쏠 때만 보인다. */
+  clip-path: polygon(0 0, 70.5% 0, 70.5% 27%, 100% 27%, 100% 100%, 0 100%); transition: clip-path .5s ease-out; }
+.stopper-scene .lab-rig.is-shot .lab-cannon { clip-path: polygon(0 0, 100% 0, 100% 0, 100% 0, 100% 100%, 0 100%); }
+.stopper-scene .lab-rig.is-pumping { animation: lab-pump .5s ease-in-out 3; }
+.stopper-scene .lab-stopper { position: absolute; left: 51%; top: 25%; width: 11%; translate: -50% -50%; }
+.stopper-scene .lab-jug { position: absolute; left: 19%; top: -2%; width: 22%; rotate: 24deg; }
+.stopper-scene .lab-box { position: absolute; left: 38.5%; top: 20%; width: 26%; height: 78%; object-fit: cover; border-radius: 8px; transition: filter .8s ease, transform .8s ease; }
+.stopper-scene .lab-box.is-soggy { filter: brightness(.78) saturate(.75) sepia(.35); transform: scaleY(.94) skewX(-4deg); transform-origin: 50% 100%; }
+.stopper-scene .lab-puff { position: absolute; left: 55%; top: 6%; width: 26%; animation: lab-puff .9s ease-out infinite; }
+.stopper-scene .lab-splash { position: absolute; left: 86%; top: -2%; width: 18%; animation: lab-shoot .8s ease-out both; }
+@keyframes lab-pump { 50% { translate: -50% -49%; } }
 .hands-on-lab .lab-pump img { height: 28px; width: auto; margin-right: 6px; vertical-align: middle; }
 @keyframes lab-puff { from { opacity: .95; translate: 0 0; } to { opacity: 0; translate: 18px -10px; } }
 @keyframes lab-shoot { from { opacity: 0; translate: -60% 20%; scale: .4; } to { opacity: 1; translate: 0 0; scale: 1; } }
 @media (prefers-reduced-motion: reduce) { .hands-on-lab * { animation: none !important; transition: none !important; } }
+html[data-reduced=true] .hands-on-lab * { animation: none !important; transition: none !important; }
 .app .live-activity .hands-on-lab .drag-board.cards-board .drag-part-label { font-size: 18px; line-height: 1.15; }
