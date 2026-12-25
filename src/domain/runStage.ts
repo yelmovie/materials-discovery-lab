@@ -38,3 +38,24 @@ export function isRecorded(save:Pick<Save,'observations'>,station:Pick<RunStatio
 export function nextStation(save:Pick<Save,'observations'>){return runStations.find(s=>!isRecorded(save,s))??null;}
 export function zoneProgress(save:Pick<Save,'observations'>){return runZones.map((zone,i)=>{const list=runStations.filter(s=>s.zone===i);return {zone,total:list.length,done:list.filter(s=>isRecorded(save,s)).length};});}
 export function checkpointFor(x:number){let at:number=runCourse.startX;for(const zone of runZones)if(x>=zone.checkpointX)at=zone.checkpointX;return at;}
+/** A sample the course tests twice (rubber, metal, wood) is asked about once, after its second test. */
+export function partnerOf(station:Pick<RunStation,'id'|'sampleId'>){return runStations.find(o=>o.sampleId===station.sampleId&&o.id!==station.id)??null;}
+const shortResult:Record<Experiment,[changed:string,same:string]>={
+ compression_recovery:['눌렸다가 돌아옴','눌러도 그대로'],elastic_return:['늘어났다가 돌아옴','당겨도 그대로'],
+ light_transmission:['뒤쪽 표시가 보임','뒤쪽 표시가 안 보임'],water_absorption:['물이 스며듦','물방울로 남음'],
+};
+const part=(s:RunStation,changed:boolean)=>shortResult[s.experiment][changed?0:1];
+const seen=(s:RunStation)=>showsChange(s.experiment,s.sampleId);
+/** The right description for one question: a single station keeps its sentence, a pair joins its two short parts. */
+export function askAnswer(stations:RunStation[]){return stations.length===1?stationAnswer(stations[0]):stations.map(s=>part(s,seen(s))).join(' · ');}
+/** A pair gets what it showed and the two pairs that differ in one part, so each test has to be remembered. */
+export function askOptions(stations:RunStation[]){
+ if(stations.length===1)return stationOptions(stations[0]);
+ const label=(flip:number)=>stations.map((s,i)=>part(s,i===flip?!seen(s):seen(s))).join(' · ');
+ return [label(-1),...stations.map((_,i)=>label(i))].sort();
+}
+/** The stations whose part of a chosen description is not what they show: only those are tested again. */
+export function wrongParts(stations:RunStation[],option:string){
+ if(stations.length===1)return option===stationAnswer(stations[0])?[]:stations;
+ const parts=option.split(' · ');return stations.filter((s,i)=>parts[i]!==part(s,seen(s)));
+}

@@ -2,12 +2,12 @@ import {it,expect} from 'vitest';
 import {freshSave,reduceSave,canComplete,canCompleteInvestigation,requiredComparisons,experiments,materials,observationId,resultFor,type Action,type Save,type Screen} from '../src/domain/model';
 import {challengesFor} from '../src/domain/challenges';
 import {decodeSave} from '../src/services/storage';
-import {runStations,runZones,runCourse,stationOptions,stationAnswer,showsChange,zoneProgress,nextStation,checkpointFor} from '../src/domain/runStage';
+import {runStations,runZones,runCourse,stationOptions,stationAnswer,showsChange,zoneProgress,nextStation,checkpointFor,partnerOf,askOptions,askAnswer,wrongParts} from '../src/domain/runStage';
 
 function studentAtS03(){
  let s:Save=freshSave();const send=(a:Action)=>{s=reduceSave(s,a);};
  const finish=(screen:Screen)=>{for(const c of challengesFor(screen))send({type:'challenge',id:c.id,answer:c.answer});expect(canComplete(s,screen)).toBe(true);send({type:'complete',screen});};
- send({type:'navigate',route:'S01'});for(const part of ['canopy','frame','handle'] as const)send({type:'inspect',part});finish('S01');
+ send({type:'navigate',route:'S01'});for(const part of ['canopy','frame','handle'] as const)send({type:'inspect',part});send({type:'prediction',key:'umbrellaConclusion',value:'many'});finish('S01');
  send({type:'navigate',route:'S02'});for(const [part,material] of [['canopy','천'],['frame','금속'],['handle','나무']] as const)send({type:'match',part,material,evidence:part});finish('S02');
  send({type:'navigate',route:'S03'});expect(s.lastRoute).toBe('S03');
  return {get save(){return s;},send,finish};
@@ -93,4 +93,17 @@ it('returns to the entrance of the zone the researcher last passed',()=>{
   expect(checkpointFor(first.x)).toBe(z.checkpointX);
  }
  expect(checkpointFor(runCourse.endX)).toBe(runZones.at(-1)!.checkpointX);
+});
+
+it('asks a sample tested twice once, and a wrong part sends only that test back',()=>{
+ const asked=runStations.filter(s=>{const p=partnerOf(s);return !p||runStations.indexOf(p)<runStations.indexOf(s);});
+ expect(asked.length).toBeLessThan(runStations.length);
+ for(const s of asked){
+  const p=partnerOf(s),ask=p?[p,s]:[s],options=askOptions(ask);
+  expect(new Set(options).size).toBe(options.length);
+  expect(options).toContain(askAnswer(ask));
+  expect(wrongParts(ask,askAnswer(ask))).toEqual([]);
+  for(const o of options.filter(o=>o!==askAnswer(ask)))expect(wrongParts(ask,o)).toHaveLength(1);
+  if(p)expect(options).toHaveLength(3);
+ }
 });

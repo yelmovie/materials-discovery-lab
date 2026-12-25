@@ -19,11 +19,14 @@ const [model,tasks,course]=await Promise.all(['model','challenges','runStage'].m
 function seed(){
  let s=model.freshSave();const send=a=>{s=model.reduceSave(s,a);};
  const finish=screen=>{for(const c of tasks.challengesFor(screen))send({type:'challenge',id:c.id,answer:c.answer});send({type:'complete',screen});};
- send({type:'navigate',route:'S01'});for(const part of ['canopy','frame','handle'])send({type:'inspect',part});finish('S01');
+ send({type:'navigate',route:'S01'});for(const part of ['canopy','frame','handle'])send({type:'inspect',part});send({type:'prediction',key:'umbrellaConclusion',value:'many'});finish('S01');
  send({type:'navigate',route:'S02'});for(const [part,material] of [['canopy','천'],['frame','금속'],['handle','나무']])send({type:'match',part,material,evidence:part});finish('S02');
- send({type:'navigate',route:'S03'});return s;
+ send({type:'navigate',route:'S03'});send({type:'prediction',key:'preS03',value:'wood'}); // S03은 「내 예상」을 먼저 묻는다.
+ return s;
 }
-const stations=course.runStations.map(s=>({...s,answer:course.stationAnswer(s),wrong:course.stationOptions(s).find(o=>o!==course.stationAnswer(s))}));
+// A sample tested twice waits after its first test and is asked once after its second (ask = both stations).
+const stations=course.runStations.map((s,i)=>{const p=course.partnerOf(s),waits=!!p&&course.runStations.indexOf(p)>i,ask=p&&!waits?[p,s]:[s];
+ return {...s,waits,ask,answer:course.askAnswer(ask),wrong:course.askOptions(ask).find(o=>{const w=course.wrongParts(ask,o);return w.length===1&&w[0].id===s.id;})};});
 const report={base:BASE,runs:[],errors:[]};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const check=(condition,message)=>{if(!condition)throw new Error(message);};
@@ -36,7 +39,7 @@ async function open(context,hash='S03'){
  await page.goto(`${BASE}/#${hash}`,{waitUntil:'domcontentloaded'});
  return page;
 }
-const state=page=>page.evaluate(()=>{const r=document.querySelector('.run-stage');return r?{ready:r.dataset.runReady==='true',near:r.dataset.near,canAct:r.dataset.canAct==='true',onPad:r.dataset.onPad==='true',busy:r.dataset.busy==='true',prompt:r.dataset.prompt,d:r.__runStage?.debug()}:null;});
+const state=page=>page.evaluate(()=>{const r=document.querySelector('.run-stage');return r?{ready:r.dataset.runReady==='true',near:r.dataset.near,canAct:r.dataset.canAct==='true',onPad:r.dataset.onPad==='true',busy:r.dataset.busy==='true',prompt:r.dataset.prompt,pending:(r.dataset.pending||'').split(' ').filter(Boolean),d:r.__runStage?.debug()}:null;});
 const saved=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),KEY);
 async function center(page,selector){const box=await page.locator(selector).boundingBox();check(box,`${selector} is not on screen`);return {x:box.x+box.width/2,y:box.y+box.height/2,box};}
 
@@ -103,6 +106,7 @@ async function testStation(page,pad,station){
   }
   await pad.act(station.action==='pull'?1250:120);
  }
+ if(station.waits){await waitFor(page,s=>s.pending.includes(station.id)&&!s.prompt,`${station.id}: the first test did not wait for the second`);await pad.release();return;}
  await waitFor(page,s=>s.prompt===station.id,`${station.id}: prompt did not open`);
  await pad.release();
 }
@@ -116,25 +120,28 @@ async function playCourse(context,label,mode){
  const pad=controls(page,mode);
  await sleep(600);await page.screenshot({path:join(OUT,`${label}-start.png`)});
  const started=Date.now();
+ let asked=0;
  for(const [index,station] of stations.entries()){
   await testStation(page,pad,station);
   await page.screenshot({path:join(OUT,`${label}-${index+1}-${station.action}-${station.sampleId}.png`)});
+  if(station.waits)continue;
   const before=(await saved(page)).observations.length;
-  if(index%4===0){
+  if(asked++%3===0){
    // A wrong description leaves no record, shows where to look, and lets the student test again.
    await page.locator('.run-prompt .choice',{hasText:station.wrong}).click();
    await page.waitForSelector('.run-prompt .sample-feedback.retry');
    check((await saved(page)).observations.length===before,`${station.id}: a wrong description was recorded`);
+   check(await page.locator('.run-prompt .choice:not([disabled])').count()===0,`${station.id}: choices stayed open after a wrong pick`);
    await page.getByRole('button',{name:/다시 시험하기/}).click();
    await waitFor(page,s=>!s.prompt,'prompt stayed open after retry');
    await testStation(page,pad,station);
   }
   await page.locator('.run-prompt .choice',{hasText:station.answer}).click();
   await waitFor(page,s=>!s.prompt,'prompt stayed open after the right description');
-  const now=await saved(page),record=now.observations.find(o=>o.id===station.id);
-  check(now.observations.length===before+1&&record,`${station.id}: record missing`);
-  check(record.result===station.answer&&record.conditionId==='standard'&&record.origin==='student'&&record.id===`${station.experiment}:${station.sampleId}:standard`,`${station.id}: record shape changed`);
-  run.stations.push(station.id);
+  const now=await saved(page);check(now.observations.length===before+station.ask.length,`${station.id}: records missing`);
+  for(const one of station.ask){const record=now.observations.find(o=>o.id===one.id);check(record&&record.result===course.stationAnswer(one),`${one.id}: record missing`);run.stations.push(one.id);}
+  const record=now.observations.find(o=>o.id===station.id);
+  check(record.conditionId==='standard'&&record.origin==='student'&&record.id===`${station.experiment}:${station.sampleId}:standard`,`${station.id}: record shape changed`);
   // Labels of samples behind the camera are hidden, so count them instead of waiting for visibility.
   await page.waitForFunction(n=>document.querySelectorAll('.run-label.done').length===n,run.stations.length);
  }
@@ -165,7 +172,7 @@ async function playCourse(context,label,mode){
  // S04 reads the records the course left: finish the two S03 tasks through the reducer, then use the real screen.
  let next=await saved(page);const send=a=>{next=model.reduceSave(next,a);};
  for(const c of tasks.challengesFor('S03'))send({type:'challenge',id:c.id,answer:c.answer});
- send({type:'complete',screen:'S03'});send({type:'navigate',route:'S04'});
+ send({type:'complete',screen:'S03'});send({type:'navigate',route:'S04'});send({type:'prediction',key:'preS04',value:'through'});
  check(next.completedScreens.includes('S03')&&next.lastRoute==='S04','S03 could not be completed from the course records');
  await page.evaluate(([key,value])=>localStorage.setItem(key,value),[KEY,JSON.stringify(next)]);
  await page.goto(`${BASE}/#S04`);await page.reload({waitUntil:'domcontentloaded'});

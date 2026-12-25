@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useGame} from '../state/GameContext';
 import {shortNames} from '../domain/model';
-import {runStations,runZones,stationOptions,stationAnswer,zoneProgress,isRecorded,nextStation,type RunAction} from '../domain/runStage';
+import {runStations,runZones,zoneProgress,isRecorded,partnerOf,askOptions,askAnswer,wrongParts,type RunAction,type RunStation} from '../domain/runStage';
 import {playSound,playMove} from '../services/audio';
 import {playLine,stopLine} from '../services/lineVoice';
 import {voiceFor} from '../domain/voiceLines';
@@ -32,9 +32,11 @@ export default function SampleRunStage({onGuide,onClassic}:Props){
  const {save,dispatch}=useGame();
  const root=useRef<HTMLDivElement>(null),host=useRef<HTMLDivElement>(null),stage=useRef<RunStage|null>(null),labels=useRef(new Map<string,HTMLElement>()),misses=useRef<Record<string,number>>({});
  const [ready,setReady]=useState(false),[run,setRun]=useState<RunStatus>({near:null,canAct:false,onPad:false,busy:false});
- const [prompt,setPrompt]=useState<{id:string;answer:string;feedback:string}|null>(null),[hint,setHint]=useState(''),[moved,setMoved]=useState(false);
+ // with: the sample's other test, waiting in `pending` to be asked together. redo: the tests a wrong pick sends back; until then the choices stay locked.
+ const [prompt,setPrompt]=useState<{id:string;with?:string;answer:string;feedback:string;redo?:string[]}|null>(null),[hint,setHint]=useState(''),[moved,setMoved]=useState(false);
+ const [pending,setPending]=useState<string[]>([]),pendingRef=useRef(pending),saveRef=useRef(save);pendingRef.current=pending;saveRef.current=save;
  const recorded=useMemo(()=>runStations.filter(s=>isRecorded(save,s)).map(s=>s.id),[save.observations]);
- const progress=zoneProgress(save),allDone=recorded.length===runStations.length,next=nextStation(save);
+ const progress=zoneProgress(save),allDone=recorded.length===runStations.length,next=runStations.find(s=>!isRecorded(save,s)&&!pending.includes(s.id))??null;
  const classic=useRef(onClassic);classic.current=onClassic;
  const label=useCallback((id:string)=>(element:HTMLElement|null)=>{if(element)labels.current.set(id,element);else labels.current.delete(id);},[]);
 
@@ -45,7 +47,14 @@ export default function SampleRunStage({onGuide,onClassic}:Props){
   let cancelled=false,created:RunStage|null=null;
   void import('../game/run-stage/engine').then(async engine=>{
    const made=await engine.createRunStage(rootElement,canvas,labels.current,{
-    onTested:id=>{setPrompt({id,answer:'',feedback:''});},
+    onTested:id=>{
+     // The first of a sample's two tests waits (shown as done on the course) and is asked with the second.
+     const station=runStations.find(s=>s.id===id)!,partner=partnerOf(station);
+     if(partner&&!isRecorded(saveRef.current,partner)&&!pendingRef.current.includes(partner.id)){
+      const name=shortNames[station.sampleId];setPending(p=>[...p,id]);setHint(`${name}${hasBatchim(name)?'은':'는'} 한 번 더 시험하고 같이 적어요.`);return;
+     }
+     setPrompt({id,with:partner&&pendingRef.current.includes(partner.id)?partner.id:undefined,answer:'',feedback:''});
+    },
     onStatus:status=>{setRun(status);if(status.near)setMoved(true);},
     onHint:kind=>{setHint(hintText[kind]);if(kind==='bump')playSound('retry');},
     onMove:kind=>{playMove(kind);},
@@ -56,31 +65,40 @@ export default function SampleRunStage({onGuide,onClassic}:Props){
   }).catch(()=>{if(!cancelled)classic.current(true);});
   return()=>{cancelled=true;created?.dispose();stage.current=null;canvas.remove();};
  },[]);
- useEffect(()=>{if(ready)stage.current?.setRecorded(recorded);},[ready,recorded]);
+ useEffect(()=>{if(ready)stage.current?.setRecorded([...recorded,...pending]);},[ready,recorded,pending]);
  useEffect(()=>{stage.current?.setPaused(!!prompt);},[prompt,ready]);
  useEffect(()=>{if(!hint)return;const timer=setTimeout(()=>setHint(''),2600);return()=>clearTimeout(timer);},[hint]);
  useEffect(()=>{if(run.busy)playSound(runStations.find(s=>s.id===run.near)?.action==='drop'?'pour':'experiment');},[run.busy]);
 
  const nearStation=runStations.find(s=>s.id===run.near),nearZone=nearStation?runZones[nearStation.zone]:null;
  const asked=prompt?runStations.find(s=>s.id===prompt.id)!:null,askedZone=asked?runZones[asked.zone]:null;
+ const ask:RunStation[]=prompt?[prompt.with,prompt.id].filter(Boolean).map(id=>runStations.find(s=>s.id===id)!):[];
  const stuck=!!asked&&(misses.current[asked.id]??0)>=3;
  // 단단이가 막힌 관찰의 볼 곳을 읽어 준다.
  const stuckLine=stuck?watch[asked.action]:'';
  useEffect(()=>{if(!stuckLine)return;playLine(voiceFor(stuckLine));return stopLine;},[stuckLine]);
  function pick(option:string){
-  if(!asked||!prompt)return;
-  if(option===stationAnswer(asked)){
-   dispatch({type:'observe',experiment:asked.experiment,sampleId:asked.sampleId,answer:option});
+  if(!asked||!prompt||prompt.feedback)return;
+  const wrong=wrongParts(ask,option);
+  if(!wrong.length){
+   for(const s of ask)dispatch({type:'observe',experiment:s.experiment,sampleId:s.sampleId,answer:askAnswer([s])});
+   setPending(p=>p.filter(id=>!ask.some(s=>s.id===id)));
    playSound('success');setPrompt(null);setHint(`${shortNames[asked.sampleId]} 관찰 기록 완료!`);stage.current?.celebrate();
   }else{
    misses.current[asked.id]=(misses.current[asked.id]??0)+1;playSound('retry');
-   setPrompt({...prompt,answer:option,feedback:'「다시 시험하기」로 확인해요.'});
+   // Only where to look again, never the answer: the zone whose part did not match is tested again.
+   const where=ask.length>1?`${wrong.map(s=>runZones[s.zone].name).join('·')} 시험을 `:'';
+   setPrompt({...prompt,answer:option,feedback:`「다시 시험하기」로 ${where}다시 봐요.`,redo:wrong.map(s=>s.id)});
   }
  }
- function retest(){if(!prompt)return;stage.current?.resetStation(prompt.id);setPrompt(null);}
+ function retest(){
+  if(!prompt)return;const redo=prompt.redo??[prompt.id],kept=ask.map(s=>s.id).filter(id=>!redo.includes(id));
+  for(const id of redo)stage.current?.resetStation(id);
+  setPending(p=>[...p.filter(id=>!redo.includes(id)&&!kept.includes(id)),...kept]);setPrompt(null);
+ }
 
  const guide=!ready?['시험 길을 준비하고 있어요…']
-  :prompt?[`${askedZone!.lookFor}의 변화를 떠올려 골라요.`,askedZone!.lookFor]
+  :prompt?(ask.length>1?['두 시험에서 본 것을 함께 골라요.','두 시험']:[`${askedZone!.lookFor}의 변화를 떠올려 골라요.`,askedZone!.lookFor])
   :run.onPad?['발판에서 내려와 모양이 돌아오는지 봐요.','내려와']
   :run.busy&&nearZone?[`${nearZone.lookFor}${hasBatchim(nearZone.lookFor)?'을':'를'} 잘 봐요.`,nearZone.lookFor]
   :nearStation&&nearStation.action==='stomp'&&!isRecorded(save,nearStation)?['「점프」로 발판에 뛰어올라 밟아요.','점프']
@@ -99,7 +117,7 @@ export default function SampleRunStage({onGuide,onClassic}:Props){
  // Standing on a pad, stepping off (any side) is the next move; a stomp station waits for 점프.
  const arrow=run.onPad?'right':towards,stomp=!run.onPad&&nearStation?.action==='stomp'&&!isRecorded(save,nearStation);
  const actionLabel=nearZone&&nearStation?.action!=='stomp'?nearZone.actionLabel:'시험하기';
- return <div ref={root} className="run-stage" data-run-ready={ready} data-near={run.near??''} data-can-act={run.canAct} data-on-pad={run.onPad} data-busy={run.busy} data-prompt={prompt?.id??''}>
+ return <div ref={root} className="run-stage" data-pending={pending.join(' ')} data-run-ready={ready} data-near={run.near??''} data-can-act={run.canAct} data-on-pad={run.onPad} data-busy={run.busy} data-prompt={prompt?.id??''}>
   <div ref={host} className="run-canvas-host"/>
   {!ready&&<div className="run-loading loading" role="status">시험 길을 준비하고 있어요…</div>}
   <div className="run-labels" aria-hidden="true">
@@ -121,12 +139,12 @@ export default function SampleRunStage({onGuide,onClassic}:Props){
    </div>
   </div>
   {prompt&&asked&&<section className="run-prompt tool-panel" aria-live="polite">
-   <h3><img src={`/assets/generated/materials/${asked.sampleId}.webp`} alt="" draggable={false}/>{shortNames[asked.sampleId]}에서 본 것은?</h3>
+   <h3><img src={`/assets/generated/materials/${asked.sampleId}.webp`} alt="" draggable={false}/>{shortNames[asked.sampleId]}{ask.length>1?`: ${ask.map(s=>runZones[s.zone].name).join(' · ')}`:''}에서 본 것은?</h3>
    {/* 안내 글은 보기 위에 둔다. 아래에 끼우면 바닥에 붙은 판이 자라 보기가 밀려 올라가고, 같은 자리를 다시 누르면 다른 보기가 눌렸다. */}
    {prompt.feedback&&<p className="sample-feedback retry" role="status">{prompt.feedback}</p>}
    {stuck&&<p className="run-stuck"><img src="/assets/characters/dandani.webp" alt="단단이" draggable={false}/><span>{watch[asked.action]}</span></p>}
-   <div className="sample-answer-options" data-next-action="true">{stationOptions(asked).map(option=><button key={option} type="button" className={`choice activity-choice ${prompt.answer===option?'selected is-wrong':''}`} aria-pressed={prompt.answer===option} onClick={()=>pick(option)}><span className="activity-choice-label">{option}</span>{prompt.answer===option?<span className="activity-choice-check" aria-hidden="true">↻</span>:<span aria-hidden="true"/>}</button>)}</div>
-   <div className="stage-action-pair"><button type="button" className="secondary full" onClick={retest}>다시 시험하기 ↻</button>{stuck&&<button type="button" className="secondary full" onClick={()=>onClassic()}>기존 방식으로 하기</button>}</div>
+   <div className="sample-answer-options" data-next-action={!prompt.feedback||undefined}>{askOptions(ask).map(option=><button key={option} type="button" disabled={!!prompt.feedback} className={`choice activity-choice ${prompt.answer===option?'selected is-wrong':''}`} aria-pressed={prompt.answer===option} onClick={()=>pick(option)}><span className="activity-choice-label">{option}</span>{prompt.answer===option?<span className="activity-choice-check" aria-hidden="true">↻</span>:<span aria-hidden="true"/>}</button>)}</div>
+   <div className="stage-action-pair"><button type="button" className="secondary full" data-next-action={!!prompt.feedback||undefined} onClick={retest}>다시 시험하기 ↻</button>{stuck&&<button type="button" className="secondary full" onClick={()=>onClassic()}>기존 방식으로 하기</button>}</div>
   </section>}
  </div>;
 }
