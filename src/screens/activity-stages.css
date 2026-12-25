@@ -267,3 +267,6 @@ html[data-reduced=true] .object-marker::after { animation:none; }
 /* S04: 재료 이름 대신 재료 그림을 앞에 둔다(이름은 바로 위 이름표와 왼쪽 카드에 있다). */
 .app .assignment-stage .evidence-card p { display:flex; align-items:center; }
 .app .assignment-stage .evidence-card .material-thumb { width:40px; height:32px; margin-right:8px; }
+/* 2026-12-26 성질을 잘못 고르면 성질 단추가 닫히고(흐리게), 관찰 기록 카드를 눌러 다시 읽으면 열린다. */
+.app .assignment-stage .property-choices.is-shut { opacity:.5; filter:grayscale(.5); }
+.app .assignment-stage .evidence-card[role=button] { cursor:pointer; }

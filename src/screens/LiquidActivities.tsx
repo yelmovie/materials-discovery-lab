@@ -1,5 +1,6 @@
 
 import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {shuffled} from '../domain/challenges';
 import {useGame} from '../state/GameContext';
 import {transfer} from '../domain/model';
 import {useExperimentPlayback} from '../components/ExperimentPlayback';
@@ -63,9 +64,10 @@ function Water({prediction,onSand}:{prediction:ReactNode;onSand:()=>void}){
  </div>}
  </div><div className="tools">{prediction}{!save.predictions.S06?null:step<3?<Panel title={`${step+1}/3 ${pourActions[step]}`}>
  <button className="primary full" data-next-action={!(pouring||auto)||undefined} disabled={pouring||auto} onClick={start}>{pouring||auto?'붓는 중…':'물 붓기'}</button></Panel>:<Panel title="처음 컵에 돌아온 물의 양은?">
- <div className="stage-conclusion-options" data-next-action={!correct||undefined}><Choice ariaLabel="용기에 따라 모양은 바뀌지만, 돌아온 물의 양은 같아." selected={correct} onClick={()=>dispatch({type:'prediction',key:'liquidConclusion',value:'same'})}>물의 양은 같아</Choice><Choice selected={wrong} wrong onClick={()=>dispatch({type:'prediction',key:'liquidConclusion',value:'change'})}>물의 양도 달라져</Choice></div>
+ {/* 2026-12-26 보기 차례는 저장마다 섞고, 「물의 양도 달라져」를 고르면 두 보기가 닫힌다. 「물 다시 옮겨 보기」(repeatLiquid가 고른 답을 지운다)로 다시 부어 보면 열린다. */}
+ <div className="stage-conclusion-options" data-next-action={!correct&&!wrong||undefined}>{shuffled(['same','change'] as const,save.design.attemptId+'S06').map(v=>v==='same'?<Choice key={v} disabled={wrong} ariaLabel="용기에 따라 모양은 바뀌지만, 돌아온 물의 양은 같아." selected={correct} onClick={()=>dispatch({type:'prediction',key:'liquidConclusion',value:'same'})}>물의 양은 같아</Choice>:<Choice key={v} disabled={wrong} selected={wrong} wrong onClick={()=>dispatch({type:'prediction',key:'liquidConclusion',value:'change'})}>물의 양도 달라져</Choice>)}</div>
  {correct&&<button className="primary full sand-entry" data-next-action="true" onClick={onSand}>{sandEntry} <span aria-hidden="true">→</span></button>}
- <button className="secondary full" onClick={()=>dispatch({type:'repeatLiquid'})}>물 다시 옮겨 보기</button>
+ <button className="secondary full" data-next-action={wrong||undefined} onClick={()=>dispatch({type:'repeatLiquid'})}>물 다시 옮겨 보기</button>
  </Panel>}</div></div>;
 }
 function SandTransfer({startPour,onNext,onWater}:{startPour:boolean;onNext?:()=>void;onWater:()=>void}){

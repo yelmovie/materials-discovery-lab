@@ -89,6 +89,10 @@ async function finish(p,id,dir,run){
    await tap(p.locator('.challenge-options .choice').filter({hasText:label('color')}));
    await p.locator('.challenge-feedback.retry').waitFor();check(!(await saved(p)).challengeResults.some(r=>r.id===c.id),'wrong challenge was credited');
    await p.waitForTimeout(500); // 틀린 뒤 450ms는 보기를 받지 않는다(ChallengePanel select)
+   // 2026-12-26 틀리면 보기가 닫히고 「1 직접 탐구」를 다녀와야 열린다.
+   check(await p.locator('.transfer-workspace.is-shut').count()===1,'challenge options stay open after a wrong answer');
+   await tap(p.getByRole('button',{name:'1 직접 탐구'}));await tap(p.getByRole('button',{name:/새 의뢰/}).first());
+   await p.waitForFunction(title=>document.querySelector('#challenge-title')?.textContent===title,c.title);
   }
   if(await p.locator('.concept-brief').count())await tap(p.getByRole('button',{name:'문제 풀기',exact:true})); // 2026-12-07 S02-a 개념 팝업 닫기
   if(c.mode==='classify'){
@@ -159,6 +163,9 @@ async function fullFlow(view){
     const wrong=m.resultFor(experiment,m.materials.find(x=>m.resultFor(experiment,x.id)!==m.resultFor(experiment,current)).id);
     await tap(p.locator('.sample-answer-options .choice').filter({hasText:wrong}));
     await p.locator('.sample-feedback.retry').waitFor();check((await saved(p)).observations.length===0,'wrong observation credited');
+    // 2026-12-26 틀리면 두 보기가 닫히고 「다시 실험 보기」로 다시 보면 열린다.
+    check(await p.locator('.sample-answer-options .choice:disabled').count()===2,'S03 options stay open after a wrong answer');
+    await tap(role(p,/다시 실험 보기/));await p.locator('.sample-answer-options .choice:not(:disabled)').first().waitFor();
    }
    await tap(p.locator('.sample-answer-options .choice').filter({hasText:m.resultFor(experiment,current)}));
    await p.waitForTimeout(2000);
@@ -179,6 +186,7 @@ async function fullFlow(view){
   check(await p.locator('.matter-lab .lab-vessel[data-next-action=true]').evaluateAll(vs=>vs.every(v=>{const r=document.createRange();r.selectNodeContents(v.querySelector('.vessel-label'));return r.getBoundingClientRect().bottom<=v.getBoundingClientRect().bottom-6;})),'S05 next-vessel dashed outline crosses its label');
  for(const name of ['처음 컵','넓은 용기','길쭉한 용기'])await tap(role(p,name+'에 나무토막 옮기기'));
  await tap(role(p,'용기 모양대로 나무토막이 변했어.'));check(!m.canCompleteInvestigation(await saved(p),'S05'),'wrong solid conclusion accepted');
+ check(await p.locator('.stage-conclusion-options .choice:disabled').count()===2,'S05 options stay open after a wrong answer');await tap(role(p,'넓은 용기에 나무토막 옮기기')); // 2026-12-26 용기를 다시 눌러야 열린다
  await tap(role(p,'나무토막의 모양과 크기는 그대로야.'));
  await snapshot('S05');await finish(p,'S05',dir,run);await next(p,'S06');
  where=view+' S06';console.log(where);
@@ -187,6 +195,8 @@ async function fullFlow(view){
  check(await p.locator('.water-balance').textContent().then(s=>s.includes('흘리거나 더하지')),'no no-spill condition');
  await tap(p.locator('.stage-conclusion-options .choice').filter({hasText:'물의 양도 달라져'}));
  check(!m.canCompleteInvestigation(await saved(p),'S06'),'wrong liquid conclusion accepted');
+ check(await p.locator('.stage-conclusion-options .choice:disabled').count()===2,'S06 options stay open after a wrong answer'); // 2026-12-26 「물 다시 옮겨 보기」로 다시 부어야 열린다
+ await tap(role(p,'물 다시 옮겨 보기'));await tap(role(p,'물 붓기'));await p.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).checkpoints.liquidStep===3,KEY,{timeout:30000});
  await tap(p.locator('.stage-conclusion-options .choice').filter({hasText:'물의 양은 같아'}));
  await tap(role(p,'모래 붓기 시작'));
  await tap(role(p,'고체야'));
@@ -197,7 +207,9 @@ async function fullFlow(view){
  const s07=async wrong=>{
   await tap(role(p,'마른 휴지 먼저 확인'));await pause();await pick('안 젖을 것 같아');await pause();await tap(role(p,'컵을 물속에 넣기'));
   await p.locator('.stage-conclusion-options .choice').filter({hasText:'마른 채 그대로야'}).waitFor();
-  if(wrong){await pick('물에 젖었어');await p.locator('.sample-feedback.retry').waitFor();check(!(await saved(p)).checkpoints.closed,'wet tissue answer credited');await pause();}
+  if(wrong){await pick('물에 젖었어');await p.locator('.sample-feedback.retry').waitFor();check(!(await saved(p)).checkpoints.closed,'wet tissue answer credited');await pause();
+   // 2026-12-26 틀리면 두 보기가 닫히고 「다시 해 보기」로 다시 해야 열린다.
+   check(await p.locator('.stage-conclusion-options .choice:disabled').count()===2,'S07 options stay open after a wrong answer');await tap(role(p,'다시 해 보기'));await pause();return s07(false);}
   await pick('마른 채 그대로야');await p.locator('.evidence-card').waitFor();await pause();
  };
  await s07(true);await tap(role(p,'다시 해 보기'));

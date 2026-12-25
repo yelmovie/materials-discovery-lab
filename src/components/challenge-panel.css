@@ -120,3 +120,5 @@ html[data-reduced=true] :is(.marble-ball-btn.is-rolling, .marble-ball-btn.is-rol
   .concept-brief-cards span { grid-column: 1; grid-row: 1 / span 3; margin: 0; gap: 4px; }
   .concept-brief-cards :is(b, p, small) { grid-column: 2; }
 }
+/* 2026-12-26 틀린 뒤 「1 탐구」를 다시 보기 전까지 닫힌 보기·카드·실험대는 흐리게 둔다(누를 수 없다는 표시). */
+.app .live-activity .transfer-workspace.is-shut :is(.challenge-options, .challenge-classify, .challenge-sequence, .hands-on-lab) { opacity: .5; filter: grayscale(.5); }

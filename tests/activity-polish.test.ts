@@ -1,6 +1,6 @@
 // 2026-12-01 세부 활동 고도화: 틀렸을 때의 단계별 도움. (설계에 모자란 기록 찾기는 2026-12-11 공기 물대포로 바꾸며 뺐다.)
 import {describe,expect,it} from 'vitest';
-import {challenges,helpFor} from '../src/domain/challenges';
+import {challenges,helpFor,shuffled} from '../src/domain/challenges';
 
 describe('help after a wrong answer',()=>{
  it('every question has a first hint and a different second clue, and neither is the answer text',()=>{
@@ -27,3 +27,11 @@ describe('help after a wrong answer',()=>{
  });
 });
 
+// 2026-12-26 결론 보기와 문장 조각은 저장마다 섞는다: 같은 저장은 같은 차례, 보기는 하나도 빠지지 않고, 맞는 보기가 늘 첫 자리이지는 않다.
+describe('options shuffled by save',()=>{
+ it('keeps every option, repeats for one save, and moves the first option across saves',()=>{
+  const two=['same','change'] as const;expect(shuffled(two,'a1S05')).toEqual(shuffled(two,'a1S05'));
+  expect(new Set(Array.from({length:40},(_,i)=>shuffled(two,`save${i}S05`)[0])).size).toBe(2);
+  for(const c of challenges)expect(shuffled(c.options,'k'+c.id).map(o=>o.id).sort(),c.id).toEqual(c.options.map(o=>o.id).sort());
+ });
+});

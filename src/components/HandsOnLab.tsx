@@ -7,7 +7,8 @@ import './hands-on-lab.css';
 // 같은 채점·도움말·「다시 도전」 별을 그대로 쓴다. 글을 읽고 고르는 보기는 띄우지 않는다. 그림은 이미 있는 것만 쓴다.
 export const handsOnIds=['S01-d','S06-a','S09-e'] as const;
 // 카드 한 장만 빛나면 답을 알려 주게 된다: 처음엔 카드 줄 전체가 빛나고(needs-card), 맞는 카드·그릇은 첫 자리에 두지 않는다(밀대·물높이는 둘 중 둘째, 물대포는 셋 중 가운데). 한 자리만 누르면 셋을 다 풀 수 없다.
-type Props={id:string;reduced:boolean;struck:string[];solved:boolean;onTry:(option:string)=>void};
+// closed: 틀린 뒤 「1 탐구」를 다시 보기 전까지 실험대가 닫힌다(ChallengePanel).
+type Props={id:string;reduced:boolean;struck:string[];solved:boolean;closed?:boolean;onTry:(option:string)=>void};
 const CARD='/assets/generated/cards/',CANNON='/assets/generated/cannon/',GLASS='/assets/generated/lab-glass.webp';
 
 function useRun(reduced:boolean){
@@ -35,13 +36,13 @@ function SideView({tool}:{tool:'blade'|'bar'}){
   </svg>
  </span>;
 }
-function SqueegeeLab({reduced,struck,solved,onTry}:Props){
+function SqueegeeLab({reduced,struck,solved,closed,onTry}:Props){
  const [run,start]=useRun(reduced),busy=run?.phase==='busy';
  const parts=[{id:'bar',label:'긴 막대',image:`${CARD}maker-metal-v.webp`},{id:'blade',label:'얇은 날',image:`${CARD}maker-rubber-v.webp`}];
  const place=(id:string)=>{if(busy||solved||struck.includes(id))return;start(id,()=>onTry(id));};
  const used=run?.id as 'blade'|'bar'|undefined;
  const gone=(i:number)=>used==='blade'||(used==='bar'&&i%2===0);
- return <div className={`challenge-hero hands-on-lab squeegee-lab${!run?' needs-card':''}`}>
+ return <div inert={closed||undefined} className={`challenge-hero hands-on-lab squeegee-lab${!run?' needs-card':''}`}>
   <p className="lab-instruction">{!run?'날이나 막대를 젖은 유리창에 대고 밀어 봐요.':used==='blade'?'날이 휘어 유리에 꼭 붙었어요.':'막대와 유리 사이에 틈이 남았어요.'}</p>
   <DragBoard variant="cards" label="부품을 유리창으로 끌어 놓아요. 부품을 누른 뒤 유리창을 눌러도 돼요."
    tokens={parts.map(p=>({...p,placed:used===p.id,check:false}))} slots={[{id:'glass',label:'젖은 유리창'}]}
@@ -57,13 +58,13 @@ function SqueegeeLab({reduced,struck,solved,onTry}:Props){
 }
 
 /** S06-a: 길쭉한 용기의 물을 처음 컵(점선)이나 넓은 용기에 다시 붓는다. 처음 컵에선 점선에 꼭 맞고, 넓은 용기에선 낮아진다. */
-function WaterHeightLab({reduced,struck,solved,onTry}:Props){
+function WaterHeightLab({reduced,struck,solved,closed,onTry}:Props){
  const [run,start,reset]=useRun(reduced),busy=run?.phase==='busy';
  const place=(slot:string)=>{const option=slot==='cup'?'return':'wide';if(busy||solved||struck.includes(option))return;playSound('pour');start(slot,()=>onTry(option));};
  // 물이 옮겨 간 곳: 처음 컵 = 점선 높이(60%), 넓은 용기 = 낮게(28%), 길쭉한 용기는 비어 간다.
  const into=run?.id,level=(vessel:string)=>vessel==='tall'?(into?0:82):vessel===into?(vessel==='cup'?60:28):0;
  const vessel=(id:string,name:string)=><div className={`lab-vessel vessel-${id} ${into===id?'is-filling':''}`}><div className="lab-water" style={{height:`${level(id)}%`}}/>{id==='cup'&&<i className="lab-line" aria-hidden="true"/>}<img src={GLASS} alt="" draggable={false}/><span>{name}</span></div>;
- return <div className={`challenge-hero hands-on-lab height-lab${!run?' needs-card':''}`}>
+ return <div inert={closed||undefined} className={`challenge-hero hands-on-lab height-lab${!run?' needs-card':''}`}>
   <p className="lab-instruction">{!run?'길쭉한 용기의 물을 다른 그릇에 부어 봐요.':into==='cup'?'점선에 꼭 맞아요.':'넓은 용기에선 물이 낮아졌어요.'}</p>
   <DragBoard variant="cards" label="길쭉한 용기를 부을 그릇으로 끌어 놓아요. 누른 뒤 그릇을 눌러도 돼요."
    tokens={[{id:'tall',label:'길쭉한 용기',image:GLASS,placed:!!run,check:false}]} slots={[{id:'wide',label:'넓은 용기'},{id:'cup',label:'처음 컵'}]}
@@ -77,13 +78,13 @@ function WaterHeightLab({reduced,struck,solved,onTry}:Props){
 
 /** S09-e: 물대포 마개 옆으로 공기가 샌다. 마개·물·통을 바꿔 끼우고 펌프를 눌러 본다. 고무 마개만 물이 뿜어 나간다.
  * 그림은 S09에서 조립한 물대포(물이 든 병·펌프·호스·노즐) 한 장을 그대로 쓰고, 마개·주전자·상자만 그 위에 얹는다. 뿜는 물은 쏠 때만 보인다. */
-function StopperLab({reduced,struck,solved,onTry}:Props){
+function StopperLab({reduced,struck,solved,closed,onTry}:Props){
  const [fit,setFit]=useState<string|null>(null),[run,start,reset]=useRun(reduced),busy=run?.phase==='busy';
  const tools=[{id:'more',label:'물 더 붓기',image:`${CANNON}jug.webp`},{id:'rubber',label:'고무 마개',image:`${CANNON}stopper-rubber.webp`},{id:'box',label:'종이 상자',image:`${CANNON}paper-box.webp`}];
  const place=(id:string)=>{if(busy||solved||struck.includes(id))return;reset();setFit(id);};
  const pump=()=>{if(!fit||busy||solved)return;playSound('air');start(fit,()=>onTry(fit));};
  const shot=run?.id==='rubber',leak=!!run&&!shot;
- return <div className={`challenge-hero hands-on-lab stopper-lab${!fit?' needs-card':''}`}>
+ return <div inert={closed||undefined} className={`challenge-hero hands-on-lab stopper-lab${!fit?' needs-card':''}`}>
   <p className="lab-instruction">{!fit?'하나를 골라 물대포에 써 보고 펌프를 눌러요.':!run?'펌프를 눌러 봐요.':shot?'물이 힘차게 뿜어 나갔어요.':fit==='box'?'종이 상자가 젖어 버렸어요.':'물은 그대로인데 마개 옆으로 공기가 새요.'}</p>
   <DragBoard variant="cards" label="고른 것을 물대포로 끌어 놓아요. 누른 뒤 물대포를 눌러도 돼요."
    tokens={tools.map(t=>({...t,placed:fit===t.id,check:false}))} slots={[{id:'cannon',label:'물대포'}]}

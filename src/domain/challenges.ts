@@ -33,6 +33,11 @@ export const challenges:Challenge[]=[
 ];
 // Cards replaced in 2026-11 for standards fit. Old saves may still name them.
 export const retiredChallengeIds=['S01-b','S02-b','S04-a','S04-b','S05-b','S07-b','S08-b','S09-a','S09-b','S09-c','S10-a','S10-b','S10-c'];
+/** 저장마다 같은 차례로 섞는다(seed = 저장의 attemptId + 문제). 답이 늘 같은 자리에 있지 않게 한다. */
+export function shuffled<T>(options:readonly T[],seed:string):T[]{
+ let n=[...seed].reduce((sum,c)=>(sum*31+c.charCodeAt(0))>>>0,23);const items=[...options];
+ for(let i=items.length-1;i>0;i--){n=(Math.imul(n,1664525)+1013904223)>>>0;const j=(n>>>16)%(i+1);/* 아래 비트는 주기가 짧아 4지선다가 치우친다 */[items[i],items[j]]=[items[j],items[i]];}return items;
+}
 export const challengesFor=(screen:Screen)=>challenges.filter(c=>c.screen===screen);
 // One line per wrong choice (L3, 2026-12-01): why that pick does not fit what the learner saw, as a place to look again.
 const WHY:Record<string,Record<string,string>>={

@@ -31,6 +31,8 @@ try{
   check(balance.includes('흘리거나 더하지 않아요')&&!balance.includes('%'),'decision displays water quantities before an answer');
   await p.locator('.stage-conclusion-options .choice').filter({hasText:'물의 양도 달라져'}).click();
   check(await p.locator('.sand-entry').count()===0,'wrong water comparison unlocks sand');
+  // 2026-12-26 틀리면 두 보기가 닫히고 「물 다시 옮겨 보기」로 다시 부어야 열린다.
+  await button(p,'물 다시 옮겨 보기').click();await button(p,'물 붓기').click();await p.waitForFunction(KEY=>JSON.parse(localStorage.getItem(KEY)).checkpoints.liquidStep===3,KEY,{timeout:30000});
   await p.locator('.stage-conclusion-options .choice').filter({hasText:'물의 양은 같아'}).click();
   await p.screenshot({path:dir+'/water-return.png'});
   const texture=p.waitForResponse(r=>r.url().endsWith('/sand-quartz.webp')&&r.ok());
