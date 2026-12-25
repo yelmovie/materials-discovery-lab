@@ -26,11 +26,12 @@ const STOPPERS:Candidate[]=[
 // 관찰 기록 문장은 학생이 고른 두 조각(본 것 → 그래서)으로 완성된다. 첫 보기가 맞는 조각이다.
 const FIRE_PIECES={seen:['물이 뿜어 나갔으니','물이 병에 그대로 남았으니'],so:['공기가 물을 밀어냈어.','물이 공기를 밀어냈어.']} as const;
 const USE_PIECES={seen:['펌프를 많이 누를수록 물이 멀리 갔으니','펌프를 몇 번 눌러도 물이 같은 곳에 떨어졌으니'],so:['공기 양으로 쏘는 힘을 바꿀 수 있어.','물이 많아야만 멀리 쏠 수 있어.']} as const;
-function Pieces({pieces,saved,look,onSave}:{pieces:{seen:readonly [string,string];so:readonly [string,string]};saved:boolean;look:string;onSave:()=>void}){
+// where = 무엇을 볼 때인지 좁혀 묻는 말(예: 높은 창문에 쏠 때). 기록 문장 앞에도 붙는다.
+function Pieces({pieces,saved,look,onSave,where=''}:{pieces:{seen:readonly [string,string];so:readonly [string,string]};saved:boolean;look:string;onSave:()=>void;where?:string}){
  const [first,setFirst]=useState(saved),[miss,setMiss]=useState('');
- if(saved)return <div className="evidence-card"><small>관찰 기록 ✓</small><p>{pieces.seen[0]} {pieces.so[0]}</p></div>;
+ if(saved)return <div className="evidence-card"><small>관찰 기록 ✓</small><p>{where}{pieces.seen[0]} {pieces.so[0]}</p></div>;
  const options=first?pieces.so:pieces.seen;
- return <div className="wc-pieces" data-next-action="true"><small>{first?`${pieces.seen[0]} 그래서?`:'무엇이 보였나?'}</small>
+ return <div className="wc-pieces" data-next-action="true"><small>{first?`${pieces.seen[0]} 그래서?`:`${where}무엇이 보였나?`}</small>
   <div className="stage-conclusion-options">{[...options].sort().map(o=><Choice key={o} selected={miss===o} wrong onClick={()=>{if(o!==options[0]){setMiss(o);playSound('retry');return;}setMiss('');if(first)onSave();else{setFirst(true);playSound('select');}}}>{o}</Choice>)}</div>
   {miss&&<p className="sample-feedback retry">{look}</p>}</div>;
 }
@@ -173,17 +174,21 @@ export function CannonUse(){
  // 못 고친 까닭에 맞춰 다음에 누를 것 하나만 빛난다: 병 속이 안 맞았으면 병 속 바꾸기(swap), 공기가 모자랐으면 펌프를 끝까지.
  const [miss,setMiss]=useState<{swap:'water'|'air'|null;text:string}|null>(null);
  const later=useLater(reduced),svg=useRef<SVGSVGElement>(null),grab=useRef<{x:number;y:number;moved:boolean}|null>(null),skip=useRef(false);
- const busy=!!shot&&!shot.done,left=cannonJobs.filter(j=>!jobs.includes(j)),choosing=!target&&left.length>0&&!busy;
+ // 결론은 높은 창문에 덜 눌러 쏜 물(못 닿음)을 본 다음에 묻는다. 첫 발에 세 번 눌러 맞혔으면 창문을 한 번 더 겨눠 덜 눌러 쏘게 한다.
+ const [short,setShort]=useState(false);
+ const busy=!!shot&&!shot.done,left=cannonJobs.filter(j=>!jobs.includes(j));
+ const compare=!left.length&&!short&&save.predictions.cannonUseConclusion!=='amount',locked=(j:CannonJob)=>jobs.includes(j)&&!(compare&&j==='window');
+ const choosing=!target&&(left.length>0||compare)&&!busy;
  const swap=busy||!target?null:miss?.swap??null,need=miss&&!miss.swap?3:1;
  // 고친 뒤 그림을 미리 불러 둬서, 맞히는 순간 바로 바뀌게 한다.
  useEffect(()=>preload([...cannonJobs.map(j=>JOBS[j].after),'clip-open','splash','puff','sparkle']),[]);
  // 고칠 곳을 누르면 노즐이 그쪽을 겨눈다. 이미 고친 곳은 다시 고르지 않는다.
- function pick(j:CannonJob){if(busy||jobs.includes(j))return;if(j!==target)setMiss(null);setTarget(j);setAim(jobAims[j]);setAir(0);if(shot?.done)setShot(null);playSound('select');}
+ function pick(j:CannonJob){if(busy||locked(j))return;if(j!==target)setMiss(null);setTarget(j);setAim(jobAims[j]);setAir(0);if(shot?.done)setShot(null);playSound('select');}
  function pump(){if(busy||!target)return;setAir(n=>Math.min(3,n+1));setPresses(p=>p+1);if(shot?.done)setShot(null);playSound('air');}
  function fire(){
   if(busy||air<1||!target)return;const o=shotOutcome(mode,aim,air);setShot({mode,aim,pumps:air,...o,done:false});playSound(mode==='water'?'pour':'air');
   // 고쳤으면 고칠 곳을 비워서, 남은 곳이 다음 차례로 빛나게 한다. 못 고쳤으면 그곳을 그대로 두고 바꿔서 다시 쏜다.
-  later(1100,()=>{dispatch({type:'cannonShot',mode,aim,pumps:air});setShot(s=>s&&{...s,done:true});setAir(0);if(o.job)setTarget(null);setMiss(o.job?null:{swap:shotSwap(mode,aim),text:o.text});playSound(o.job?'success':'retry');});
+  later(1100,()=>{dispatch({type:'cannonShot',mode,aim,pumps:air});if(mode==='water'&&aim==='high'&&air<3)setShort(true);setShot(s=>s&&{...s,done:true});setAir(0);if(o.job)setTarget(null);setMiss(o.job?null:{swap:shotSwap(mode,aim),text:o.text});playSound(o.job?'success':'retry');});
  }
  function chooseMode(m:'water'|'air'){if(busy)return;setMode(m);setMiss(null);if(shot?.done)setShot(null);playSound('pour');}
  // 노즐을 끌면 가까운 고칠 곳을 겨눈다. 누르면 남은 곳을 차례로 겨눈다.
@@ -194,7 +199,7 @@ export function CannonUse(){
  function up(e:PointerEvent){const g=grab.current;grab.current=null;setDrag(null);if(!g?.moved)return;skip.current=true;window.setTimeout(()=>{skip.current=false;},0);const a=nearest(angleAt(e));pick(cannonJobs.find(j=>jobAims[j]===a)!);}
  const cycle=()=>{if(skip.current){skip.current=false;return;}if(left.length)pick(left[(left.indexOf(target as CannonJob)+1)%left.length]);};
  // 쏜 결과는 아래 안내 한 곳에만 쓴다(패널에 또 쓰지 않는다). 고쳤으면 다음에 누를 곳을 이어서 말한다.
- useActivityGuide(busy?(shot?.mode==='air'?'공기가 어디로 가는지 봐요.':'물이 어디까지 날아가는지 봐요.'):!left.length?(save.predictions.cannonUseConclusion==='amount'?'세 곳을 모두 고쳤어요! 제작소가 환해졌어요.':'세 곳을 모두 고쳤어요! 무엇이 보였는지 골라요.'):shot?.done?shot.text+(shot.job?' 다음에 고칠 곳을 눌러요.':''):!target?'먼저 고칠 곳을 눌러요.':miss?miss.text:air<1?'병 속을 정하고 펌프를 눌러요.':'공기를 더 넣거나, 집게를 풀어 쏴요.',busy||!left.length?undefined:!target?'고칠 곳':swap?'병 속':air<need?'펌프':'쏘기');
+ useActivityGuide(busy?(shot?.mode==='air'?'공기가 어디로 가는지 봐요.':'물이 어디까지 날아가는지 봐요.'):compare?(target!=='window'?'세 곳을 고쳤어요! 높은 창문을 다시 겨눠 봐요.':mode!=='water'?'물을 채우고 펌프를 한 번만 눌러 쏴 봐요.':air<1?'이번에는 펌프를 한 번만 눌러 쏴 봐요.':'집게를 풀어 물이 어디까지 가는지 봐요.'):!left.length?(save.predictions.cannonUseConclusion==='amount'?'세 곳을 모두 고쳤어요! 제작소가 환해졌어요.':'세 곳을 모두 고쳤어요! 무엇이 보였는지 골라요.'):shot?.done?shot.text+(shot.job?' 다음에 고칠 곳을 눌러요.':''):!target?'먼저 고칠 곳을 눌러요.':miss?miss.text:air<1?'병 속을 정하고 펌프를 눌러요.':'공기를 더 넣거나, 집게를 풀어 쏴요.',busy||(!left.length&&!compare)?undefined:compare?(target!=='window'?'고칠 곳':mode!=='water'?'병 속':air<1?'펌프':'쏘기'):!target?'고칠 곳':swap?'병 속':air<need?'펌프':'쏘기');
  useExperimentPlayback({label:'물대포로 세 곳 고치기 재생',enabled:left.length>0&&!busy,run:async flow=>{
   const wait=(ms:number)=>flow.wait(reduced?250:ms);
   for(const [job,m,n] of [['plant','water',1],['lens','air',1],['window','water',3]] as const){
@@ -212,7 +217,7 @@ export function CannonUse(){
    <rect className="wc-gloom" x="0" y="0" width="640" height="340" fill="#3a3350" style={{opacity:left.length*.1}}/>
    {jobs.includes('window')&&<path className="wc-sunbeam" d="M528 104 L604 112 L470 306 L270 306 Z" fill="#fff2a8"/>}
    <image href={`${ART}table.webp`} x="372" y="230" width="124" height="80" preserveAspectRatio="none"/>
-   {cannonJobs.map(j=>{const t=JOBS[j],[x,y,w,h]=t.at,fixed=jobs.includes(j);return <g key={j} className={`wc-grab wc-target ${fixed?'is-done':''} ${j==='lens'&&wetLens?'is-wet':''} ${choosing&&!fixed?'is-hint':''} ${target===j?'is-picked':''}`} data-job={j} {...press(()=>pick(j),busy||fixed)} aria-label={fixed?`${t.place} · 고쳤어요`:`${t.place} 고치러 겨누기`} aria-pressed={target===j}>
+   {cannonJobs.map(j=>{const t=JOBS[j],[x,y,w,h]=t.at,fixed=jobs.includes(j),off=locked(j);return <g key={j} className={`wc-grab wc-target ${fixed?'is-done':''} ${j==='lens'&&wetLens?'is-wet':''} ${choosing&&!off?'is-hint':''} ${target===j?'is-picked':''}`} data-job={j} {...press(()=>pick(j),busy||off)} aria-label={fixed?`${t.place} · 고쳤어요`:`${t.place} 고치러 겨누기`} aria-pressed={target===j}>
     <rect className="wc-hit" x={x-8} y={y-8} width={w+16} height={h+16}/>
     <ellipse className="wc-ring" cx={x+w/2} cy={y+h/2} rx={w/2+9} ry={h/2+9}/>
     <image href={`${ART}${fixed?t.after:t.before}.webp`} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMax meet"/>
@@ -241,8 +246,8 @@ export function CannonUse(){
   </svg>
  </div><div className="tools"><Panel title={`제작소 고치기 · ${jobs.length}/3`}>
   {/* 고칠 곳 목록이 곧 겨누기 단추다. 고칠 곳을 고르기 전에는 이 목록만 빛난다. */}
-  <div className="wc-jobs" role="group" aria-label="고칠 곳" data-next-action={choosing||undefined}>{cannonJobs.map(j=>{const fixed=jobs.includes(j);return <button key={j} type="button" className={`wc-job ${fixed?'done':''} ${choosing&&!fixed?'is-hint':''}`} aria-pressed={target===j} disabled={fixed||busy} onClick={()=>pick(j)}><img src={`${ART}${fixed?JOBS[j].after:JOBS[j].before}.webp`} alt=""/><span>{JOBS[j].name}</span><b aria-hidden="true">{fixed?'✓':target===j?'◎':''}</b></button>;})}</div>
-  {!left.length?<Pieces pieces={USE_PIECES} saved={save.predictions.cannonUseConclusion==='amount'} look="펌프를 누른 횟수와 물이 간 곳을 다시 견줘 봐요." onSave={()=>{dispatch({type:'prediction',key:'cannonUseConclusion',value:'amount'});playSound('record');}}/>
+  <div className="wc-jobs" role="group" aria-label="고칠 곳" data-next-action={choosing||undefined}>{cannonJobs.map(j=>{const fixed=jobs.includes(j),off=locked(j);return <button key={j} type="button" className={`wc-job ${fixed?'done':''} ${choosing&&!off?'is-hint':''}`} aria-pressed={target===j} disabled={off||busy} onClick={()=>pick(j)}><img src={`${ART}${fixed?JOBS[j].after:JOBS[j].before}.webp`} alt=""/><span>{JOBS[j].name}</span><b aria-hidden="true">{fixed?'✓':target===j?'◎':''}</b></button>;})}</div>
+  {!left.length&&!compare?<Pieces pieces={USE_PIECES} where="높은 창문에 쏠 때 " saved={save.predictions.cannonUseConclusion==='amount'} look="펌프를 누른 횟수와 물이 간 곳을 다시 견줘 봐요." onSave={()=>{dispatch({type:'prediction',key:'cannonUseConclusion',value:'amount'});playSound('record');}}/>
    :target&&<>
     <div className="wc-controls" role="group" aria-label="병 속" data-swap={swap??undefined}>
      <Choice selected={mode==='water'} disabled={busy} onClick={()=>chooseMode('water')}>💧 물 채우기</Choice><Choice selected={mode==='air'} disabled={busy} onClick={()=>chooseMode('air')}>💨 물 빼기</Choice>
