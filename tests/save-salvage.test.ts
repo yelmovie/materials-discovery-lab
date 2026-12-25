@@ -10,7 +10,7 @@ function ready():Save{const s=demoSave(freshSave().settings);s.origin='student';
 /** S01 finished through the real reducer, standing in S02 with the umbrella matched. */
 function midRun():Save{
  let s=reduceSave(freshSave(),{type:'navigate',route:'S01'});
- for(const part of ['canopy','frame','handle'] as const)s=reduceSave(s,{type:'inspect',part});
+ for(const part of ['canopy','frame','handle'] as const)s=reduceSave(s,{type:'inspect',part});s=reduceSave(s,{type:'prediction',key:'umbrellaConclusion',value:'many'});
  for(const c of challengesFor('S01'))s=reduceSave(s,{type:'challenge',id:c.id,answer:c.answer});
  s=reduceSave(s,{type:'complete',screen:'S01'});s=reduceSave(s,{type:'navigate',route:'S02'});
  for(const [part,material] of [['canopy','천'],['frame','금속'],['handle','나무']] as const)s=reduceSave(s,{type:'match',part,material,evidence:part});

@@ -125,9 +125,11 @@ export function activityToResume(s:Save,route:unknown):Screen|null {
  const screen=screens.find(x=>x.id===route)?.id as Screen|undefined;
  return screen&&canAccess(s,screen)?screen:null;
 }
+// 학생이 고르는 예상과 결론: 키마다 고를 수 있는 값. S01·S09·S10 결론은 2026-12-25부터(본 것 → 그래서).
+const conclusionValues:Record<string,string[]>={S05:['same','change'],S06:['same','change'],solidConclusion:['same','change'],liquidConclusion:['same','change'],sandConclusion:['solid','liquid'],umbrellaConclusion:['many','one'],cannonConclusion:['air','water'],cannonUseConclusion:['amount','water']};
 export function canComplete(s:Save,id:Screen){return canCompleteInvestigation(s,id)&&challengesFor(id).every(c=>s.challengeResults.some(r=>r.id===c.id&&correctChallenge(c,r.answer)));}
 export function canCompleteInvestigation(s:Save,id:Screen){const c=s.checkpoints;switch(id){
- case 'S01':return c.inspected.length===3;
+ case 'S01':return c.inspected.length===3&&s.predictions.umbrellaConclusion==='many';
  case 'S02':return c.matched.length===3;
  case 'S03':return experiments.every(e=>requiredComparisons[e].every(m=>s.observations.some(o=>o.id===observationId(e,m))));
  case 'S04':return c.assignments.length===2;
@@ -135,8 +137,8 @@ export function canCompleteInvestigation(s:Save,id:Screen){const c=s.checkpoints
  case 'S06':return !!s.predictions.S06&&c.liquidStep===3&&c.sand&&(c.sandStep===3||c.sandStep===undefined&&s.completedScreens.includes('S06'))&&s.predictions.liquidConclusion==='same'&&s.predictions.sandConclusion==='solid';
  case 'S07':return !!c.closed;
  case 'S08':return comparableAir(c.closed,c.open)&&c.airCompared&&c.inflated;
- case 'S09':return c.cannonStep===3;
- case 'S10':return cannonDone(s);
+ case 'S09':return c.cannonStep===3&&s.predictions.cannonConclusion==='air';
+ case 'S10':return cannonDone(s)&&s.predictions.cannonUseConclusion==='amount';
 }}
 
 export type Action =
@@ -187,7 +189,7 @@ export function reduceSave(original:Save,a:Action,admin=false):Save {
  case 'prediction':
   // A guess before a lab (L1): any listed option, changeable; it never gates progress in the domain.
   if(validPrePrediction(a.key,a.value)){s.predictions={...s.predictions,[a.key]:a.value};break;}
-  if(!['S05','S06','solidConclusion','liquidConclusion','sandConclusion'].includes(a.key)||!(a.key==='sandConclusion'?['solid','liquid']:['same','change']).includes(a.value))break;
+  if(!(conclusionValues[a.key]??[]).includes(a.value))break;
   if((a.key==='S05'||a.key==='S06')&&!s.initialPredictions[a.key]&&!s.predictions[a.key])s.initialPredictions[a.key]=a.value;
   s.predictions[a.key]=a.value;break;
  case 'solid':if(s.lastRoute==='S05'&&s.predictions.S05&&[0,1,2].includes(a.container))c.solid=add(c.solid,a.container);break;
@@ -223,6 +225,8 @@ export function practiceSave(s:Save,stage:number):Save {
  for(const id of ids){delete p.deliveries[id];delete p.makerDrafts[id];delete p.predictions[id];delete p.predictions[`pre${id}`];}
  const resets:Partial<Save['checkpoints']>[]=[{inspected:[],matched:[]},{assignments:[],assignmentMaterials:undefined},{solid:[],liquidStep:0,sandStep:0,sand:false},{closed:null,open:null,inflated:false,airCompared:false},{cannonStep:0,cannonJobs:[]}];
  Object.assign(p.checkpoints,resets[stage]);
+ if(stage===0)delete p.predictions.umbrellaConclusion;
+ if(stage===4){delete p.predictions.cannonConclusion;delete p.predictions.cannonUseConclusion;}
  if(stage===1)p.observations=[];
  if(stage===2)for(const key of ['solidConclusion','liquidConclusion','sandConclusion'])delete p.predictions[key];
  return p;
@@ -232,6 +236,6 @@ export function demoSave(settings:Settings):Save {
  s.observations=experiments.flatMap(e=>materials.map(m=>makeObservation(e,m.id,'demo')));
  s.checkpoints={inspected:['canopy','frame','handle'],matched:['canopy','frame','handle'],assignments:['window','bumper'],solid:[0,1,2],liquidStep:3,sandStep:3,sand:true,cannonStep:3,cannonJobs:[...cannonJobs],closed:airTrial(false),open:airTrial(true),inflated:true,airCompared:true};
  s.initialPredictions={S05:'same',S06:'same'};
- s.predictions={S05:'same',S06:'same',solidConclusion:'same',liquidConclusion:'same',sandConclusion:'solid'};
+ s.predictions={S05:'same',S06:'same',solidConclusion:'same',liquidConclusion:'same',sandConclusion:'solid',umbrellaConclusion:'many',cannonConclusion:'air',cannonUseConclusion:'amount'};
  s.evidence=evidenceNames.map((_,i)=>({id:`E0${i+1}`,origin:'demo',observationIds:s.observations.map(o=>o.id),...(i===4?{attemptId:s.design.attemptId,revision:s.design.revision}:{})}));s.reportedRevision=s.design.revision;return s;
 }

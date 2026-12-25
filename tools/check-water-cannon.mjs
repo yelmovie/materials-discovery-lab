@@ -14,7 +14,7 @@ function fixture(at,reduced){
  s.observations=s.observations.map(o=>({...o,origin:'student'}));s.evidence=s.evidence.slice(0,4).map(e=>({...e,origin:'student'}));
  s.completedScreens=['S01','S02','S03','S04','S05','S06','S07','S08',...(at==='S10'?['S09']:[])];s.lastRoute=at;s.lastPhase='activity';s.resumeActivity=at;
  s.challengeResults=s.challengeResults.filter(r=>!/^S(09|10)-/.test(r.id));s.checkpoints.cannonStep=at==='S10'?3:0;s.checkpoints.cannonJobs=[];
- delete s.predictions.preS09;delete s.predictions.preS10;s.reportedRevision=null;s.coreComplete=false;s.completionArchive=[];return s;
+ delete s.predictions.preS09;delete s.predictions.preS10;delete s.predictions.cannonConclusion;delete s.predictions.cannonUseConclusion;s.reportedRevision=null;s.coreComplete=false;s.completionArchive=[];return s;
 }
 const check=(v,msg)=>{if(!v)throw Error(msg);};
 const saved=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);
@@ -83,6 +83,10 @@ try{
   await guide(p,'펌프');for(let i=1;i<=3;i++){await tap(p.locator('.wc-pump'));await p.waitForFunction(n=>document.querySelectorAll('.wc-air-dot').length===n,i*4);}
   await shot('S09-7-air');const clip=p.locator('.wc-clip');await reachable(p,clip,'clip');await tap(clip);
   await p.locator('.wc-build[data-fired="true"]').waitFor({timeout:8000});check(await step()===3,'firing did not finish the build');
+  // 결론 문장은 고르기 전에는 없고, 본 것 → 그래서 두 조각을 고르면 뜬다(2026-12-25). 틀린 조각은 기록하지 않는다.
+  check(!(await tools(p).locator('.evidence-card').count()),'the fire record showed before the student picked');
+  await tap(tools(p).getByRole('button',{name:'물이 병에 그대로 남았으니'}));check(!(await tools(p).locator('.evidence-card').count()),'a wrong piece was recorded');
+  await tap(tools(p).getByRole('button',{name:'물이 뿜어 나갔으니'}));await tap(tools(p).getByRole('button',{name:'공기가 물을 밀어냈어.'}));
   check((await tools(p).locator('.evidence-card').textContent()).includes('밀어냈어'),'fire record missing');
   await shot('S09-8-fired');await layout(p,'S09 fired');
   const finishBtn=p.locator('.activity-footer>button');await p.waitForFunction(()=>{const b=document.querySelector('.activity-footer>button');return b&&!b.disabled&&b.textContent.includes('새 의뢰');});
@@ -136,6 +140,9 @@ try{
   await fire('air','lens',2,'렌즈 먼지',true);check(await jobs()==='lens,plant','lens not credited');await shot10('S10-5-lens');
   await fire('water','window',3,'창문');check(await jobs()==='lens,plant,window','window not credited');
   check(await p.locator('.wc-target.is-done').count()===3,'cleaned pictures not shown');await shot10('S10-6-done');await layout(p,'S10 done');
+  check(!(await p.locator('.tools .evidence-card').count()),'the S10 record showed before the student picked');
+  await tap(p.locator('.tools').getByRole('button',{name:'펌프를 많이 누를수록 물이 멀리 갔으니'}));await tap(p.locator('.tools').getByRole('button',{name:'공기 양으로 쏘는 힘을 바꿀 수 있어.'}));
+  check((await p.locator('.tools .evidence-card').textContent()).includes('공기 양'),'S10 record missing');
   await p.waitForFunction(()=>{const b=document.querySelector('.activity-footer>button');return b&&!b.disabled&&b.textContent.includes('새 의뢰');});
   run.checks.push('S10: short shot, wet lens and air-only lens all explained; three jobs credited once each and shown as fixed');
   await p.reload();await p.locator('.wc-use').waitFor();check(await p.locator('.wc-target.is-done').count()===3,'reload lost the fixed targets');

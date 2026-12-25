@@ -88,9 +88,11 @@ const observations={canopy:'얇고 잘 접혀.',frame:'가늘고 단단해.',han
 function Umbrella({screen,onMessage}:{screen:'S01'|'S02';onMessage:(s:string)=>void}){
  const {save,dispatch}=useGame();const [part,setPart]=useState<UmbrellaPart>('canopy'),[placements,setPlacements]=useState<Record<string,string>>({});
  const [observedPart,setObservedPart]=useState<UmbrellaPart|null>(null),[miss,setMiss]=useState('');
+ // 세 부분을 본 다음: 먼저 「무엇이 보였나」, 그다음 「그래서 무엇일까」(S06 옮기기와 같은 순서). 결론만 저장한다.
+ const concluded=save.predictions.umbrellaConclusion==='many',[seen,setSeen]=useState(concluded),[wrongPick,setWrongPick]=useState('');
  const done=screen==='S01'?save.checkpoints.inspected:save.checkpoints.matched;
  const answerFor={canopy:'천',frame:'금속',handle:'나무'} as const;
- useActivityGuide(screen==='S01'?(done.length===3?'세 부분을 모두 기록했어요!':observedPart===part&&done.includes(part)?'다른 부품 번호를 눌러 관찰해요.':'우산에서 관찰할 부품 번호를 눌러요.'):done.length===3?'세 부품에 재료를 모두 연결했어요!':'재료 카드를 알맞은 부분에 놓아요.',screen==='S01'?'부품 번호':'재료 카드');
+ useActivityGuide(screen==='S01'?(done.length===3?(concluded?'세 부분을 보고 결론을 골랐어요!':seen?'그래서 우산은 어떤 물체일까요?':'세 부분에서 본 것을 골라요.'):observedPart===part&&done.includes(part)?'다른 부품 번호를 눌러 관찰해요.':'우산에서 관찰할 부품 번호를 눌러요.'):done.length===3?'세 부품에 재료를 모두 연결했어요!':'재료 카드를 알맞은 부분에 놓아요.',screen==='S01'?'부품 번호':'재료 카드');
  useExperimentPlayback({label:screen==='S01'?'부품 차례로 관찰':'',enabled:screen==='S01',run:async flow=>{for(const p of ['canopy','frame','handle'] as UmbrellaPart[]){if(flow.isStopped())return;setPart(p);setObservedPart(p);await flow.wait(save.settings.reducedMotion?450:1100);if(!flow.isStopped())dispatch({type:'inspect',part:p});}}});
  function observe(p:UmbrellaPart){setPart(p);setObservedPart(p);if(screen==='S01'&&!done.includes(p)){dispatch({type:'inspect',part:p});playSound('record');}}
  // The part's own observation from activity 1 is the evidence, so placing a card checks it right away.
@@ -100,6 +102,11 @@ function Umbrella({screen,onMessage}:{screen:'S01'|'S02';onMessage:(s:string)=>v
  <ObjectMatter object="우산"/>
  {/* 한 화면 글 줄이기(2026-12-22): 셋을 다 연결하면 「부품 → 재료 ✓」 요약만 남기고, 관찰 글은 그림에서 살펴보는 부품 것만 편다. */}
  <ol className="part-notebook">{(['canopy','frame','handle'] as UmbrellaPart[]).map((p,i)=>{const recorded=done.includes(p),seen=screen==='S02'||recorded,placed=placements[p];return <li key={p} className={`part-observation-card ${recorded?'is-recorded':screen==='S01'?'is-empty':''} ${p===part&&observedPart===p?'is-current':''}`}><i className={`part-texture part-texture-${p}`} aria-hidden="true"/><div><h4>{i+1}. {partNames[p]}{screen==='S02'&&<b className="part-link">{recorded?`→ ${answerFor[p]} ✓`:placed&&miss===p?`→ ${placed}?`:'→ ?'}</b>}</h4>{seen&&(screen==='S01'||done.length<3||p===part&&observedPart===p)&&<p>{observations[p]}</p>}</div>{recorded&&screen==='S01'&&<span className="record-stamp" aria-hidden="true">✓</span>}</li>;})}</ol>
+ {screen==='S01'&&done.length===3&&<div className="umbrella-conclusion" data-next-action={!concluded||undefined}>
+  <h4>{seen?'그래서 우산은?':'세 부분에서 무엇이 보였나?'}</h4>
+  {!seen?<div className="stage-conclusion-options"><Choice selected={wrongPick==='same'} wrong onClick={()=>{setWrongPick('same');onMessage('세 부분의 관찰 기록을 다시 견줘 봐요.');playSound('retry');}}>세 부분 모습이 같아</Choice><Choice selected={false} onClick={()=>{setWrongPick('');setSeen(true);playSound('select');}}>부분마다 모습이 달라</Choice></div>
+  :<div className="stage-conclusion-options"><Choice selected={concluded} onClick={()=>{setWrongPick('');dispatch({type:'prediction',key:'umbrellaConclusion',value:'many'});playSound('record');}}>여러 재료로 만든 물체</Choice><Choice selected={wrongPick==='one'} wrong onClick={()=>{setWrongPick('one');onMessage('부분마다 달랐던 모습을 다시 떠올려 봐요.');playSound('retry');}}>한 가지 재료로 만든 물체</Choice></div>}
+ </div>}
  </Panel></div></div>;
 }
 function SampleRun({onClassic}:{onClassic:(failed?:boolean)=>void}){

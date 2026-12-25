@@ -109,7 +109,7 @@ describe('workshop recovery and villain cards use separate progress',()=>{
   const {freshSave,reduceSave}=await import('../src/domain/model');
   const {challengesFor}=await import('../src/domain/challenges');
   const {ownedRewardCards}=await import('../src/reward-card-set');
-  let s=freshSave();s.lastRoute='S01';s.checkpoints.inspected=['canopy','frame','handle'];
+  let s=freshSave();s.lastRoute='S01';s.checkpoints.inspected=['canopy','frame','handle'];s.predictions.umbrellaConclusion='many';
   for(const c of challengesFor('S01'))s=reduceSave(s,{type:'challenge',id:c.id,answer:[...c.answer]});
   s=reduceSave(s,{type:'complete',screen:'S01'});
   s=reduceSave(s,{type:'navigate',route:'S02'});s.checkpoints.matched=['canopy','frame','handle'];
