@@ -20,12 +20,12 @@ export function Liquid({prediction,onNext}:{prediction:ReactNode;onNext?:()=>voi
 }
 function Water({prediction,onSand}:{prediction:ReactNode;onSand:()=>void}){
  const {save,dispatch}=useGame(),step=save.checkpoints.liquidStep;
- const [volumes,setVolumes]=useState(()=>settled(step)),[pouring,setPouring]=useState(false),[auto,setAuto]=useState(false);
+ const [volumes,setVolumes]=useState(()=>settled(step)),[pouring,setPouring]=useState(false),[auto,setAuto]=useState(false),[tilt,setTilt]=useState(0);
  const correct=save.predictions.liquidConclusion==='same',wrong=save.predictions.liquidConclusion==='change';
  const sandStep=save.checkpoints.sandStep??0;
  const sandEntry=save.checkpoints.sand||sandStep===3?'모래알 관찰로 돌아가기':sandStep>0?'모래 붓기 이어서 보기':'모래 붓기 시작';
- useActivityGuide(!save.predictions.S06?'먼저 예상을 골라요.':step<3?'받는 용기를 봐요.':wrong?'처음 컵에 돌아온 물을 점선과 다시 비교해요.':!correct?'처음 컵의 점선과 물높이를 보고 골라요.':'이제 모래를 부어 봐요.',!save.predictions.S06?'예상':step<3?'물 붓기':!correct?'점선':sandEntry);
- useEffect(()=>{setVolumes(settled(step));setPouring(false);},[step]);
+ useActivityGuide(!save.predictions.S06?'먼저 예상을 골라요.':step<3?'컵을 끌어 기울이거나 「물 붓기」를 눌러요.':wrong?'처음 컵에 돌아온 물을 점선과 다시 비교해요.':!correct?'처음 컵의 점선과 물높이를 보고 골라요.':'이제 모래를 부어 봐요.',!save.predictions.S06?'예상':step<3?'물 붓기':!correct?'점선':sandEntry);
+ useEffect(()=>{setVolumes(settled(step));setPouring(false);setTilt(0);},[step]);
  useEffect(()=>{if(step<3&&volumes[sequence[step][1]]===1000){setPouring(false);dispatch({type:'liquid',step:step+1});}},[volumes,step]);
  // 「물 붓기」 한 번으로 세 용기를 차례로 옮긴다. 받은 용기의 물높이를 견줘 볼 틈을 두고 다음으로 넘어간다.
  const start=()=>{setAuto(true);setPouring(true);playSound('pour');};
@@ -45,11 +45,19 @@ function Water({prediction,onSand}:{prediction:ReactNode;onSand:()=>void}){
   const timer=setInterval(()=>{if(wait-->0)return;const [from,to]=sequence[step];setVolumes(v=>transfer(v,from,to,34));},50);
   return()=>clearInterval(timer);
  },[pouring,step]);
+ // 손으로 기울이는 동안만 붓는다: 입구에 닿는 기울기(0.6)부터 나오고, 더 기울일수록 빨리(단추와 같은 34까지) 나온다. 손을 떼면 멈춘다.
+ const flowing=tilt>=.6?Math.round(10+24*Math.min(1,(tilt-.6)/.4)):0,poured=useRef(false);
+ useEffect(()=>{
+  if(!flowing||step>=3||pouring){poured.current=false;return;}
+  if(!poured.current){poured.current=true;playSound('pour');}
+  const timer=setInterval(()=>{const [from,to]=sequence[step];setVolumes(v=>transfer(v,from,to,flowing));},50);
+  return()=>clearInterval(timer);
+ },[flowing,step,pouring]);
  useExperimentPlayback({label:'세 용기 순서대로 물 붓기',enabled:!!save.predictions.S06&&step<3,run:async flow=>{
   setPouring(false);setAuto(false);let current=[...volumes];
   for(let stage=step;stage<3;stage++){const [from,to]=sequence[stage];while(current[from]>0){if(flow.isStopped())return;current=transfer(current,from,to,100);setVolumes([...current]);await flow.wait(save.settings.reducedMotion?45:90);}await flow.wait(180);}
  }});
- return <div className="activity-grid liquid-stage"><div className="workspace"><ExperimentCanvas kind="liquid" volumes={volumes} reduced={save.settings.reducedMotion} pour={save.predictions.S06&&step<3?sequence[step]:undefined} moving={pouring} onHold={pouring||auto?undefined:down=>{if(down)start();}}/>
+ return <div className="activity-grid liquid-stage"><div className="workspace"><ExperimentCanvas kind="liquid" volumes={volumes} reduced={save.settings.reducedMotion} pour={save.predictions.S06&&step<3?sequence[step]:undefined} moving={pouring} onHold={pouring||auto?undefined:down=>{if(down)start();}} onTilt={pouring||auto||!save.predictions.S06||step>=3?undefined:setTilt}/>
  {save.predictions.S06&&<div className="water-balance" aria-live="off">
   <strong>{correct?'흘리지 않고 되돌렸어요':'흘리거나 더하지 않아요'}</strong>
  </div>}
