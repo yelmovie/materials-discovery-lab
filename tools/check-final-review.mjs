@@ -175,6 +175,8 @@ async function fullFlow(view){
  await tap(p.locator('.prediction-inline .choice').filter({hasText:'용기에 맞춰 달라질 것 같아'}));
  // 2026-12-25 새 의뢰 CSS(.lab-vessel)가 새어 S05 용기 테두리가 칸 밖(화면 아래)으로 밀린 적이 있다.
  check(await p.locator('.matter-lab .lab-vessel').evaluateAll(vs=>vs.length===3&&vs.every(v=>{const o=v.querySelector('.vessel-outline'),a=v.getBoundingClientRect(),b=o?.getBoundingClientRect();return !!b&&b.width>8&&b.height>8&&b.left>=a.left-2&&b.right<=a.right+2&&b.top>=a.top-2&&b.bottom<=a.bottom+2;})),'S05 vessel outline outside its cell');
+  // 2026-12-25 다음 용기 점선(안쪽 6px)이 「옮겨 보기」 글자를 지나간 적이 있다. 이름표 글자는 점선 위에 있어야 한다.
+  check(await p.locator('.matter-lab .lab-vessel[data-next-action=true]').evaluateAll(vs=>vs.every(v=>{const r=document.createRange();r.selectNodeContents(v.querySelector('.vessel-label'));return r.getBoundingClientRect().bottom<=v.getBoundingClientRect().bottom-6;})),'S05 next-vessel dashed outline crosses its label');
  for(const name of ['처음 컵','넓은 용기','길쭉한 용기'])await tap(role(p,name+'에 나무토막 옮기기'));
  await tap(role(p,'용기 모양대로 나무토막이 변했어.'));check(!m.canCompleteInvestigation(await saved(p),'S05'),'wrong solid conclusion accepted');
  await tap(role(p,'나무토막의 모양과 크기는 그대로야.'));
