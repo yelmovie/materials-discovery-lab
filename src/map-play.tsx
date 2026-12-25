@@ -46,20 +46,22 @@ export function MapPlay(p:Props){
   if(!unlocked(k)){p.onMessage(`${worldDestinations[k].name}${josa(worldDestinations[k].name)} 복구하면 이 능력이 열려요.`);return;}
   p.onWalk(mapAbilities[k].at,()=>play(k));
  }
+ // 능력을 쓰기 전에는 길 밖 반짝이에 닿을 수 없다: 막힌 까닭만 말하고 걷지 않는다.
  function collect(k:number){
-  p.onWalk(beside(mapAbilities[k].at),()=>{const fresh=readMapExtras(p.demo);if(fresh.found.includes(k))return;update({...fresh,found:[...fresh.found,k]});playSound('open-shine');});
+  if(!used.includes(k)){p.onMessage(mapAbilities[k].blocked);return;}
+  p.onWalk(mapAbilities[k].hidden,()=>{const fresh=readMapExtras(p.demo);if(fresh.found.includes(k))return;update({...fresh,found:[...fresh.found,k]});playSound('open-shine');});
  }
  const foes=p.encounters.filter(id=>(p.hits[id]??0)<3).map(id=>mapEncounterIds.indexOf(id as typeof mapEncounterIds[number])).filter(i=>i>=0);
  const waiting=p.encounters.filter(id=>(p.hits[id]??0)<3).join();
  useEffect(()=>{if(waiting)preloadRewardArt(waiting.split(','));},[waiting]);
  const places=worldDestinations.map((d,i)=>{const open=p.isOpen(i),done=i===5?p.coreComplete:i<p.recovered;return {d,i,state:(done?'done':!open?'locked':i===p.nextStage||i===5?'current':'open') as MapNodeView['state']};});
- const gems=used.filter(k=>!found.includes(k));
+ const gems=mapAbilities.map((_,k)=>k).filter(k=>unlocked(k)&&!found.includes(k));
  const nodes:MapNodeView[]=[
   ...places.map(({d,i,state})=>({id:d.id,x:d.x,y:d.y,kind:(i===5?'core':'place') as MapNodeView['kind'],state,road:d.node})),
   ...foes.map(i=>({id:`foe-${i}`,...roadNodes[villainRoads[i]],kind:'foe' as const,state:'open' as const,road:villainRoads[i]})),
   {id:'rest',...roadNodes[restRoad],kind:'rest',state:'open',road:restRoad},
   ...mapAbilities.map((a,k)=>({id:`chest-${k}`,...a.at,kind:'chest' as const,state:(!unlocked(k)?'locked':found.includes(k)?'done':'open') as MapNodeView['state'],road:a.road})),
-  ...gems.map(k=>({id:`gem-${k}`,...beside(mapAbilities[k].at),kind:'gem' as const,state:'open' as const})),
+  ...gems.map(k=>({id:`gem-${k}`,...mapAbilities[k].hidden,kind:'gem' as const,state:(used.includes(k)?'open':'locked') as MapNodeView['state']})),
   ...(allCards?[{id:'trophy',...trophySpot,kind:'trophy' as const,state:'open' as const}]:[]),
  ];
  const key=JSON.stringify(nodes);
@@ -70,7 +72,7 @@ export function MapPlay(p:Props){
   {foes.map(i=><button key={`foe-${i}`} type="button" className="map-node" data-node="foe" style={at(roadNodes[villainRoads[i]],60)} aria-label={`${worldDestinations[i].name} 근처의 재료 바꿔치기 봇에게 가기`} onClick={()=>walkToFoe(i,p.onWalk)}/>)}
   <button type="button" className="map-node" data-node="rest" style={at(roadNodes[restRoad],68)} aria-label="쉼터에서 모루의 길 안내 듣기" onClick={()=>p.onWalk(roadNodes[restRoad],p.onRest)}/>
   {mapAbilities.map((a,k)=><button key={a.id} type="button" className="map-node" data-node="chest" data-state={!unlocked(k)?'locked':found.includes(k)?'done':'open'} style={at(a.at,70)} aria-label={`능력 자리: ${a.name}${!unlocked(k)?' · 잠김':found.includes(k)?' · 반짝이 찾음':''}`} onClick={()=>useAbility(k)}/>)}
-  {gems.map(k=><button key={`gem-${k}`} type="button" className="map-node is-gem" data-node="gem" style={at(beside(mapAbilities[k].at),44)} aria-label="숨은 반짝이 줍기" onClick={()=>collect(k)}/>)}
+  {gems.map(k=><button key={`gem-${k}`} type="button" className="map-node is-gem" data-node="gem" data-state={used.includes(k)?'open':'locked'} style={at(mapAbilities[k].hidden,44)} aria-label={used.includes(k)?'숨은 반짝이 줍기':'닿지 않는 반짝이 · 막힌 까닭 듣기'} onClick={()=>collect(k)}/>)}
   {ability&&ability.id!=='rubber'&&<span key={fx!.key} className={`map-ability-fx fx-${ability.id}`} style={at(ability.id==='umbrella'?ability.at:beside(ability.at),0)} aria-hidden="true">{fxParts(ability.id)}</span>}
   <div className="map-ability-bar" role="group" aria-label={`재료 능력 · 숨은 반짝이 ${found.length}/${mapAbilities.length}`}>
    {mapAbilities.map((a,k)=><button key={a.id} type="button" className={`map-ability ${!unlocked(k)?'is-locked':used.includes(k)?'is-used':'is-ready'} ${fx?.k===k?'is-playing':''}`} aria-label={`${a.name}${!unlocked(k)?' · 잠김':used.includes(k)?' · 사용함':''}`} aria-disabled={!unlocked(k)} title={a.name.split(' · ')[0]} onClick={()=>useAbility(k)}><img src={art(`ability-${a.id}`)} alt=""/>{!unlocked(k)&&<img className="map-ability-badge" src={art('badge-lock')} alt=""/>}{found.includes(k)&&<img className="map-ability-badge" src={art('gem')} alt=""/>}</button>)}
