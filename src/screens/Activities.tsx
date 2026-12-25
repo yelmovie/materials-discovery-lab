@@ -47,7 +47,7 @@ function ActivityInner({screen,onFinish,onConcept,onMessage,back}:ActivityProps)
  // 새 의뢰를 틀리면 「1 탐구」를 다시 열 때까지 그 의뢰가 닫힌다(화면 상태만, 저장하지 않음). 틀린 횟수는 탐구를 다녀와도 이어진다.
  const [shut,setShut]=useState(false),[relooked,setRelooked]=useState(false),challengeMemory=useRef<ChallengeMemory>({});
  useEffect(()=>{if(view!=='lab')setRelooked(false);},[view]);
- function openLab(){setView('lab');setRelooked(shut);setShut(false);}
+ function openLab(){setView('lab');setRelooked(r=>r||shut);setShut(false);}
  const [sampleView,setSampleView]=useState<'3d'|'2d'>(()=>screen==='S03'&&!back?firstSampleView(save.settings.reducedMotion,demo,canCompleteInvestigation(save,'S03')):'2d'),[runTry,setRunTry]=useState(0);
  // 3D가 열리지 않으면(그림을 못 받았거나 그리기 장치를 잠깐 잃었을 때) 한 번은 조용히 다시 열어 보고, 그래도 안 되면 기존 방식으로 간다.
  // 그 뒤에도 「3D 시험 길로 하기」 단추는 남겨 둔다(2026-12-12: 한 번 실패하면 그 방문 내내 2D만 나왔다).
