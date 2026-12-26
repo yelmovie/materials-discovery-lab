@@ -62,7 +62,7 @@ export default function WorldCanvas(props:Props){
    pos:MapPoint={...roadNodes.spawn};friendPos:MapPoint={...roadNodes.spawn};trail:MapPoint[]=[];path:MapPoint[]=[];
    lastTarget:number|null=null;doorPath=false;doorLatch=-1;announced=-1;manualOn=false;keys=new Set<string>();elapsed=0;dustAt=0;stepAt=0;facing:MapDirection='down';friendFacing:MapDirection='down';
    drag:{id:number;x:number;y:number;center:MapPoint;moved:boolean}|null=null;center:MapPoint={...roadNodes.spawn};cameraReady=false;lastCamera='';
-   freeCenter:MapPoint|null=null;freeZoom=1;handWas=false;pinch:{gap:number;ratio:number;point:MapPoint}|null=null;
+   freeCenter:MapPoint|null=null;freeZoom=1;handWas=false;panHand=false;handSeen=false;pinch:{gap:number;ratio:number;point:MapPoint}|null=null;
    fingers=new Map<number,MapPoint>();
    glows:{image:Phaser.GameObjects.Image;stage:number;phase:number}[]=[];motes:{dot:Phaser.GameObjects.Arc;x:number;y:number;phase:number}[]=[];
    reveal:{stage:number;time:number;route:MapPoint[];length:number}|null=null;
@@ -132,7 +132,7 @@ export default function WorldCanvas(props:Props){
      if(!this.drag||this.drag.id!==pointer.id||live.current.overview)return;
      const dx=pointer.x-this.drag.x,dy=pointer.y-this.drag.y;
      if(!this.drag.moved&&Math.hypot(dx,dy)<DRAG_THRESHOLD)return;
-     if(!this.drag.moved){this.drag.moved=true;this.freeZoom=camera.zoom/this.normalZoom();beginPan();}
+     if(!this.drag.moved){this.drag.moved=true;this.panHand||=!live.current.hand;this.freeZoom=camera.zoom/this.normalZoom();beginPan();}
      this.freeCenter={x:this.drag.center.x-dx/camera.zoom,y:this.drag.center.y-dy/camera.zoom};
      this.updateCamera(0);
     });
@@ -449,7 +449,7 @@ export default function WorldCanvas(props:Props){
      this.center={x:halfWidth*2>=MAP_WIDTH?MAP_WIDTH/2:Phaser.Math.Clamp(this.center.x,halfWidth,MAP_WIDTH-halfWidth),y:halfHeight*2>=MAP_HEIGHT?MAP_HEIGHT/2:Phaser.Math.Clamp(this.center.y,halfHeight,MAP_HEIGHT-halfHeight)};
     }
     if(hand)this.freeCenter={...this.center};
-    this.handWas=Boolean(p.hand||this.handWas&&p.overview);camera.setZoom(zoom);camera.centerOn(this.center.x,this.center.y);
+    this.handWas=Boolean(p.hand||this.handWas&&p.overview);if(this.handSeen&&!p.hand)this.panHand=false;this.handSeen=!!p.hand;camera.setZoom(zoom);camera.centerOn(this.center.x,this.center.y);
    }
    clearStage:string|null=null;
    drawReactions(){
@@ -458,8 +458,9 @@ export default function WorldCanvas(props:Props){
      const p=live.current;
      encounters=mountMapEncounters({requiredFoes:0,host:element,clearStage:()=>this.clearStage,controls:element.closest('.world-page')?.querySelector<HTMLElement>('.map-next-stack')??element,stages:mapVillainStages.filter(stage=>p.encounterIds.includes(stage.id)),progress:p.mapHits,
       // rewardCardDue: an achievement card is waiting to open (or open), so the villains and their finale wait behind it.
-      blocked:()=>this.isPaused()||!!live.current.overview||!!live.current.hand||!!this.reveal||this.path.length>0||rewardCardDue(),
-      reduced:()=>live.current.reduced,onSave:patch=>{for(const [id,hits] of Object.entries(patch))if(hits>(live.current.mapHits?.[id]??0))live.current.onMapHit(id,hits);},
+      // panHand: hand mode a slide on the map turned on (a palm resting on the tablet does it). It does not lock the attack, and a hit ends it (the hand button's mode still locks).
+      blocked:()=>this.isPaused()||!!live.current.overview||!!live.current.hand&&!this.panHand||!!this.reveal||this.path.length>0||rewardCardDue(),
+      reduced:()=>live.current.reduced,onSave:patch=>{if(this.panHand){this.drag=null;this.panHand=false;live.current.onFollow?.();}for(const [id,hits] of Object.entries(patch))if(hits>(live.current.mapHits?.[id]??0))live.current.onMapHit(id,hits);},
       art:{left:import.meta.env.BASE_URL+'assets/map-encounter/map-villain-poses-left.webp',right:import.meta.env.BASE_URL+'assets/map-encounter/map-villain-poses-right.webp',frames:6},
       palette:'#43e2dc',reach:112,contact:26,// The victory jingle is for a finale without cards: after the full-set jingle it stays silent.
       tone:(kind,hits)=>{if(kind==='victory'&&rewardSetCelebrated())return;playSound(kind==='hit'||kind==='finish'?(hits===1?'map-hit-1':hits===2?'map-hit-2':'map-hit-3'):mapTones[kind]);},

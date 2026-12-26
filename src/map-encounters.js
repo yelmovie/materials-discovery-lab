@@ -167,8 +167,16 @@ export function mountMapEncounters({
     if(last)update({...last,now:time});
   }
   const later=(run,delay)=>{const id=(view??globalThis).setTimeout(()=>{timers.delete(id);if(!closed)run();},delay);timers.add(id);};
-  attack.addEventListener('click',hit,{signal});
+  // 지도에 손바닥이나 다른 손가락이 닿아 있거나 손가락이 8px 넘게 밀리면(안드로이드 크롬) 브라우저가 click을 만들지 않는다.
+  // 그래서 손가락은 뗄 때 직접 때리고(단추 밖 14px까지), 뒤따르는 click은 0.35초만 버린다(12-26, 10번과 같은 방식). 마우스·키보드는 click 그대로.
+  let pressedAt=-Infinity;
+  attack.addEventListener('click',()=>{if(performance.now()-pressedAt>=350)hit();},{signal});
   attack.addEventListener('pointerdown',event=>event.stopPropagation(),{signal});
+  attack.addEventListener('pointerup',event=>{
+    if(event.pointerType==='mouse')return;
+    const r=attack.getBoundingClientRect();if(Math.max(r.left-event.clientX,event.clientX-r.right,r.top-event.clientY,event.clientY-r.bottom)>14)return;
+    pressedAt=performance.now();hit();
+  },{signal});
   let swallowSpace=false;
   view?.addEventListener('keydown',event=>{
     if(attack.hidden||event.defaultPrevented||event.isComposing||event.ctrlKey||event.metaKey||event.altKey||paused()||
