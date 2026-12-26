@@ -93,8 +93,9 @@ function ElasticSample({uid,art,stretchy,transparent,idle,moving,reduced,onPull}
  const strained=!stretchy&&(drag?s>.25:moving);
  function down(side:number){return (e:React.PointerEvent<SVGRectElement>)=>{if(moving||e.button!==0)return;cancelAnimationFrame(anim.current);e.currentTarget.setPointerCapture(e.pointerId);grab.current={x:e.clientX,side,scale:e.currentTarget.ownerSVGElement?.getScreenCTM()?.a||1};setDrag(true);};}
  function move(e:React.PointerEvent){const g=grab.current;if(!g)return;const pull=Math.max(0,(e.clientX-g.x)/g.scale*g.side);set(Math.min(stretchy?1.1:1,pull/75));}
- function up(){const g=grab.current;if(!g)return;grab.current=null;setDrag(false);const v=cur.current;
-  if(v>=(stretchy?.6:.4)&&onPull&&!moving){fromDrag.current=true;onPull();}
+ // 손가락이 끊기면(pointercancel, 떼지 않고 잡음을 잃음) 놓은 것이 아니라서 시험하지 않고 집게만 돌아간다.
+ function up(e:React.PointerEvent){const g=grab.current;if(!g)return;grab.current=null;setDrag(false);const v=cur.current;
+  if(e.type==='pointerup'&&v>=(stretchy?.6:.4)&&onPull&&!moving){fromDrag.current=true;onPull();}
   spring(v);}
  const clamp=(x:number,side:number)=><g className="elastic-clamp" transform={`translate(${x} 0) scale(${side} 1)`}>
   <rect x="-14" y={cy-46} width="34" height="92" rx="6" fill={`url(#${uid}-metal)`} stroke="#4f6660" strokeWidth="2.5"/>

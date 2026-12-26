@@ -30,6 +30,8 @@
 body { margin: 0; }
 /* 화면에 꽉 차게 짠 게임이라 두 손가락 확대가 걸리면 단추와 카드가 화면 밖으로 잘린다(2026-12-12 폴드 제보). 스크롤만 남기고 확대는 막는다. */
 html { touch-action: pan-x pan-y; }
+/* 2026-12-27 지도와 활동은 문서가 스크롤되지 않는다. 손바닥이 밀릴 때 브라우저가 화면 밀기로 보고 모든 손가락을 끊지 않게 한다(안쪽 스크롤 상자는 그대로 밀린다). */
+.world-page, .activity-shell.live-activity { touch-action: none; }
 button, input, select, textarea { font: inherit; }
 button {
   min-width: 48px; min-height: 48px; border: 1px solid #cad7c2;

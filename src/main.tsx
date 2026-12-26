@@ -2,6 +2,7 @@ import {Component,type ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App';
 import {GameProvider} from './state/GameContext';
+import {bindFingerTaps} from './finger-taps';
 import './styles.css';
 import './experience.css';
 import './stage-fit.css';
@@ -10,6 +11,7 @@ class ErrorBoundary extends Component<{children:ReactNode},{failed:boolean}>{sta
 {const n=navigator as Navigator&{deviceMemory?:number};if((n.deviceMemory??8)<=4||(n.hardwareConcurrency||8)<=4)document.documentElement.dataset.lowPower='true';}
 // 2026-12-07 새 배포로 옛 묶음 파일이 사라지면 열려 있던 화면이 지도·활동을 못 불러온다. 연구 기록은 저장돼 있으므로 한 번만 새로 연다(30초 안에 되풀이하지 않는다).
 window.addEventListener('vite:preloadError',event=>{const key='material-workshop-mission.chunk-reload';try{if(Date.now()-Number(sessionStorage.getItem(key))<30000)return;sessionStorage.setItem(key,String(Date.now()));}catch{return;}event.preventDefault();location.reload();});
+bindFingerTaps(window);
 createRoot(document.getElementById('root')!).render(<ErrorBoundary><GameProvider><App/></GameProvider></ErrorBoundary>);
 
 import './glass-surfaces.css';
