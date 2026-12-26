@@ -114,14 +114,17 @@ try{
    await p.locator(`.wc-target.is-picked[data-job="${job}"]`).waitFor({timeout:4000});
   };
   const lit=async name=>{check(await tools(p).getByRole('button',{name}).getAttribute('data-next-action')==='true',`${name} is not the lit next move`);};
-  // swap: 바로 앞에서 병 속이 안 맞아 못 고친 자리다. 그때는 펌프가 아니라 바꿔야 할 병 속 단추 하나만 빛나고, 바꾸면 펌프가 빛난다(2026-12-12).
+  // swap: 바로 앞에서 병 속이 안 맞아 못 고친 자리다. 그때는 펌프가 아니라 바꿔야 할 병 속 단추 하나만 빛나고, 바꾸면 펌프가 빛난다(2026-12-12). 처음 빗나간 곳이면 아무것도 빛나지 않는다(2026-12-26).
   const fire=async(mode,job,pumps,expect,swap=false)=>{
    await pick(job);
-   if(swap)check(await tools(p).locator('.wc-controls').getAttribute('data-swap')===mode&&await tools(p).locator('[data-next-action=true]').count()===0&&await p.locator('.wc-pump.is-hint').count()===0,`after the wrong filling, "${mode}" is not the only lit move`);
+   // 2026-12-26 처음 빗나간 곳은 까닭 글만 먼저 보이고 아무것도 빛나지 않는다(병 속 바꾸기 빛은 같은 곳에서 두 번째로 빗나갈 때부터).
+   if(swap)check(await tools(p).locator('.wc-controls').getAttribute('data-swap')===null&&await tools(p).locator('[data-next-action=true]').count()===0&&await p.locator('.wc-pump.is-hint').count()===0,`after the first wrong filling something is lit before "${mode}"`);
    else await lit(/펌프 누르기/);
    await tap(tools(p).locator('.choice').filter({hasText:mode==='water'?'물 채우기':'물 빼기'}));
    if(swap){check(await tools(p).locator('.wc-controls').getAttribute('data-swap')===null,'the filling hint stays after switching');await lit(/펌프 누르기/);}
    for(let i=0;i<pumps;i++)await tap(i%2?tools(p).getByRole('button',{name:/펌프 누르기/}):p.locator('.wc-pump'));
+   // 2026-12-26 채운 뒤 같은 곳을 한 번 더 눌러도 공기가 남는다(다른 곳으로 바꿀 때만 비운다).
+   if(pumps===3){await tap(p.locator(`.wc-target[data-job="${job}"]`));check(/3\/3/.test(await p.locator('.wc-pump').getAttribute('aria-label')),'tapping the picked place again emptied the air');run.checks.push('tapping the picked place again keeps the air');}
    const go=tools(p).getByRole('button',{name:'집게 풀어 쏘기'});await lit('집게 풀어 쏘기');await reachable(p,go,'fire button');await tap(go);
    // 결과 글은 아래 안내 줄 한 곳에만 나온다(다 끝나면 안내 줄은 예상 비교로 바뀐다).
    await p.waitForFunction(t=>document.querySelector('.next-step')?.textContent.includes(t)||document.querySelectorAll('.wc-target.is-done').length===3,expect,{timeout:8000}).catch(async()=>{throw Error(`${mode}/${job}/${pumps}: guide "${await p.locator('.next-step').textContent()}" lacks "${expect}"`);});

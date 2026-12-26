@@ -189,7 +189,7 @@ export function CannonUse(){
  // 고친 뒤 그림을 미리 불러 둬서, 맞히는 순간 바로 바뀌게 한다.
  useEffect(()=>preload([...cannonJobs.map(j=>JOBS[j].after),'clip-open','splash','puff','sparkle']),[]);
  // 고칠 곳을 누르면 노즐이 그쪽을 겨눈다. 이미 고친 곳은 다시 고르지 않는다.
- function pick(j:CannonJob){if(busy||locked(j))return;if(j!==target)setMiss(null);setTarget(j);setAim(jobAims[j]);setAir(0);if(shot?.done)setShot(null);playSound('select');}
+ function pick(j:CannonJob){if(busy||locked(j))return;if(j!==target){setMiss(null);setAir(0);}setTarget(j);setAim(jobAims[j]);if(shot?.done)setShot(null);playSound('select');}
  function pump(){if(busy||!target)return;setAir(n=>Math.min(3,n+1));setPresses(p=>p+1);if(shot?.done)setShot(null);playSound('air');}
  function fire(){
   if(busy||air<1||!target)return;const o=shotOutcome(mode,aim,air);setShot({mode,aim,pumps:air,...o,done:false});playSound(mode==='water'?'pour':'air');
