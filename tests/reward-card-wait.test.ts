@@ -9,9 +9,10 @@ vi.mock('../src/reward-cards.js',()=>({createRewardCards:()=>({
 })}));
 
 const g=globalThis as Record<string,unknown>;
-const page={map:true,dialog:false};
+const page={map:true,dialog:false,foe:false};
+const speaker={hidden:false,dataset:{hit:'3'},getBoundingClientRect:()=>({left:90,top:80}),style:{getPropertyValue:()=> '57px'}};
 g.document={hidden:false,addEventListener(){},removeEventListener(){},getElementById:()=>({inert:false}),
- querySelector:(selector:string)=>selector==='.world-page'?(page.map?{}:null):selector==='dialog[open]'?(page.dialog?{}:null):null};
+ querySelector:(selector:string)=>selector.startsWith('.map-encounter-foe')&&page.foe?speaker:selector==='.world-page'?(page.map?{}:null):selector==='dialog[open]'?(page.dialog?{}:null):null};
 g.window=globalThis;
 g.Audio=class{src='';volume=1;currentTime=0;paused=true;play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}removeAttribute(){}load(){}};
 g.AudioContext=undefined;
@@ -20,7 +21,7 @@ const art={ready:true};
 g.Image=class{src='';get complete(){return art.ready;}};
 
 describe('an achievement card waits for the villain\'s parting line',()=>{
- beforeEach(()=>{vi.useFakeTimers();vi.setSystemTime(100000);reveals.length=0;page.map=true;page.dialog=false;art.ready=true;});
+ beforeEach(()=>{vi.useFakeTimers();vi.setSystemTime(100000);reveals.length=0;page.map=true;page.dialog=false;page.foe=false;speaker.hidden=false;art.ready=true;});
  afterEach(()=>{reveals.forEach(r=>r.close());vi.useRealTimers();});
 
 
@@ -56,6 +57,18 @@ describe('an achievement card waits for the villain\'s parting line',()=>{
   expect(rewardCardDue(),'an open card holds the villains and the finale').toBe(true);
   reveals[0].close();await vi.advanceTimersByTimeAsync(0);
   expect(rewardCardDue()).toBe(false);
+ });
+
+ it.each([false,true])('does not cover a visible departing speaker with the reward (reduced=%s)',async reduced=>{
+  const {earnRewardCard}=await import('../src/reward-card-set');
+  page.foe=true;
+  earnRewardCard('core',{core:3},reduced);
+  await vi.advanceTimersByTimeAsync(reduced?2750:3350);
+  expect(reveals).toHaveLength(0);
+  speaker.hidden=true;
+  await vi.advanceTimersByTimeAsync(130);
+  expect(reveals).toHaveLength(1);expect(reveals[0].index).toBe(5);
+  reveals[0].close();await vi.advanceTimersByTimeAsync(0);
  });
 
  it('a line that is being read: the card opens 360 ms after it ends, and the finale is held from the moment the bubble has gone',async()=>{

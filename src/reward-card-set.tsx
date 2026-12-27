@@ -57,8 +57,8 @@ export const rewardSetCelebrated=(now=Date.now())=>celebratedAt>0&&now-celebrate
  * WorldCanvas adds it to the villains' blocked(), so the all-villains finale (2.92 s after the last hit) cannot slip in ahead of a card that waits for a voice or a dialog,
  * and its dialog and song open only after the jingle has ended, also when the celebration is closed early. */
 export const rewardCardDue=(now=Date.now())=>due.size>0||[...held.values()].some(at=>now>=at)||soundPlaying('card-complete');
-// The villain leaves in about 0.7 s, but its parting line is still being read then and effects stay silent under a voice
-// (services/audio.ts playSound). So the card waits until no voice has sounded for CLEAR ms (a line that is still loading counts); PATIENCE caps that wait.
+// EXIT and EXIT_CALM are the minimum delays when the actor is already off screen.
+// A visible speaker must finish leaving. PATIENCE bounds the wait if rendering or media stalls.
 const EXIT=760,EXIT_CALM=520,POLL=120,CLEAR=360,PATIENCE=8000,BUBBLE=2750;
 
 /** The slot strip before the sound button. The shared module draws and fills it; React only hosts it. */
@@ -81,13 +81,14 @@ export function earnRewardCard(id:string,hits:Hits,reduced:boolean){
  const open=()=>{
   // The map was left first: the card simply sits in its slot.
   if(!document.querySelector('.world-page')){flying.delete(index);due.delete(index);held.delete(index);rewardCards().syncSlots(shown(hits));return;}
-  // The villain is gone before a long line ends: the card still flies out of the place where it was last seen.
+  // Remember the last visible position so the card flies from the departing villain.
   const foe=document.querySelector<HTMLElement>(`.map-encounter-foe[data-encounter="${id}"]`),box=foe&&!foe.hidden?foe.getBoundingClientRect():undefined;
   if(box)origin={x:box.left,y:box.top-(parseFloat(foe!.style.getPropertyValue('--encounter-size'))||0)/2};
   const now=Date.now();
   clearSince=mediaQuiet()||lineBusy()?0:clearSince||now;
   // The art counts like a voice: the card waits for it too, at most PATIENCE (complete is also true for a picture that failed).
-  if(now<ready||(!clearSince||now-clearSince<CLEAR||!art.complete)&&now-earned<PATIENCE){window.setTimeout(open,POLL);return;}
+  const departing=foe&&!foe.hidden&&foe.dataset.hit==='3';
+  if(now<ready||(departing||!clearSince||now-clearSince<CLEAR||!art.complete)&&now-earned<PATIENCE){window.setTimeout(open,POLL);return;}
   // It is the card's turn from here, also while it waits for a dialog.
   due.add(index);held.delete(index);
   // A dialog opened in the meantime goes first.

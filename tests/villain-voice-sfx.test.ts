@@ -93,3 +93,45 @@ describe('a villain bubble waits for its own voice',()=>{
   }finally{vi.useRealTimers();}
  });
 });
+
+describe('last hit and departure',()=>{
+ it.each([
+  {voice:true,calm:false,wait:0},{voice:true,calm:true,wait:0},
+  {voice:false,calm:false,wait:0},{voice:false,calm:true,wait:0},
+  {voice:true,calm:false,wait:1900},{voice:true,calm:true,wait:1900},
+ ])('keeps the speaker until the end of the line (voice=$voice, reduced=$calm, queue=$wait)',async({voice,calm,wait})=>{
+  vi.useFakeTimers();
+  try{
+   const {mountMapEncounters}=await import('../src/map-encounters.js');
+   let clock=1000,talking=false;
+   const view={performance:{now:()=>clock},setTimeout,clearTimeout,addEventListener(){},HTMLElement:El,matchMedia:()=>({matches:false})};
+   const doc:any={defaultView:view,hidden:false,activeElement:null,createElement:()=>new El(doc),createElementNS:()=>new El(doc),querySelector:()=>null,querySelectorAll:()=>[]};
+   doc.head=new El(doc);
+   const host=new El(doc),saved=vi.fn(),exit=vi.fn();
+   const map=mountMapEncounters({host:host as never,stages:[{id:'core',name:'코어',x:100,y:100,lines:['앗!'],finish:'돌려줄게!'}],
+    progress:{core:2},onSave:saved,reduced:()=>calm,art:{left:'a.png',frames:6},
+    tone:kind=>{if(kind==='exit')exit();},
+    say:text=>{if(voice&&text==='돌려줄게!')setTimeout(()=>{talking=true;},wait);},speaking:text=>talking&&text==='돌려줄게!'});
+   const all=(el:El):El[]=>[el,...el.children.flatMap(all)];
+   const get=(name:string)=>all(host).find(el=>el.className==='map-encounter-'+name)!;
+   const foe=get('foe'),bubble=get('say'),attack=get('attack');
+   const step=(ms:number)=>{clock+=ms;vi.advanceTimersByTime(ms);map.update({hero:{x:110,y:100},project:p=>p,now:clock});};
+   step(0);attack.listeners.click();step(90);
+   expect(saved).toHaveBeenCalledWith({core:3});
+   step(300);step(700);attack.listeners.click();
+   const visible=()=>{expect(foe.hidden).toBe(false);expect(bubble.hidden).toBe(false);expect(foe.dataset.exited).toBe('false');expect(exit).not.toHaveBeenCalled();};
+   visible();
+   if(voice){
+    if(wait)step(wait-700);
+    step(wait?4730:3700);visible();talking=false;step(180);visible();step(30);
+   }else{step(1740);visible();step(20);}
+   if(!calm){
+    expect(bubble.hidden).toBe(true);expect(foe.dataset.exited).toBe('true');
+    step(580);expect(foe.hidden).toBe(false);step(30);
+   }
+   expect(foe.hidden).toBe(true);expect(saved).toHaveBeenCalledTimes(1);
+   step(1000);expect(exit).toHaveBeenCalledTimes(1);
+   map.destroy();
+  }finally{vi.useRealTimers();}
+ });
+});
