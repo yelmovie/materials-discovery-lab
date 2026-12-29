@@ -1,59 +1,95 @@
-import {useEffect,useRef,useState,type CSSProperties} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {DragBoard} from './DragBoard';
 import {playSound} from '../services/audio';
 import './hands-on-lab.css';
 
 // 2026-12-25 새 의뢰 세 개를 손으로 푼다(S05-a 쇠구슬 방식). 학생이 해 본 행동이 곧 지금 있는 보기 번호(onTry)가 되어
-// 같은 채점·도움말·「다시 도전」 별을 그대로 쓴다. 글을 읽고 고르는 보기는 띄우지 않는다. 그림은 이미 있는 것만 쓴다.
+// 같은 채점·도움말·「다시 도전」 별을 그대로 쓴다. 글을 읽고 고르는 보기는 띄우지 않는다.
 export const handsOnIds=['S01-d','S06-a','S09-e'] as const;
 // 카드 한 장만 빛나면 답을 알려 주게 된다: 처음엔 카드 줄 전체가 빛나고(needs-card), 맞는 카드·그릇은 첫 자리에 두지 않는다(밀대·물높이는 둘 중 둘째, 물대포는 셋 중 가운데). 한 자리만 누르면 셋을 다 풀 수 없다.
 // closed: 틀린 뒤 「1 탐구」를 다시 보기 전까지 실험대가 닫힌다(ChallengePanel).
 type Props={id:string;reduced:boolean;struck:string[];solved:boolean;closed?:boolean;onTry:(option:string)=>void};
-const CARD='/assets/generated/cards/',CANNON='/assets/generated/cannon/',GLASS='/assets/generated/lab-glass.webp';
+const CANNON='/assets/generated/cannon/',GLASS='/assets/generated/lab-glass.webp';
 
 function useRun(reduced:boolean){
  const [run,setRun]=useState<{id:string;phase:'busy'|'seen'}|null>(null),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
  useEffect(()=>()=>clearTimeout(timer.current),[]);
  // 결과가 그림으로 다 보인 뒤에 채점한다.
- const start=(id:string,then:()=>void)=>{clearTimeout(timer.current);setRun({id,phase:'busy'});timer.current=setTimeout(()=>{setRun({id,phase:'seen'});then();},reduced?300:1500);};
+ const start=(id:string,then:()=>void,duration=1500)=>{clearTimeout(timer.current);setRun({id,phase:'busy'});timer.current=setTimeout(()=>{setRun({id,phase:'seen'});then();},reduced?300:duration);};
  return [run,start,()=>setRun(null)] as const;
 }
 
-/** S01-d: 얇은 날과 긴 막대를 젖은 유리에 대고 민다. 날은 휘어 붙어 물기를 걷고, 막대는 창틀·창살에 걸려 틈이 남아 물방울이 군데군데 남는다. */
-// 물방울 자리(창문 그림 안 %): 유리 네 칸 안에만 둔다. 홀수 번째는 막대가 못 걷는 자리.
-const DROPS=[[32,34],[40,24],[64,30],[72,42],[30,62],[40,74],[62,66],[70,58]];
-const SWEEP={from:12,to:88,ms:1200}; // 밀대가 지나가는 높이(창문 그림 %)와 시간. 물방울은 날이 닿는 때에 맞춰 없어진다.
-// 옆에서 본 모습: 유리는 창틀·창살보다 낮다. 휘는 날은 유리까지 내려가 붙고, 곧은 막대는 창틀·창살에 걸려 틈이 남는다.
-function SideView({tool}:{tool:'blade'|'bar'}){
- return <span className="lab-side" aria-label={tool==='blade'?'옆에서 보면 날이 유리에 붙어 있어요':'옆에서 보면 막대와 유리 사이에 틈이 있어요'}>
-  <b>옆에서 본 모습</b>
-  <svg viewBox="0 0 160 76" aria-hidden="true">
-   <rect x="6" y="52" width="148" height="12" rx="2" fill="#bfe6f5" stroke="#5a4326" strokeWidth="2.5"/><path d="M12 56 H148" stroke="#fff" strokeWidth="2" opacity=".8"/>
-   {[[6,16],[74,12],[140,16]].map(([x,w])=><rect key={x} x={x} y="36" width={w} height="28" rx="3" fill="#c8823f" stroke="#5a4326" strokeWidth="2.5"/>)}
-   {tool==='bar'?<><rect x="4" y="24" width="152" height="12" rx="3" fill="#c9d3da" stroke="#5a4326" strokeWidth="2.5"/><path d="M8 28 H152" stroke="#fff" strokeWidth="2" opacity=".7"/>
-     {[40,112].map(x=><image key={x} href={`${CARD}raindrop.webp`} x={x} y="38" width="10" height="14"/>)}</>
-    :[10,7].map((w,i)=><path key={w} d="M6 33 H22 C30 33 30 51 38 51 H70 C76 51 76 33 80 33 C84 33 84 51 90 51 H122 C130 51 130 33 138 33 H154" fill="none" stroke={i?'#d24a43':'#5a4326'} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round"/>)}
-  </svg>
- </span>;
-}
+/** S01-d. The tool head and both water layers share the same glass coordinates.
+ * A swipe controls the contact line. Dropping a part or tapping the pane completes
+ * the same stroke, including for keyboard users. */
+export const SQUEEGEE='/assets/generated/squeegee/';
+const parts=[{id:'bar',label:'긴 막대'},{id:'blade',label:'얇은 날'}];
 function SqueegeeLab({reduced,struck,solved,closed,onTry}:Props){
- const [run,start]=useRun(reduced),busy=run?.phase==='busy';
- const parts=[{id:'bar',label:'긴 막대',image:`${CARD}maker-metal-v.webp`},{id:'blade',label:'얇은 날',image:`${CARD}maker-rubber-v.webp`}];
- const place=(id:string)=>{if(busy||solved||struck.includes(id))return;start(id,()=>onTry(id));};
- const used=run?.id as 'blade'|'bar'|undefined;
- const gone=(i:number)=>used==='blade'||(used==='bar'&&i%2===0);
- return <div inert={closed||undefined} className={`challenge-hero hands-on-lab squeegee-lab${!run?' needs-card':''}`}>
-  <p className="lab-instruction">{!run?'날이나 막대를 젖은 유리창에 대고 밀어 봐요.':used==='blade'?'날이 휘어 유리에 꼭 붙었어요.':'막대와 유리 사이에 틈이 남았어요.'}</p>
-  <DragBoard variant="cards" label="부품을 유리창으로 끌어 놓아요. 부품을 누른 뒤 유리창을 눌러도 돼요."
-   tokens={parts.filter(p=>!struck.includes(p.id)).map(p=>({...p,placed:used===p.id,check:false}))} slots={[{id:'glass',label:'젖은 유리창'}]}
-   onPlace={id=>place(id)} renderTargets={({picked,place:put})=><button type="button" className={`lab-scene squeegee-glass ${picked?'is-awaiting':''}`} data-drop-slot="glass" aria-label={picked?'유리창에 대고 밀기':'젖은 유리창'} onClick={()=>picked&&put('glass')}>
-    <span className="lab-pane" style={{'--sweep-from':`${SWEEP.from}%`,'--sweep-to':`${SWEEP.to}%`,'--sweep-ms':`${reduced?0:SWEEP.ms}ms`} as CSSProperties}>
-     <img className="lab-window" src={`${CANNON}window-clean.webp`} alt="" draggable={false}/>
-     {DROPS.map(([x,y],i)=><img key={i} className={`lab-drop ${gone(i)?'is-wiped':''}`} style={{left:`${x}%`,top:`${y}%`,transitionDelay:gone(i)&&!reduced?`${Math.round((y-SWEEP.from)/(SWEEP.to-SWEEP.from)*SWEEP.ms)}ms`:undefined}} src={`${CARD}raindrop.webp`} alt="" draggable={false}/>)}
-     {used&&<img className={`lab-wiper is-${used} ${busy?'is-sweeping':'is-done'}`} src={parts.find(p=>p.id===used)!.image} alt="" draggable={false}/>}
-    </span>
-    {used&&run?.phase==='seen'&&<SideView tool={used}/>}
-   </button>}/>
+ const [run,start]=useRun(reduced);
+ const busy=run?.phase==='busy',locked=closed||solved||busy;
+ const swipe=useRef<{pointer:number;startY:number;height:number}|null>(null);
+ const progress=useRef(0);
+ const glass=useRef<HTMLSpanElement>(null);
+ const moveTo=(fraction:number)=>{
+  progress.current=fraction;
+  glass.current?.style.setProperty('--stroke',fraction*100+'%');
+ };
+ const cancel=(pointer:number)=>{
+  if(swipe.current?.pointer!==pointer)return;
+  swipe.current=null;
+  moveTo(0);
+ };
+ function place(id:string){
+  if(locked||struck.includes(id))return;
+  swipe.current=null;
+  const ms=Math.round(1200*(1-progress.current));
+  glass.current?.style.setProperty('--sweep-ms',ms+'ms');
+  start(id,()=>{moveTo(0);onTry(id);},ms+280);
+ }
+ return <div className={`challenge-hero hands-on-lab squeegee-lab${!run?' needs-card':''}`} inert={locked||undefined}>
+  <DragBoard variant="cards" label="부품을 골라 유리창을 아래로 쓸거나 눌러 보세요."
+   tokens={parts.filter(p=>!struck.includes(p.id)).map(p=>({...p,image:SQUEEGEE+p.id+'-edge.webp',placed:run?.id===p.id,check:false}))}
+   slots={[{id:'glass',label:'유리창',disabled:locked}]} onPlace={place}
+   renderTargets={({picked,place:put})=>{
+    const tool=picked??run?.id,seen=!picked&&run?.phase==='seen';
+    const guide=seen?(tool==='blade'?'물기가 말끔히 걷혔어요.':'물방울이 군데군데 남았어요.')
+     :busy?'밀대가 지나간 자리를 살펴봐요.':picked?'유리창을 아래로 쓸거나 톡 눌러요.':'밀대에 끼울 부품을 골라요.';
+    return <>
+     <p className="lab-instruction" role="status">{guide}</p>
+     <button type="button" data-drop-slot="glass" disabled={locked}
+      className={`lab-scene squeegee-glass${picked?' is-awaiting':''}${busy?' is-sweeping':''}${seen?' is-done':''}`}
+      aria-label={picked?'유리창에 대고 밀기':seen?guide:'젖은 유리창'}
+      onPointerDown={e=>{
+       if(!picked||locked||swipe.current||e.button!==0||!glass.current)return;
+       e.currentTarget.setPointerCapture(e.pointerId);
+       swipe.current={pointer:e.pointerId,startY:e.clientY,height:glass.current.getBoundingClientRect().height};
+      }}
+      onPointerMove={e=>{
+       const s=swipe.current;
+       if(!s||s.pointer!==e.pointerId||reduced)return;
+       // A stroke only removes water. Moving the finger back does not put it back.
+       moveTo(Math.min(1,Math.max(progress.current,(e.clientY-s.startY)/s.height)));
+      }}
+      onPointerUp={e=>{
+       if(swipe.current?.pointer!==e.pointerId)return;
+       swipe.current=null;
+       put('glass');
+      }}
+      onPointerCancel={e=>cancel(e.pointerId)} onLostPointerCapture={e=>cancel(e.pointerId)}
+      onClick={()=>{if(picked&&!locked&&!swipe.current)put('glass');}}>
+      <span className="lab-pane" aria-hidden="true">
+       <img className="lab-window" src={SQUEEGEE+'window.webp'} alt="" draggable={false}/>
+       <span className="lab-glass" ref={glass}>
+        {tool==='bar'&&<img className="lab-traces" src={SQUEEGEE+'water.webp'} alt="" draggable={false}/>}
+        <img className="lab-wet" src={SQUEEGEE+'water.webp'} alt="" draggable={false}/>
+        {tool&&!seen&&<span className="lab-wiper">
+         <img src={SQUEEGEE+tool+'.webp'} alt="" draggable={false}/>
+        </span>}
+       </span>
+      </span>
+     </button>
+    </>;
+   }}/>
  </div>;
 }
 

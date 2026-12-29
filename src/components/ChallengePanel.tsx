@@ -6,7 +6,7 @@ import {npcNames,type Screen} from '../domain/model';
 import {DragBoard} from './DragBoard';
 import {MissionBurst} from './MissionBurst';
 import {MarbleLab} from './MarbleLab';
-import {HandsOnLab,handsOnIds} from './HandsOnLab';
+import {HandsOnLab,handsOnIds,SQUEEGEE} from './HandsOnLab';
 import {Modal} from './Modal';
 import './challenge-panel.css';
 import './sequence-board.css';
@@ -47,7 +47,7 @@ const CHOICE_ART:Record<string,Record<string,string>>={
 };
 // 문제 옆 큰 그림(고르기 문제). 없으면 공방 의뢰 그림을 크게 쓴다. 분류 문제는 카드 자체가 그림이라 옆 그림을 두지 않는다.
 // 2026-12-01: 공방 공통 그림 대신 그 문제의 대상 그림(같은 재료 두 방울, 넓은 그릇과 길쭉한 컵, 모래 더미, 물속의 거꾸로 선 컵, 비옷).
-const HERO_ART:Record<string,string>={'S01-d':'/assets/generated/cards/squeegee.webp','S01-e':'/assets/generated/cards/squeegee.webp','S04-c':'/assets/generated/cards/boots.webp',
+const HERO_ART:Record<string,string>={'S01-e':SQUEEGEE+'blade.webp','S04-c':'/assets/generated/cards/boots.webp',
  'S03-a':'/assets/generated/cards/fair-drop.webp','S06-a':'/assets/generated/cards/water-height.webp','S06-b':'/assets/generated/sand-observation.webp','S07-a':'/assets/generated/cards/cup-tissue.webp','S07-c':'/assets/generated/cards/cup-tissue.webp','S08-a':'/assets/generated/cards/cup-tissue.webp','S09-e':'/assets/generated/cannon/water-cannon.webp','S10-d':'/assets/generated/cards/bicycle.webp'};
 // 2026-12-09 차례로 놓기 카드 그림(S08-a): 물통 속 거꾸로 든 컵의 세 장면(2026-12-11 구멍 대신 컵을 살짝 기울인다. tilt = 입구 가운데를 축으로 돈 각도). 새 그림 파일 없이 SVG로 그린다(level = 컵 속 물 높이 y, 36이 가득).
 // 보기 id에 그림이 없으면 글만 있는 카드가 된다.
@@ -128,7 +128,7 @@ export function ChallengePanel({screen,onControlsChange,shut=false,onShut,memory
   if(from>=0)next[from]=to>=0?next[to]:'';if(to>=0)next[to]=id;setAnswer(next);setFeedback('');setWrong(false);if(next.every(Boolean))check(next);}
  function advance(){if(timer.current)clearTimeout(timer.current);timer.current=null;setCelebrate(null);setAnswer([]);setFeedback('');setWrong(false);}
  // How to answer is said once, in the activity footer's guide row.
- const instruction=!current?'':labPending?'쇠구슬을 끌어 넓은 그릇에 넣어요.':handsOn&&!celebrate?'왼쪽 실험대에서 끌거나 눌러서 해 봐요.':current.mode==='choice'?'알맞은 것 하나를 골라요.':current.mode==='multi'?`맞는 것 ${current.answer.length}개를 골라요.`:current.mode==='sequence'?'카드를 끌어 차례대로 놓아요.':'카드를 끌어 칸에 놓아요.';
+ const instruction=!current?'':labPending?'쇠구슬을 끌어 넓은 그릇에 넣어요.':current.id==='S01-d'? '':handsOn&&!celebrate?'왼쪽 실험대에서 끌거나 눌러서 해 봐요.':current.mode==='choice'?'알맞은 것 하나를 골라요.':current.mode==='multi'?`맞는 것 ${current.answer.length}개를 골라요.`:current.mode==='sequence'?'카드를 끌어 차례대로 놓아요.':'카드를 끌어 칸에 놓아요.';
  const awaitingWrapUp=replay===null&&!!celebrate&&done.length===list.length;
  // During the replay round the footer button is the one way on (I1): next question, then back to the finished stage.
   // While a wrong-answer note is up it already says what to do, so the footer row stays empty (one line, not two).
@@ -162,12 +162,13 @@ export function ChallengePanel({screen,onControlsChange,shut=false,onShut,memory
   {replay===null&&celebrate&&done.length===list.length&&<MissionBurst label="의뢰 완료!"/>}
   <p className="replay-badge">{replay!==null?`다시 도전 ${replay+1}/${list.length}`:`${npcNames[stageIndex]}의 새 의뢰`}</p>
   <div className="challenge-heading">{!hasHero&&!art&&<img className="challenge-art" src={TITLE_ART[current.id]??questArt} alt="" aria-hidden="true" onError={e=>{e.currentTarget.style.display='none';}}/>}<div><h2 id="challenge-title">{current.title}</h2></div></div>
+  {current.id==='S01-d'&&<img className="squeegee-example" src={SQUEEGEE+(wrong?'bar':'blade')+'.webp'} alt={wrong?'긴 막대를 끼운 물기 밀대':'빨간 날과 은색 막대가 달린 물기 밀대'} draggable={false}/>}
   {labPending?<p className="challenge-prompt marble-wait">쇠구슬을 옮기면 문제가 나와요.</p>:<>{/* Once a card task is solved its instruction is stale; the result and the evidence line say the rest. */}{!(celebrate&&(current.mode==='classify'||current.mode==='sequence'))&&<p className="challenge-prompt">{current.prompt}</p>}
   {current.mode==='classify'?<div className="challenge-classify" inert={closed||undefined}>{celebrate?<div className="classification-result" style={art||cards?{gridTemplateColumns:`repeat(${current.groups?.length??3},minmax(0,1fr))`}:undefined}>{current.groups?.map(g=><article key={g.id}><b>{g.label}</b>{(art||cards)&&<span className="drop-slot-art" aria-hidden="true">{options.filter(o=>answer.includes(o.id+':'+g.id)).map(o=><img key={o.id} src={picture(o.id)} alt=""/>)}</span>}<p>{options.filter(o=>answer.includes(o.id+':'+g.id)).map(o=>o.label).join(' · ')}</p></article>)}</div>:<DragBoard guide={!closed} label="카드를 알맞은 분류 칸으로 끌어 놓아. 눌러서 옮겨도 돼." variant={art?'parts':cards?'cards':undefined} tokens={options.map(o=>({id:o.id,label:o.label,placed:answer.some(a=>a.startsWith(o.id+':')),check:false,next:wrong&&answer.find(a=>!current.answer.includes(a))?.split(':')[0]===o.id,...(art?.[o.id]&&{image:art[o.id].src,style:{'--part-basis':art[o.id].basis,'--part-join':art[o.id].join,'--part-z':art[o.id].z??1} as CSSProperties}),...(cards?.[o.id]&&{image:cards[o.id]})}))} slots={current.groups?.map(g=>{const ids=options.filter(o=>answer.includes(o.id+':'+g.id));return {id:g.id,label:g.label,filled:ids.map(o=>o.label).join('\n'),cards:ids.map(o=>o.id)};})??[]} onPlace={place}/>}</div>
   :current.mode==='sequence'?<div className={`challenge-sequence${wrong?' is-wrong':''}${celebrate?' is-done':''}`} style={{'--seq-count':options.length} as CSSProperties} inert={!!celebrate||closed}>
    <DragBoard guide={!closed} variant="cards" label="카드를 끌어 1번 칸부터 차례대로 놓아요. 카드를 누른 뒤 칸을 눌러도 돼요." tokens={options.map((o,i)=>{const at=answer.indexOf(o.id);return {id:o.id,label:o.label,image:SEQUENCE_ART[current.id]?.[o.id],placed:at>=0,check:false,style:{'--seq-col':(at>=0?at:i)+1} as CSSProperties};})}
     slots={[...options.map((_,i)=>({id:String(i),label:`${i+1}번 칸`,filled:options.find(o=>o.id===answer[i])?.label,disabled:!!answer[i]&&given.includes(answer[i])})),{id:'tray',label:'카드 모음'}]} onPlace={arrange}/></div>
-  :handsOn?(!celebrate&&<p className="challenge-prompt marble-wait">왼쪽 실험대에서 직접 해 봐요.</p>):<div className={`challenge-options mode-${current.mode}`} role="group" aria-label="보기" inert={closed||undefined} data-next-action={!celebrate&&!closed||undefined}>{options.map(o=>{const index=answer.indexOf(o.id);const out=struck.includes(o.id)&&!celebrate;return <button key={o.id} className={`choice ${index>=0?'selected':''} ${index>=0&&wrong&&current.mode==='choice'?'is-wrong':''} ${out?'is-struck':''}`} aria-pressed={index>=0} disabled={!!celebrate||out} onClick={()=>select(o.id)}>{CHOICE_ART[current.id]?.[o.id]&&<img className="choice-art" src={CHOICE_ART[current.id][o.id]} alt="" aria-hidden="true" draggable={false}/>}<span>{o.label}</span>{(index>=0||out)&&<span aria-hidden="true">{out||wrong&&current.mode==='choice'?'✗':'✓'}</span>}</button>;})}</div>}</>}
+  :handsOn?(current.id!=='S01-d'&&!celebrate&&<p className="challenge-prompt marble-wait">왼쪽 실험대에서 직접 해 봐요.</p>):<div className={`challenge-options mode-${current.mode}`} role="group" aria-label="보기" inert={closed||undefined} data-next-action={!celebrate&&!closed||undefined}>{options.map(o=>{const index=answer.indexOf(o.id);const out=struck.includes(o.id)&&!celebrate;return <button key={o.id} className={`choice ${index>=0?'selected':''} ${index>=0&&wrong&&current.mode==='choice'?'is-wrong':''} ${out?'is-struck':''}`} aria-pressed={index>=0} disabled={!!celebrate||out} onClick={()=>select(o.id)}>{CHOICE_ART[current.id]?.[o.id]&&<img className="choice-art" src={CHOICE_ART[current.id][o.id]} alt="" aria-hidden="true" draggable={false}/>}<span>{o.label}</span>{(index>=0||out)&&<span aria-hidden="true">{out||wrong&&current.mode==='choice'?'✗':'✓'}</span>}</button>;})}</div>}</>}
   {current.mode==='sequence'&&<div className="sr-only" aria-live="polite">{answer.filter(Boolean).length}장을 칸에 놓았어요.</div>}
   {feedback&&<div ref={feedbackBox} className={`challenge-feedback ${celebrate?'success':wrong?'retry':''}`} role="status">{celebrate?'정답! ':wrong&&misses<3?'다시 생각해 봐: ':''}{feedback}</div>}
   </div>

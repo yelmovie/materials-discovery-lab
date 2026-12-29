@@ -18,22 +18,61 @@
 .hands-on-lab .lab-scene.is-awaiting, .hands-on-lab .lab-scene.drop-target, .hands-on-lab .lab-drop-zone.is-awaiting, .hands-on-lab .lab-drop-zone.drop-target { border-color: #d89a2b; box-shadow: 0 0 0 3px #ffc94d66; }
 .hands-on-lab .lab-reset, .hands-on-lab .lab-pump { min-height: 48px; font-size: 18px; justify-self: center; }
 
-/* S01-d 젖은 유리창: 창문 그림(lab-pane) 안에서만 민다. 물방울은 날이 지나가는 때(transition-delay)에 맞춰 사라지고, 막대는 군데군데 남긴다. */
-.squeegee-glass .lab-pane { position: absolute; left: 50%; top: 50%; height: 94%; aspect-ratio: 388 / 400; translate: -50% -50%; }
-.squeegee-glass .lab-window { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.squeegee-glass .lab-drop { position: absolute; width: 6.5%; translate: -50% -50%; transition: opacity .2s ease, scale .2s ease; }
-.squeegee-glass .lab-drop.is-wiped { opacity: 0; scale: .4; }
-/* 세로 그림을 눕혀 유리 폭(약 72%)만큼 쓴다. 끝난 뒤에는 유리 아래쪽(창틀 위)에 멈춘다. */
-.squeegee-glass .lab-wiper { position: absolute; left: 50%; top: var(--sweep-to); height: 72%; width: auto; translate: -50% -50%; rotate: 90deg; }
-.squeegee-glass .lab-wiper.is-sweeping { animation: lab-sweep var(--sweep-ms) linear both; }
-.squeegee-glass .lab-wiper.is-blade.is-sweeping { animation-name: lab-sweep, lab-bend; }
-.squeegee-glass .lab-wiper.is-blade.is-done { scale: 1 .9; filter: drop-shadow(0 4px 0 #3b9fb855); }
-@keyframes lab-sweep { from { top: var(--sweep-from); } to { top: var(--sweep-to); } }
-@keyframes lab-bend { 15%, 100% { scale: 1 .9; } }
-.squeegee-glass .lab-side { position: absolute; left: 4px; bottom: 4px; width: min(36%, 160px); padding: 4px 6px 2px; border-radius: 12px; background: #fffaf0f2; border: 2px solid #d9c89b; box-shadow: 0 3px 0 #0000001a; display: grid; gap: 2px; animation: lab-pop .3s ease-out both; }
-.squeegee-glass .lab-side b { font-size: 18px; line-height: 1.2; color: #355d4d; text-align: center; white-space: nowrap; }
-.squeegee-glass .lab-side svg { width: 100%; height: auto; display: block; }
-@keyframes lab-pop { from { opacity: 0; scale: .85; } to { opacity: 1; scale: 1; } }
+/* The transparent frame is 1470 × 936. Its 1389 × 850 opening starts at (41,44).
+   Use that same opening for the wet photo, the contact line and both tools. */
+.app .live-activity .transfer-workspace.has-hero > .challenge-hero.squeegee-lab {
+ width: clamp(300px, 45vw, 632px); height: min(100%, clamp(306px, 38vw, 522px)); grid-template-rows: minmax(0, 1fr);
+ background: #fffdf4; overflow: visible;
+}
+.app .live-activity .squeegee-lab > .drag-board { justify-content: center; overflow: visible; background: none; border: 0; padding: 0; }
+.squeegee-lab .lab-instruction { margin: 0; text-wrap: balance; }
+.hands-on-lab .squeegee-glass {
+ container-type: size; display: block; min-height: 0; width: 100%; background: transparent; border: 0; opacity: 1; filter: none;
+ /* Only the water is clipped. The grip comes out over the lower frame as the child pulls it. */
+ overflow: visible; z-index: 1;
+ -webkit-tap-highlight-color: transparent; cursor: default;
+}
+.hands-on-lab .squeegee-glass.is-awaiting { cursor: grab; }
+.hands-on-lab .squeegee-glass.is-awaiting:active { cursor: grabbing; }
+.squeegee-glass .lab-pane {
+ position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(100%, calc(100cqh * 1470 / 936)); aspect-ratio: 1470 / 936;
+ pointer-events: none; user-select: none;
+}
+.squeegee-glass .lab-window, .squeegee-glass .lab-wet, .squeegee-glass .lab-traces {
+ position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: fill;
+}
+.squeegee-glass .lab-glass { position: absolute; inset: 4.7% 2.72% 4.49% 2.79%; --stroke: 0%; }
+.squeegee-glass :is(.lab-wet, .lab-traces) { border-radius: 1.4% / 2.3%; }
+.squeegee-glass .lab-wet { clip-path: inset(var(--stroke) 0 0); }
+/* A bare round bar leaves wet streaks behind it, not water on the wooden frame. */
+.squeegee-glass .lab-traces {
+ mask-image: linear-gradient(90deg, #000 3%, transparent 8% 12%, #000 14% 18%, transparent 21% 31%, #000 34% 38%, transparent 41% 53%, #000 55% 66%, transparent 70% 75%, #000 78% 88%, transparent 90% 94%, #000 98%);
+}
+.squeegee-glass .lab-wiper {
+ position: absolute; left: 0; top: var(--stroke); width: 100%; filter: drop-shadow(0 4px 3px #0b36585c);
+}
+.squeegee-glass .lab-wiper img { width: 100%; height: auto; display: block; }
+.squeegee-glass.is-sweeping .lab-wet { animation: wipe-glass var(--sweep-ms) linear both; }
+.squeegee-glass.is-sweeping .lab-wiper { animation: pull-tool var(--sweep-ms) linear both; }
+@keyframes pull-tool { 0%, 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+.squeegee-glass:is(.is-sweeping,.is-done) .lab-wet { clip-path: inset(100% 0 0); }
+@keyframes wipe-glass { from { clip-path: inset(var(--stroke) 0 0); } to { clip-path: inset(100% 0 0); } }
+.app .live-activity .squeegee-lab .drag-board.cards-board .drag-part-art { width: clamp(48px, 7vw, 104px); height: 26px; filter: drop-shadow(0 2px 1px #41311f36); }
+.app .live-activity .squeegee-lab .drag-board.cards-board .drag-token { gap: 10px; min-height: 52px; }
+.app .live-activity .squeegee-lab .drag-board.cards-board .drag-token.placed .drag-part-art { opacity: 1; filter: none; }
+.app .live-activity .squeegee-lab:has(.lab-traces) .drag-token.placed { border-color: #ba8237; background: #fff1cd; }
+.app .live-activity .transfer-workspace.is-shut .hands-on-lab.squeegee-lab { opacity: 1; filter: none; }
+.app .live-activity .squeegee-lab:has(.is-done) .drag-token:not(.placed) { opacity: .55; }
+.app .live-activity .transfer-workspace.has-hero:has(.squeegee-lab) > .challenge-body { max-width: min(42vw, 600px); }
+.app .live-activity .challenge-body .squeegee-example { display: block; margin: clamp(6px, 1.5vh, 18px) auto; width: min(80%, 38vh, 368px); height: auto; filter: drop-shadow(0 4px 3px #3a382937); }
+@media (max-height: 540px), (max-width: 850px) {
+ .app .live-activity .transfer-workspace.has-hero > .challenge-hero.squeegee-lab { width: 43vw; padding: 6px 9px; }
+ .app .live-activity .squeegee-lab .drag-board.cards-board .drag-token { min-height: 44px; gap: 5px; }
+ .app .live-activity .challenge-body .squeegee-example { width: min(60%, 27vh); }
+ .squeegee-lab > .drag-board { gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .squeegee-glass.is-sweeping .lab-wiper { display: none; } }
+html[data-reduced=true] .squeegee-glass.is-sweeping .lab-wiper { display: none; }
 
 /* S06-a 물 다시 붓기: 처음 컵의 점선과 견준다. */
 .height-scene { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 6px; padding: 8px; background: #f8efe0; }
